@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.gamesaveshelf.feature.spike"
+    namespace = "ua.jenchen.saveshelf.feature.spike"
 }
 
 dependencies {

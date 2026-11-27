@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.gamesaveshelf.core.files"
+    namespace = "ua.jenchen.saveshelf.core.files"
 }
 
 dependencies {

@@ -2,7 +2,7 @@ plugins {
     `kotlin-dsl`
 }
 
-group = "com.example.gamesaveshelf.buildlogic"
+group = "ua.jenchen.saveshelf.buildlogic"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17

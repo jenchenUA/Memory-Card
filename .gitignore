@@ -18,3 +18,9 @@ local.properties
 /build-logic/.gradle
 **/build/
 .kotlin/
+# Release signing — never commit
+keystore.properties
+*.jks
+*.keystore
+# Local project docs — not versioned
+/docs/

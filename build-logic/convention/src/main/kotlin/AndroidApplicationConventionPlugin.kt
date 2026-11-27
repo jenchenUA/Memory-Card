@@ -1,5 +1,5 @@
 import com.android.build.api.dsl.ApplicationExtension
-import com.example.gamesaveshelf.buildlogic.ProjectConfig
+import ua.jenchen.saveshelf.buildlogic.ProjectConfig
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure

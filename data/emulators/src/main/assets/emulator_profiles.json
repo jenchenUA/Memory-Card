@@ -4,95 +4,412 @@
     {
       "id": "retroarch",
       "displayName": "RetroArch",
-      "packages": ["com.retroarch", "com.retroarch.aarch64", "com.retroarch.ra32"],
-      "consoles": ["nes", "snes", "genesis", "gb", "gbc", "gba", "n64", "nds", "ps1", "psp"],
+      "packages": [
+        "com.retroarch",
+        "com.retroarch.aarch64",
+        "com.retroarch.ra32"
+      ],
+      "consoles": [
+        "nes",
+        "snes",
+        "genesis",
+        "gb",
+        "gbc",
+        "gba",
+        "n64",
+        "nds",
+        "ps1",
+        "psp"
+      ],
       "saveCandidates": [
-        { "path": "RetroArch/saves", "root": "sharedStorage", "kind": "battery", "extensions": ["srm", "sav", "eep", "fla", "sra"], "needs": "saf", "note": "Типовий шлях старих збірок і після перенесення каталогу в загальну пам'ять" },
-        { "path": "RetroArch/states", "root": "sharedStorage", "kind": "state", "needs": "saf" },
-        { "path": "Android/data/com.retroarch/files/saves", "root": "appSpecificExternal", "kind": "battery", "extensions": ["srm", "sav", "eep", "fla", "sra"], "needs": "shizuku" },
-        { "path": "Android/data/com.retroarch/files/states", "root": "appSpecificExternal", "kind": "state", "needs": "shizuku" },
-        { "path": "Android/data/com.retroarch.aarch64/files/saves", "root": "appSpecificExternal", "kind": "battery", "extensions": ["srm", "sav", "eep", "fla", "sra"], "needs": "shizuku" }
+        {
+          "path": "RetroArch/saves",
+          "root": "sharedStorage",
+          "kind": "battery",
+          "extensions": [
+            "srm",
+            "sav",
+            "eep",
+            "fla",
+            "sra"
+          ],
+          "needs": "saf",
+          "note": "Перевірено spike: AYN Odin3, Android 15 (RetroArch 1.22.2, com.retroarch.aarch64): .srm, SAF і All files",
+          "verification": "verified"
+        },
+        {
+          "path": "RetroArch/states",
+          "root": "sharedStorage",
+          "kind": "state",
+          "needs": "saf",
+          "note": "Тека існує (порожня на Odin3) — states за замовчуванням не синхронізуємо"
+        },
+        {
+          "path": "Android/data/com.retroarch/files/saves",
+          "root": "appSpecificExternal",
+          "kind": "battery",
+          "extensions": [
+            "srm",
+            "sav",
+            "eep",
+            "fla",
+            "sra"
+          ],
+          "needs": "shizuku"
+        },
+        {
+          "path": "Android/data/com.retroarch/files/states",
+          "root": "appSpecificExternal",
+          "kind": "state",
+          "needs": "shizuku"
+        },
+        {
+          "path": "Android/data/com.retroarch.aarch64/files/saves",
+          "root": "appSpecificExternal",
+          "kind": "battery",
+          "extensions": [
+            "srm",
+            "sav",
+            "eep",
+            "fla",
+            "sra"
+          ],
+          "needs": "shizuku"
+        }
       ],
       "configFiles": [
-        { "path": "RetroArch/retroarch.cfg", "root": "sharedStorage", "format": "retroarchCfg", "keys": [ { "key": "savefile_directory", "kind": "battery" }, { "key": "savestate_directory", "kind": "state" } ] },
-        { "path": "Android/data/com.retroarch/files/retroarch.cfg", "root": "appSpecificExternal", "format": "retroarchCfg", "keys": [ { "key": "savefile_directory", "kind": "battery" }, { "key": "savestate_directory", "kind": "state" } ] }
+        {
+          "path": "RetroArch/retroarch.cfg",
+          "root": "sharedStorage",
+          "format": "retroarchCfg",
+          "keys": [
+            {
+              "key": "savefile_directory",
+              "kind": "battery"
+            },
+            {
+              "key": "savestate_directory",
+              "kind": "state"
+            }
+          ]
+        },
+        {
+          "path": "Android/data/com.retroarch/files/retroarch.cfg",
+          "root": "appSpecificExternal",
+          "format": "retroarchCfg",
+          "keys": [
+            {
+              "key": "savefile_directory",
+              "kind": "battery"
+            },
+            {
+              "key": "savestate_directory",
+              "kind": "state"
+            }
+          ]
+        },
+        {
+          "path": "Android/data/com.retroarch.aarch64/files/retroarch.cfg",
+          "root": "appSpecificExternal",
+          "format": "retroarchCfg",
+          "keys": [
+            {
+              "key": "savefile_directory",
+              "kind": "battery"
+            },
+            {
+              "key": "savestate_directory",
+              "kind": "state"
+            }
+          ]
+        }
       ],
-      "gameId": { "strategy": "fileNameStem" },
+      "gameId": {
+        "strategy": "fileNameStem"
+      },
       "notes": "Якщо savefile_directory = default, збереження лежать поруч із ROM — тоді шлях задає користувач."
     },
     {
       "id": "ppsspp",
       "displayName": "PPSSPP",
-      "packages": ["org.ppsspp.ppsspp", "org.ppsspp.ppssppgold"],
-      "consoles": ["psp"],
-      "saveCandidates": [
-        { "path": "PSP/SAVEDATA", "root": "sharedStorage", "kind": "folder", "needs": "saf", "note": "Коли memstick-тека в загальній пам'яті" },
-        { "path": "PSP/PPSSPP_STATE", "root": "sharedStorage", "kind": "state", "extensions": ["ppst"], "needs": "saf" },
-        { "path": "Android/data/org.ppsspp.ppsspp/files/PSP/SAVEDATA", "root": "appSpecificExternal", "kind": "folder", "needs": "shizuku" },
-        { "path": "Android/data/org.ppsspp.ppssppgold/files/PSP/SAVEDATA", "root": "appSpecificExternal", "kind": "folder", "needs": "shizuku" }
+      "packages": [
+        "org.ppsspp.ppsspp",
+        "org.ppsspp.ppssppgold"
       ],
-      "gameId": { "strategy": "folderNamePrefix", "pattern": "^[A-Z]{4}\\d{5}" }
+      "consoles": [
+        "psp"
+      ],
+      "saveCandidates": [
+        {
+          "path": "PSP/SAVEDATA",
+          "root": "sharedStorage",
+          "kind": "folder",
+          "needs": "saf",
+          "note": "Коли memstick-тека в загальній пам'яті"
+        },
+        {
+          "path": "PSP/PPSSPP_STATE",
+          "root": "sharedStorage",
+          "kind": "state",
+          "extensions": [
+            "ppst"
+          ],
+          "needs": "saf"
+        },
+        {
+          "path": "Android/data/org.ppsspp.ppsspp/files/PSP/SAVEDATA",
+          "root": "appSpecificExternal",
+          "kind": "folder",
+          "needs": "shizuku"
+        },
+        {
+          "path": "Android/data/org.ppsspp.ppssppgold/files/PSP/SAVEDATA",
+          "root": "appSpecificExternal",
+          "kind": "folder",
+          "needs": "shizuku"
+        }
+      ],
+      "gameId": {
+        "strategy": "folderNamePrefix",
+        "pattern": "^[A-Z]{4}\\d{5}"
+      },
+      "notes": "PPSSPP 1.12+ на Android 11+ просить обрати теку Memory Stick при першому запуску. На Odin3 (v1.20.4) жоден типовий шлях не існує — тека обрана користувачем; дивись Налаштування → Система → тека Memory Stick."
     },
     {
       "id": "duckstation",
       "displayName": "DuckStation",
-      "packages": ["com.github.stenzek.duckstation"],
-      "consoles": ["ps1"],
-      "saveCandidates": [
-        { "path": "Android/data/com.github.stenzek.duckstation/files/memcards", "root": "appSpecificExternal", "kind": "memoryCard", "extensions": ["mcd", "mcr"], "needs": "shizuku" },
-        { "path": "Android/data/com.github.stenzek.duckstation/files/savestates", "root": "appSpecificExternal", "kind": "state", "extensions": ["sav"], "needs": "shizuku" },
-        { "path": "duckstation/memcards", "root": "sharedStorage", "kind": "memoryCard", "extensions": ["mcd", "mcr"], "needs": "saf", "note": "Якщо користувач обрав теку даних у загальній пам'яті" }
+      "packages": [
+        "com.github.stenzek.duckstation"
       ],
-      "gameId": { "strategy": "fileNameStem" }
+      "consoles": [
+        "ps1"
+      ],
+      "saveCandidates": [
+        {
+          "path": "Android/data/com.github.stenzek.duckstation/files/memcards",
+          "root": "appSpecificExternal",
+          "kind": "memoryCard",
+          "extensions": [
+            "mcd",
+            "mcr"
+          ],
+          "needs": "shizuku"
+        },
+        {
+          "path": "Android/data/com.github.stenzek.duckstation/files/savestates",
+          "root": "appSpecificExternal",
+          "kind": "state",
+          "extensions": [
+            "sav"
+          ],
+          "needs": "shizuku"
+        },
+        {
+          "path": "duckstation/memcards",
+          "root": "sharedStorage",
+          "kind": "memoryCard",
+          "extensions": [
+            "mcd",
+            "mcr"
+          ],
+          "needs": "saf",
+          "note": "Якщо користувач обрав теку даних у загальній пам'яті"
+        }
+      ],
+      "gameId": {
+        "strategy": "fileNameStem"
+      }
     },
     {
       "id": "dolphin",
       "displayName": "Dolphin",
-      "packages": ["org.dolphinemu.dolphinemu", "org.dolphinemu.mmjr"],
-      "consoles": ["gamecube", "wii"],
-      "saveCandidates": [
-        { "path": "Android/data/org.dolphinemu.dolphinemu/files/GC", "root": "appSpecificExternal", "kind": "memoryCard", "extensions": ["raw", "gci"], "needs": "shizuku" },
-        { "path": "Android/data/org.dolphinemu.dolphinemu/files/Wii/title", "root": "appSpecificExternal", "kind": "folder", "needs": "shizuku" },
-        { "path": "Android/data/org.dolphinemu.dolphinemu/files/StateSaves", "root": "appSpecificExternal", "kind": "state", "extensions": ["s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "s10"], "needs": "shizuku" },
-        { "path": "dolphin-emu/GC", "root": "sharedStorage", "kind": "memoryCard", "extensions": ["raw", "gci"], "needs": "saf", "note": "Старі збірки (до Scoped Storage)" },
-        { "path": "dolphin-emu/Wii/title", "root": "sharedStorage", "kind": "folder", "needs": "saf" }
+      "packages": [
+        "org.dolphinemu.dolphinemu",
+        "org.dolphinemu.mmjr"
       ],
-      "gameId": { "strategy": "titleIdFolder", "pattern": "^[0-9a-fA-F]{8}$" }
+      "consoles": [
+        "gamecube",
+        "wii"
+      ],
+      "saveCandidates": [
+        {
+          "path": "Android/data/org.dolphinemu.dolphinemu/files/GC",
+          "root": "appSpecificExternal",
+          "kind": "memoryCard",
+          "extensions": [
+            "raw",
+            "gci"
+          ],
+          "needs": "allFiles",
+          "verification": "verified",
+          "excludeFiles": [
+            "SRAM.raw"
+          ],
+          "note": "Перевірено spike: AYN Odin3, Android 15 (Dolphin 2609b): .gci у GC/, читається через All files; SRAM.raw — налаштування IPL, не збереження"
+        },
+        {
+          "path": "Android/data/org.dolphinemu.dolphinemu/files/Wii/title/00010000",
+          "root": "appSpecificExternal",
+          "kind": "folder",
+          "needs": "allFiles",
+          "verification": "verified",
+          "note": "Перевірено spike: AYN Odin3, Android 15 (Dolphin 2609b): 5 тек <gameId hex>, читається через All files"
+        },
+        {
+          "path": "Android/data/org.dolphinemu.dolphinemu/files/Wii/title/00010001",
+          "root": "appSpecificExternal",
+          "kind": "folder",
+          "needs": "allFiles",
+          "verification": "unverified",
+          "note": "WiiWare / Virtual Console"
+        },
+        {
+          "path": "Android/data/org.dolphinemu.dolphinemu/files/StateSaves",
+          "root": "appSpecificExternal",
+          "kind": "state",
+          "extensions": [
+            "s01",
+            "s02",
+            "s03",
+            "s04",
+            "s05",
+            "s06",
+            "s07",
+            "s08",
+            "s09",
+            "s10"
+          ],
+          "needs": "allFiles"
+        },
+        {
+          "path": "dolphin-emu/GC",
+          "root": "sharedStorage",
+          "kind": "memoryCard",
+          "extensions": [
+            "raw",
+            "gci"
+          ],
+          "needs": "saf",
+          "note": "Старі збірки (до Scoped Storage)"
+        },
+        {
+          "path": "dolphin-emu/Wii/title/00010000",
+          "root": "sharedStorage",
+          "kind": "folder",
+          "needs": "saf"
+        }
+      ],
+      "gameId": {
+        "strategy": "titleIdFolder",
+        "pattern": "^[0-9a-fA-F]{8}$"
+      }
     },
     {
       "id": "nethersx2",
       "displayName": "NetherSX2 / AetherSX2",
-      "packages": ["xyz.aethersx2.android"],
-      "consoles": ["ps2"],
-      "saveCandidates": [
-        { "path": "Android/data/xyz.aethersx2.android/files/memcards", "root": "appSpecificExternal", "kind": "memoryCard", "extensions": ["ps2"], "needs": "shizuku" },
-        { "path": "Android/data/xyz.aethersx2.android/files/sstates", "root": "appSpecificExternal", "kind": "state", "extensions": ["p2s"], "needs": "shizuku" }
+      "packages": [
+        "xyz.aethersx2.android"
       ],
-      "gameId": { "strategy": "fileNameStem" }
+      "consoles": [
+        "ps2"
+      ],
+      "saveCandidates": [
+        {
+          "path": "Android/data/xyz.aethersx2.android/files/memcards",
+          "root": "appSpecificExternal",
+          "kind": "memoryCard",
+          "extensions": [
+            "ps2"
+          ],
+          "needs": "shizuku"
+        },
+        {
+          "path": "Android/data/xyz.aethersx2.android/files/sstates",
+          "root": "appSpecificExternal",
+          "kind": "state",
+          "extensions": [
+            "p2s"
+          ],
+          "needs": "shizuku"
+        }
+      ],
+      "gameId": {
+        "strategy": "fileNameStem"
+      }
     },
     {
       "id": "citra",
       "displayName": "Citra / Lime3DS",
-      "packages": ["org.citra.citra_emu", "org.citra.citra_emu.canary", "io.github.lime3ds.android"],
-      "consoles": ["n3ds"],
-      "saveCandidates": [
-        { "path": "citra-emu/sdmc/Nintendo 3DS", "root": "sharedStorage", "kind": "folder", "needs": "saf", "note": "Тека користувача обирається через SAF при першому запуску" },
-        { "path": "lime3ds-emu/sdmc/Nintendo 3DS", "root": "sharedStorage", "kind": "folder", "needs": "saf" },
-        { "path": "Android/data/org.citra.citra_emu/files/sdmc/Nintendo 3DS", "root": "appSpecificExternal", "kind": "folder", "needs": "shizuku" }
+      "packages": [
+        "org.citra.citra_emu",
+        "org.citra.citra_emu.canary",
+        "io.github.lime3ds.android"
       ],
-      "gameId": { "strategy": "titleIdFolder", "pattern": "^[0-9a-fA-F]{8}$" },
+      "consoles": [
+        "n3ds"
+      ],
+      "saveCandidates": [
+        {
+          "path": "citra-emu/sdmc/Nintendo 3DS",
+          "root": "sharedStorage",
+          "kind": "folder",
+          "needs": "saf",
+          "note": "Тека користувача обирається через SAF при першому запуску"
+        },
+        {
+          "path": "lime3ds-emu/sdmc/Nintendo 3DS",
+          "root": "sharedStorage",
+          "kind": "folder",
+          "needs": "saf"
+        },
+        {
+          "path": "Android/data/org.citra.citra_emu/files/sdmc/Nintendo 3DS",
+          "root": "appSpecificExternal",
+          "kind": "folder",
+          "needs": "shizuku"
+        }
+      ],
+      "gameId": {
+        "strategy": "titleIdFolder",
+        "pattern": "^[0-9a-fA-F]{8}$"
+      },
       "notes": "Збереження: sdmc/Nintendo 3DS/<id0>/<id1>/title/00040000/<titleId>/data. Назви пакетів форків треба звірити."
     },
     {
       "id": "melonds",
       "displayName": "melonDS",
-      "packages": ["me.magnum.melonds"],
-      "consoles": ["nds"],
-      "saveCandidates": [
-        { "path": "melonDS/saves", "root": "sharedStorage", "kind": "battery", "extensions": ["sav", "dsv"], "needs": "saf", "note": "За замовчуванням .sav лежить поруч із ROM; окрему теку можна задати в налаштуваннях" },
-        { "path": "Android/data/me.magnum.melonds/files/saves", "root": "appSpecificExternal", "kind": "battery", "extensions": ["sav", "dsv"], "needs": "shizuku" }
+      "packages": [
+        "me.magnum.melonds"
       ],
-      "gameId": { "strategy": "fileNameStem" }
+      "consoles": [
+        "nds"
+      ],
+      "saveCandidates": [
+        {
+          "path": "melonDS/saves",
+          "root": "sharedStorage",
+          "kind": "battery",
+          "extensions": [
+            "sav",
+            "dsv"
+          ],
+          "needs": "saf",
+          "note": "За замовчуванням .sav лежить поруч із ROM; окрему теку можна задати в налаштуваннях"
+        },
+        {
+          "path": "Android/data/me.magnum.melonds/files/saves",
+          "root": "appSpecificExternal",
+          "kind": "battery",
+          "extensions": [
+            "sav",
+            "dsv"
+          ],
+          "needs": "shizuku"
+        }
+      ],
+      "gameId": {
+        "strategy": "fileNameStem"
+      }
     }
   ]
 }

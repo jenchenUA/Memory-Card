@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.gamesaveshelf.data.emulators"
+    namespace = "ua.jenchen.saveshelf.data.emulators"
 }
 
 dependencies {

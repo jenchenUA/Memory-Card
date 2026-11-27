@@ -32,8 +32,13 @@ Android-додаток для синхронізації збережень ем
 ./gradlew test lint
 ```
 
-- **play** — лише SAF, без `MANAGE_EXTERNAL_STORAGE` (варіант для Google Play).
-- **sideload** — ще й «Доступ до всіх файлів» (для sideload / F-Droid). Ставиться поруч із play (`applicationId` має суфікс `.sideload`).
+- **sideload** (за замовчуванням) — SAF + «Доступ до всіх файлів». Саме його публікуємо в GitHub Releases для [Obtainium](docs/release.md).
+- **play** — лише SAF, без `MANAGE_EXTERNAL_STORAGE`. Лишається в коді на майбутнє, не публікується (`applicationId` із суфіксом `.play`).
+- Debug-збірки мають суфікс `.debug` і ставляться поруч із релізом з Obtainium.
+
+## Встановлення через Obtainium
+
+Релізи публікує GitHub Actions за тегом `vX.Y.Z`. Деталі (ключ підпису, секрети, як випустити версію) — у [docs/release.md](docs/release.md).
 
 ## Як пройти spike на пристрої
 
@@ -49,7 +54,7 @@ Android-додаток для синхронізації збережень ем
 7. Натисни **«Поділитися»** (іконка вгорі) → надішли `.md` і `.json` собі (Telegram / Drive). Назва файлу: `spike-report-<пристрій>-api<N>-<дата>`.
 8. Повтори на інших пристроях/версіях Android. Звіти клади в `docs/spike-reports/` — з них складемо матрицю «емулятор × Android × спосіб доступу» і оновимо `verification` у каталозі.
 
-> Щоб перевірити, як поводиться Google Play-варіант, постав також `installPlayDebug`: там «All files» буде «🚫 недоступно в цій збірці».
+> Щоб перевірити, як поводиться варіант для Google Play, постав також `installPlayDebug`: там «All files» буде «🚫 недоступно в цій збірці».
 
 ## Відомі обмеження етапу 1
 

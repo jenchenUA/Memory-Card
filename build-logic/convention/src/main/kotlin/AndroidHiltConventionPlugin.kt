@@ -1,5 +1,5 @@
-import com.example.gamesaveshelf.buildlogic.lib
-import com.example.gamesaveshelf.buildlogic.libs
+import ua.jenchen.saveshelf.buildlogic.lib
+import ua.jenchen.saveshelf.buildlogic.libs
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.dependencies

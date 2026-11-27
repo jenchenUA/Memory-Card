@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.saveshelf.android.application)
     alias(libs.plugins.saveshelf.android.compose)
@@ -5,37 +7,65 @@ plugins {
 }
 
 android {
-    namespace = "com.example.gamesaveshelf"
+    namespace = "ua.jenchen.saveshelf"
 
     defaultConfig {
-        applicationId = "com.example.gamesaveshelf"
-        versionCode = 1
-        versionName = "0.1.0"
+        applicationId = "ua.jenchen.saveshelf"
+        // CI passes these from the git tag (v1.2.3 → 1.2.3 / 10203), see .github/workflows/release.yml.
+        // versionName must equal the tag without "v": Obtainium compares them to detect updates.
+        versionName = providers.gradleProperty("saveshelf.versionName").getOrElse("0.1.0")
+        versionCode = providers.gradleProperty("saveshelf.versionCode").map(String::toInt).getOrElse(1)
+    }
+
+    // Release signing: env vars (CI) or keystore.properties in the project root (local, gitignored).
+    // Without either, release APKs are left unsigned — never debug-signed.
+    val keystoreProps = Properties().apply {
+        val f = rootProject.file("keystore.properties")
+        if (f.exists()) f.inputStream().use(::load)
+    }
+    fun signingValue(env: String, prop: String): String? =
+        System.getenv(env)?.takeIf { it.isNotBlank() } ?: keystoreProps.getProperty(prop)
+    val releaseStoreFile = signingValue("SAVESHELF_KEYSTORE_PATH", "storeFile")
+    if (releaseStoreFile != null) {
+        signingConfigs.create("release") {
+            storeFile = rootProject.file(releaseStoreFile)
+            storePassword = signingValue("SAVESHELF_KEYSTORE_PASSWORD", "storePassword")
+            keyAlias = signingValue("SAVESHELF_KEY_ALIAS", "keyAlias")
+            keyPassword = signingValue("SAVESHELF_KEY_PASSWORD", "keyPassword")
+        }
     }
 
     buildFeatures {
         buildConfig = true
     }
 
-    // play: лише SAF (без MANAGE_EXTERNAL_STORAGE) — придатно для Google Play.
-    // sideload: + доступ до всіх файлів — для sideload / F-Droid і для spike-вимірювань.
+    // sideload — основний канал: GitHub Releases + Obtainium (docs/release.md). + «Доступ до всіх файлів».
+    // play — лише SAF, без MANAGE_EXTERNAL_STORAGE; лишається в коді на майбутнє, не публікується.
     flavorDimensions += "distribution"
     productFlavors {
-        create("play") {
-            dimension = "distribution"
-        }
         create("sideload") {
             dimension = "distribution"
-            applicationIdSuffix = ".sideload"
-            versionNameSuffix = "-sideload"
+            isDefault = true
+        }
+        create("play") {
+            dimension = "distribution"
+            applicationIdSuffix = ".play"
+            versionNameSuffix = "-play"
         }
     }
 
     buildTypes {
+        debug {
+            // Lets a dev build live next to the release installed via Obtainium (different signing keys).
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
+            // Whole-app R8. A partial packageScope (template default) crashed on start with
+            // IllegalAccessError in kotlin.collections — see docs/decisions.md ADR-010.
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
     }

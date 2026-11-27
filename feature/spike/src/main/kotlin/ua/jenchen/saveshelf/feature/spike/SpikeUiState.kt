@@ -1,0 +1,40 @@
+package ua.jenchen.saveshelf.feature.spike
+
+import ua.jenchen.saveshelf.core.files.Availability
+import ua.jenchen.saveshelf.core.model.AccessMethod
+import ua.jenchen.saveshelf.core.model.AppBuildInfo
+import ua.jenchen.saveshelf.core.model.DeviceInfo
+import ua.jenchen.saveshelf.core.model.EmulatorProfile
+import ua.jenchen.saveshelf.core.model.InstalledEmulator
+import ua.jenchen.saveshelf.core.model.ProbeResult
+import ua.jenchen.saveshelf.core.model.SaveCandidate
+import ua.jenchen.saveshelf.data.emulators.FolderScanner
+
+data class AccessUi(val method: AccessMethod, val availability: Availability)
+
+data class CandidateUi(
+    val candidate: SaveCandidate,
+    /** Per access method; a missing key means the probe is still running. */
+    val results: Map<AccessMethod, ProbeResult>,
+)
+
+data class EmulatorUi(
+    val installed: InstalledEmulator,
+    val candidates: List<CandidateUi>,
+    /** Config files that were found and read (e.g. RetroArch/retroarch.cfg). */
+    val configsRead: List<String>,
+)
+
+data class CustomScanUi(val folderLabel: String, val result: FolderScanner.Result?, val error: String? = null)
+
+data class SpikeUiState(
+    val device: DeviceInfo,
+    val build: AppBuildInfo,
+    val accesses: List<AccessUi> = emptyList(),
+    val emulators: List<EmulatorUi> = emptyList(),
+    val notInstalled: List<EmulatorProfile> = emptyList(),
+    val grantedSafPaths: List<String> = emptyList(),
+    val isScanning: Boolean = true,
+    val customScan: CustomScanUi? = null,
+    val error: String? = null,
+)

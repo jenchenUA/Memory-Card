@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.gamesaveshelf.core.testing"
+    namespace = "ua.jenchen.saveshelf.core.testing"
 }
 
 // Test doubles shared by unit tests of other modules (testImplementation(projects.core.testing)).
