@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        Package visibility (Android 11+): only the emulators from assets/emulator_profiles.json.
+        We deliberately do NOT use QUERY_ALL_PACKAGES (restricted on Google Play).
+        Keep in sync with the catalog — QueriesMatchCatalogTest fails otherwise.
+    -->
+    <queries>
+        <package android:name="com.retroarch" />
+        <package android:name="com.retroarch.aarch64" />
+        <package android:name="com.retroarch.ra32" />
+        <package android:name="org.ppsspp.ppsspp" />
+        <package android:name="org.ppsspp.ppssppgold" />
+        <package android:name="com.github.stenzek.duckstation" />
+        <package android:name="org.dolphinemu.dolphinemu" />
+        <package android:name="org.dolphinemu.mmjr" />
+        <package android:name="xyz.aethersx2.android" />
+        <package android:name="org.citra.citra_emu" />
+        <package android:name="org.citra.citra_emu.canary" />
+        <package android:name="io.github.lime3ds.android" />
+        <package android:name="me.magnum.melonds" />
+    </queries>
+
+</manifest>

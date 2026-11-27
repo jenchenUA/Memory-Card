@@ -1,0 +1,58 @@
+# SaveShelf
+
+Android-додаток для синхронізації збережень емуляторів між пристроями (Google Drive) з UI «полиці з картриджами».
+Техдизайн — у Claude Docs («SaveShelf — технічний дизайн…»), план етапів — [docs/roadmap.md](docs/roadmap.md), рішення — [docs/decisions.md](docs/decisions.md).
+
+**Поточний стан: етап 1** — фундамент проєкту + spike доступу до файлів. Синхронізації ще немає; застосунок лише **читає** теки емуляторів.
+
+## Модулі
+
+| Модуль | Що всередині |
+|---|---|
+| `:app` | Application (Hilt), `MainActivity`, тема, flavors `play` / `sideload` |
+| `:core:model` | Чисті Kotlin-моделі: профілі емуляторів, кандидати шляхів, результати перевірок |
+| `:core:files` | `FileAccess` + реалізації: `SafFileAccess`, `AllFilesAccess`, `ShizukuFileAccess` (заглушка) |
+| `:core:testing` | `FakeFileAccess` для unit-тестів |
+| `:data:emulators` | Каталог `assets/emulator_profiles.json`, пошук встановлених емуляторів, читання `retroarch.cfg`, `SaveCandidateProbe`, `FolderScanner` |
+| `:feature:spike` | Діагностичний екран і експорт звіту |
+
+## Збірка
+
+Потрібен JDK 17+ (підходить вбудований JBR з Android Studio) і Android SDK Platform 37.
+
+```bash
+./gradlew assemblePlayDebug
+```
+
+```bash
+./gradlew assembleSideloadDebug
+```
+
+```bash
+./gradlew test lint
+```
+
+- **play** — лише SAF, без `MANAGE_EXTERNAL_STORAGE` (варіант для Google Play).
+- **sideload** — ще й «Доступ до всіх файлів» (для sideload / F-Droid). Ставиться поруч із play (`applicationId` має суфікс `.sideload`).
+
+## Як пройти spike на пристрої
+
+1. Встанови на телефон 1+ емулятор з каталогу (RetroArch, PPSSPP, DuckStation, Dolphin, NetherSX2, Citra/Lime3DS, melonDS) і пограй, щоб з'явилось хоча б одне збереження.
+2. Встанови **sideload**-збірку (вона перевіряє всі методи доступу):
+   ```bash
+   ./gradlew installSideloadDebug
+   ```
+3. Відкрий SaveShelf. Для кожного знайденого емулятора видно кандидати шляхів і результат кожного методу: ✓ N файлів / — нема / 🔒 немає доступу / 🚫 не підтримується.
+4. Натисни **«Надати»** біля «All files» → увімкни дозвіл → повернись.
+5. Для шляхів, де SAF показує 🔒, натисни **«Надати доступ до цієї теки»** — picker відкриється одразу в потрібному місці.
+6. Якщо збереження лежать деінде — **«Довільна тека» → «Обрати теку»**.
+7. Натисни **«Поділитися»** (іконка вгорі) → надішли `.md` і `.json` собі (Telegram / Drive). Назва файлу: `spike-report-<пристрій>-api<N>-<дата>`.
+8. Повтори на інших пристроях/версіях Android. Звіти клади в `docs/spike-reports/` — з них складемо матрицю «емулятор × Android × спосіб доступу» і оновимо `verification` у каталозі.
+
+> Щоб перевірити, як поводиться Google Play-варіант, постав також `installPlayDebug`: там «All files» буде «🚫 недоступно в цій збірці».
+
+## Відомі обмеження етапу 1
+
+- Shizuku / root не реалізовано (Фаза 3) — `Android/data/...` на Android 11+ буде «🚫 / 🔒».
+- Шляхи в каталозі здебільшого `unverified` — їх має підтвердити spike.
+- RetroArch з `savefile_directory = default` зберігає `.srm` поруч із ROM — такі теки треба вказати через «Довільну теку».

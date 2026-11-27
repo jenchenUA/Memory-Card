@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+        sideload / F-Droid only. Google Play grants MANAGE_EXTERNAL_STORAGE selectively (design §4.2, §12),
+        so the `play` flavor relies on SAF alone.
+    -->
+    <uses-permission
+        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
+    <!-- Android 10: legacy storage + runtime read permission. -->
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29" />
+
+    <application android:requestLegacyExternalStorage="true" />
+
+</manifest>

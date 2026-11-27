@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -9,6 +10,9 @@ pluginManagement {
         }
         mavenCentral()
         gradlePluginPortal()
+    }
+    plugins {
+        kotlin("jvm") version "2.4.21"
     }
 }
 plugins {
@@ -22,5 +26,13 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Game Save Shelf"
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+
+rootProject.name = "GameSaveShelf"
+
 include(":app")
+include(":core:model")
+include(":core:files")
+include(":core:testing")
+include(":data:emulators")
+include(":feature:spike")
