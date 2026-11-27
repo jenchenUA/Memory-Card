@@ -1,0 +1,159 @@
+package ua.jenchen.saveshelf.data.saves
+
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import ua.jenchen.saveshelf.core.model.AccessMethod
+import ua.jenchen.saveshelf.core.model.ConsoleId
+import ua.jenchen.saveshelf.core.model.EmulatorProfile
+import ua.jenchen.saveshelf.core.model.Game
+import ua.jenchen.saveshelf.core.model.GameIdStrategy
+import ua.jenchen.saveshelf.core.model.SaveCandidate
+import ua.jenchen.saveshelf.core.model.SaveKind
+import ua.jenchen.saveshelf.core.model.SaveSource
+import ua.jenchen.saveshelf.core.model.SaveUnit
+import ua.jenchen.saveshelf.core.model.StorageRoot
+import ua.jenchen.saveshelf.core.testing.FakeFileAccess
+import ua.jenchen.saveshelf.data.emulators.EmulatorCatalog
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+
+class SaveScannerTest {
+
+    private class FakeIndex(val sources: MutableList<SaveSource>) : SaveIndex {
+        val units = linkedMapOf<String, SaveUnit>()
+        val games = linkedMapOf<String, Game>()
+        override suspend fun enabledSources() = sources.filter { it.enabled }
+        override suspend fun unitsOf(sourceId: Long) = units.values.filter { it.sourceId == sourceId }
+        override suspend fun game(gameKey: String) = games[gameKey]
+        override suspend fun upsertGame(game: Game) { games[game.gameKey] = game }
+        override suspend fun upsertUnit(unit: SaveUnit) { units[unit.saveId] = unit }
+        override suspend fun markMissing(saveIds: List<String>) {
+            saveIds.forEach { id -> units[id] = units.getValue(id).copy(presentLocally = false) }
+        }
+    }
+
+    private val retroarch = EmulatorProfile(
+        "retroarch", "RetroArch", listOf("com.retroarch.aarch64"), listOf(ConsoleId.GBA, ConsoleId.SNES),
+        listOf(SaveCandidate("RetroArch/saves", kind = SaveKind.BATTERY, extensions = listOf("srm"))),
+    )
+    private val dolphin = EmulatorProfile(
+        "dolphin", "Dolphin", listOf("org.dolphinemu.dolphinemu"), listOf(ConsoleId.GAMECUBE, ConsoleId.WII), emptyList(),
+    )
+    private val ppsspp = EmulatorProfile(
+        "ppsspp", "PPSSPP", listOf("org.ppsspp.ppsspp"), listOf(ConsoleId.PSP), emptyList(),
+        gameId = GameIdStrategy("folderNamePrefix", "^[A-Z]{4}\\d{5}"),
+    )
+    private val catalog = object : EmulatorCatalog { override suspend fun profiles() = listOf(retroarch, dolphin, ppsspp) }
+
+    private val fs = FakeFileAccess(AccessMethod.ALL_FILES)
+    private var n = 0
+    private fun scanner(index: SaveIndex) = SaveScanner(
+        index, catalog, listOf(fs), Clock.fixed(Instant.EPOCH, ZoneOffset.UTC), { "id-${++n}" }, ScanLimits(),
+    )
+
+    private val raSource = SaveSource(1, "retroarch", retroarch.saveCandidates.single(), AccessMethod.ALL_FILES)
+    private val gcSource = SaveSource(
+        2, "dolphin",
+        SaveCandidate(
+            "Android/data/org.dolphinemu.dolphinemu/files/GC", StorageRoot.APP_SPECIFIC_EXTERNAL, SaveKind.MEMORY_CARD,
+            extensions = listOf("gci", "raw"), excludeFiles = listOf("SRAM.raw"),
+            console = ConsoleId.GAMECUBE, gameId = GameIdStrategy("gciFile"),
+        ),
+        AccessMethod.ALL_FILES,
+    )
+    private val wiiSource = SaveSource(
+        3, "dolphin",
+        SaveCandidate(
+            "Android/data/org.dolphinemu.dolphinemu/files/Wii/title/00010000", StorageRoot.APP_SPECIFIC_EXTERNAL, SaveKind.FOLDER,
+            console = ConsoleId.WII, gameId = GameIdStrategy("titleIdFolder", "^[0-9a-fA-F]{8}$"),
+        ),
+        AccessMethod.ALL_FILES,
+    )
+    private val pspSource = SaveSource(4, "ppsspp", SaveCandidate("PSP/SAVEDATA", kind = SaveKind.FOLDER), AccessMethod.ALL_FILES)
+
+    @Test
+    fun `scans files and folders from all supported layouts`() = runTest {
+        fs.addFile("RetroArch/saves/Mother 3 (Japan).srm", "m3")
+            .addFile("RetroArch/saves/Final Fantasy VI Advance (USA).srm", "ff6")
+            .addFile("RetroArch/saves/readme.txt", "x")
+            .addFile("Android/data/org.dolphinemu.dolphinemu/files/GC/SRAM.raw", "ipl")
+            .addFile("Android/data/org.dolphinemu.dolphinemu/files/GC/USA/Card A/01-GMSE-super_mario_sunshine.gci", "sms")
+            .addFile("Android/data/org.dolphinemu.dolphinemu/files/Wii/title/00010000/52334d45/data/banner.bin", "b")
+            .addFile("Android/data/org.dolphinemu.dolphinemu/files/Wii/title/00010000/52334d45/data/save.bin", "s")
+            .addFile("PSP/SAVEDATA/ULUS10041DATA00/DATA.BIN", "d")
+            .addFile("PSP/SAVEDATA/ULUS10041DATA01/DATA.BIN", "d2")
+        val index = FakeIndex(mutableListOf(raSource, gcSource, wiiSource, pspSource))
+
+        val report = scanner(index).scan()
+
+        assertEquals(listOf(2, 1, 1, 2), report.sources.map { it.found })
+        assertTrue(report.errors.isEmpty())
+        val keys = index.units.values.map { it.gameKey }.toSet()
+        assertEquals(setOf("unknown:mother3", "unknown:finalfantasyviadvance", "gamecube:GMSE", "wii:R3ME", "psp:ULUS10041"), keys)
+        val wii = index.units.values.single { it.gameKey == "wii:R3ME" }
+        assertTrue(wii.isFolder)
+        assertEquals(2, wii.fileCount)
+        assertEquals(setOf("DATA00", "DATA01"), index.units.values.filter { it.gameKey == "psp:ULUS10041" }.map { it.slotLabel }.toSet())
+    }
+
+    @Test
+    fun `rescan keeps save ids, detects changes and missing files`() = runTest {
+        fs.addFile("RetroArch/saves/A (USA).srm", "a1", lastModified = 1).addFile("RetroArch/saves/B (USA).srm", "b1", lastModified = 1)
+        val index = FakeIndex(mutableListOf(raSource))
+        scanner(index).scan()
+        val before = index.units.values.associateBy { it.relativePath }
+
+        fs.addFile("RetroArch/saves/A (USA).srm", "a2-longer", lastModified = 2).remove("RetroArch/saves/B (USA).srm")
+        val report = scanner(index).scan()
+
+        val a = index.units.values.single { it.relativePath == "A (USA).srm" }
+        assertEquals(before.getValue("A (USA).srm").saveId, a.saveId)
+        assertNotEquals(before.getValue("A (USA).srm").localHash, a.localHash)
+        assertFalse(index.units.values.single { it.relativePath == "B (USA).srm" }.presentLocally)
+        assertEquals(1, report.changed)
+        assertEquals(1, report.missing)
+        assertEquals(0, report.added)
+    }
+
+    @Test
+    fun `unchanged fingerprint reuses hash without reading the file`() = runTest {
+        fs.addFile("RetroArch/saves/A (USA).srm", "a1", lastModified = 5)
+        val index = FakeIndex(mutableListOf(raSource))
+        scanner(index).scan()
+        val first = index.units.values.single()
+        index.units[first.saveId] = first.copy(localHash = "cached")
+        val report = scanner(index).scan()
+        assertEquals("cached", index.units.values.single().localHash)
+        assertEquals(0, report.changed)
+    }
+
+    @Test
+    fun `sfo title beats bare serial and survives later scans`() = runTest {
+        // PARAM.SFO with TITLE=Lumines (see ParamSfoTest for the format).
+        val sfo = java.nio.ByteBuffer.allocate(20 + 16 + 8 + 8).order(java.nio.ByteOrder.LITTLE_ENDIAN).apply {
+            putInt(0x46535000).putInt(0x101).putInt(36).putInt(44).putInt(1)
+            putShort(0).putShort(0x0204).putInt(8).putInt(8).putInt(0)
+            put("TITLE".toByteArray()); put(ByteArray(3)); put("Lumines".toByteArray()); put(0)
+        }.array()
+        fs.addFile("PSP/SAVEDATA/ULUS10041DATA00/PARAM.SFO", sfo)
+        val index = FakeIndex(mutableListOf(pspSource))
+        scanner(index).scan()
+        assertEquals("Lumines", index.games.getValue("psp:ULUS10041").title)
+    }
+
+    @Test
+    fun `missing folder or method is reported per source, others still scan`() = runTest {
+        fs.addFile("RetroArch/saves/A (USA).srm", "a")
+        val broken = pspSource.copy(id = 9, method = AccessMethod.SAF)
+        val index = FakeIndex(mutableListOf(raSource, broken, gcSource))
+        val report = scanner(index).scan()
+        assertEquals(1, report.sources.first { it.sourceId == 1L }.found)
+        assertTrue(report.sources.first { it.sourceId == 9L }.error!!.contains("SAF"))
+        assertEquals("Теку не знайдено", report.sources.first { it.sourceId == 2L }.error)
+    }
+}

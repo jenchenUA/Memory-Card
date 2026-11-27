@@ -1,0 +1,206 @@
+package ua.jenchen.saveshelf.data.saves
+
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
+import ua.jenchen.saveshelf.core.files.FileAccess
+import ua.jenchen.saveshelf.core.files.FileEntry
+import ua.jenchen.saveshelf.core.files.FileRef
+import ua.jenchen.saveshelf.core.files.Resolution
+import ua.jenchen.saveshelf.core.model.ConsoleId
+import ua.jenchen.saveshelf.core.model.EmulatorProfile
+import ua.jenchen.saveshelf.core.model.Game
+import ua.jenchen.saveshelf.core.model.GameIdStrategy
+import ua.jenchen.saveshelf.core.model.KnownSaveExtensions
+import ua.jenchen.saveshelf.core.model.SaveKind
+import ua.jenchen.saveshelf.core.model.SaveSource
+import ua.jenchen.saveshelf.core.model.SaveUnit
+import ua.jenchen.saveshelf.data.emulators.EmulatorCatalog
+import ua.jenchen.saveshelf.data.saves.hash.ContentHasher
+import ua.jenchen.saveshelf.data.saves.identify.GameIdentifier
+import ua.jenchen.saveshelf.data.saves.identify.ParamSfo
+import java.time.Clock
+import javax.inject.Inject
+
+data class SourceScanResult(
+    val sourceId: Long,
+    val emulatorId: String,
+    val path: String,
+    val found: Int = 0,
+    val added: Int = 0,
+    val changed: Int = 0,
+    val missing: Int = 0,
+    val error: String? = null,
+)
+
+data class ScanReport(val sources: List<SourceScanResult>, val durationMs: Long) {
+    val found get() = sources.sumOf { it.found }
+    val added get() = sources.sumOf { it.added }
+    val changed get() = sources.sumOf { it.changed }
+    val missing get() = sources.sumOf { it.missing }
+    val errors get() = sources.filter { it.error != null }
+}
+
+data class ScanLimits(val fileDepth: Int = 3, val folderDepth: Int = 8, val maxUnitsPerSource: Int = 5_000)
+
+/**
+ * Turns tracked source folders into [SaveUnit]s (design §4.4, §5). Read-only on emulator folders.
+ * Hashes are recomputed only when size/mtime/file count changed — that is a cache key, not a sync
+ * decision (design §7 forbids mtime for sync).
+ */
+class SaveScanner(
+    private val index: SaveIndex,
+    private val catalog: EmulatorCatalog,
+    private val accesses: List<FileAccess>,
+    private val clock: Clock,
+    private val ids: IdGenerator,
+    private val limits: ScanLimits,
+) {
+    @Inject constructor(
+        index: SaveIndex,
+        catalog: EmulatorCatalog,
+        accesses: List<@JvmSuppressWildcards FileAccess>,
+        clock: Clock,
+        ids: IdGenerator,
+    ) : this(index, catalog, accesses, clock, ids, ScanLimits())
+
+    suspend fun scan(): ScanReport {
+        val start = clock.millis()
+        val profiles = catalog.profiles().associateBy { it.id }
+        val results = index.enabledSources().map { source ->
+            try {
+                scanSource(source, profiles[source.emulatorId])
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                SourceScanResult(source.id, source.emulatorId, source.candidate.path, error = "${e::class.simpleName}: ${e.message}")
+            }
+        }
+        return ScanReport(results, clock.millis() - start)
+    }
+
+    private suspend fun scanSource(source: SaveSource, profile: EmulatorProfile?): SourceScanResult {
+        val c = source.candidate
+        val base = SourceScanResult(source.id, source.emulatorId, c.path)
+        val access = accesses.firstOrNull { it.method == source.method }
+            ?: return base.copy(error = "Спосіб доступу ${source.method} недоступний")
+        val root = when (val r = access.resolve(c.root, c.path)) {
+            is Resolution.Found -> if (r.isDirectory) r.ref else return base.copy(error = "Очікувалась тека")
+            Resolution.NotFound -> return base.copy(error = "Теку не знайдено")
+            is Resolution.NoPermission -> return base.copy(error = r.reason)
+            is Resolution.Unsupported -> return base.copy(error = r.reason)
+        }
+        val strategy = c.gameId ?: profile?.gameId ?: GameIdStrategy("fileNameStem")
+        val console = c.console ?: profile?.consoles?.singleOrNull() ?: ConsoleId.UNKNOWN
+        val existing = index.unitsOf(source.id).associateBy { it.relativePath }
+        val now = clock.millis()
+
+        val scanned = if (c.kind == SaveKind.FOLDER) {
+            val pattern = strategy.pattern?.let(::Regex)
+            access.list(root)
+                .filter { it.isDirectory && (pattern == null || pattern.containsMatchIn(it.name)) }
+                .take(limits.maxUnitsPerSource)
+                .map { dir -> scanFolder(access, source, dir, strategy, console, existing[dir.relativePath], now) }
+        } else {
+            val extensions = c.extensions.map { it.lowercase() }.toSet().ifEmpty { KnownSaveExtensions.all }
+            val excluded = c.excludeFiles.map { it.lowercase() }.toSet()
+            access.walk(root, limits.fileDepth)
+                .filter { !it.isDirectory && it.name.substringAfterLast('.', "").lowercase() in extensions && it.name.lowercase() !in excluded }
+                .take(limits.maxUnitsPerSource)
+                .toList()
+                .map { file -> scanFile(access, source, file, strategy, console, existing[file.relativePath], now) }
+        }
+
+        var added = 0
+        var changed = 0
+        scanned.forEach { (unit, game, status) ->
+            mergeGame(game)
+            index.upsertUnit(unit)
+            when (status) {
+                Change.ADDED -> added++
+                Change.CHANGED -> changed++
+                Change.SAME -> Unit
+            }
+        }
+        val seen = scanned.map { it.unit.relativePath }.toSet()
+        val missing = existing.values.filter { it.presentLocally && it.relativePath !in seen }.map { it.saveId }
+        if (missing.isNotEmpty()) index.markMissing(missing)
+        return base.copy(found = scanned.size, added = added, changed = changed, missing = missing.size)
+    }
+
+    private enum class Change { ADDED, CHANGED, SAME }
+
+    private data class Scanned(val unit: SaveUnit, val game: Game, val change: Change)
+
+    private suspend fun scanFile(
+        access: FileAccess, source: SaveSource, file: FileEntry, strategy: GameIdStrategy, console: ConsoleId,
+        previous: SaveUnit?, now: Long,
+    ): Scanned {
+        val id = GameIdentifier.identify(strategy, console, file.relativePath, isFolder = false)
+        val sameFingerprint = previous != null && previous.sizeBytes == file.sizeBytes && previous.lastModified == file.lastModified
+        val hash = if (sameFingerprint) previous!!.localHash else ContentHasher.sha256(access.openRead(file.ref))
+        return build(source, id.game, id.slotLabel, file.relativePath, isFolder = false, file.sizeBytes, file.lastModified, 1, hash, previous, now)
+    }
+
+    private suspend fun scanFolder(
+        access: FileAccess, source: SaveSource, dir: FileEntry, strategy: GameIdStrategy, console: ConsoleId,
+        previous: SaveUnit?, now: Long,
+    ): Scanned {
+        val files = access.walk(dir.ref, limits.folderDepth).filter { !it.isDirectory }.toList()
+        val size = files.sumOf { it.sizeBytes }
+        val mtime = files.maxOfOrNull { it.lastModified } ?: dir.lastModified
+        val sameFingerprint = previous != null && previous.sizeBytes == size && previous.lastModified == mtime && previous.fileCount == files.size
+        val hash = if (sameFingerprint) {
+            previous!!.localHash
+        } else {
+            ContentHasher.treeHash(files.map { ContentHasher.TreeFile(it.relativePath, it.sizeBytes, ContentHasher.sha256(access.openRead(it.ref))) })
+        }
+        val sfoTitle = files.firstOrNull { it.relativePath.equals("PARAM.SFO", ignoreCase = true) }
+            ?.let { sfo -> runCatching { access.openRead(sfo.ref).use { it.readNBytes(64 * 1024) } }.getOrNull() }
+            ?.let(ParamSfo::title)
+        val id = GameIdentifier.identify(strategy, console, dir.relativePath, isFolder = true, metadataTitle = sfoTitle)
+        return build(source, id.game, id.slotLabel, dir.relativePath, isFolder = true, size, mtime, files.size, hash, previous, now)
+    }
+
+    private fun build(
+        source: SaveSource, game: Game, slot: String?, relativePath: String, isFolder: Boolean,
+        size: Long, mtime: Long, count: Int, hash: String, previous: SaveUnit?, now: Long,
+    ): Scanned {
+        val unit = SaveUnit(
+            saveId = previous?.saveId ?: ids.newId(),
+            gameKey = game.gameKey,
+            emulatorId = source.emulatorId,
+            sourceId = source.id,
+            kind = source.candidate.kind,
+            slotLabel = slot,
+            relativePath = relativePath,
+            isFolder = isFolder,
+            sizeBytes = size,
+            lastModified = mtime,
+            fileCount = count,
+            localHash = hash,
+            presentLocally = true,
+            lastSyncedVersionId = previous?.lastSyncedVersionId,
+            status = previous?.status ?: ua.jenchen.saveshelf.core.model.SyncStatus.LOCAL_ONLY,
+            scannedAt = now,
+        )
+        val change = when {
+            previous == null -> Change.ADDED
+            previous.localHash != hash || !previous.presentLocally -> Change.CHANGED
+            else -> Change.SAME
+        }
+        return Scanned(unit, game, change)
+    }
+
+    /** Keeps a better title we already know (e.g. from PARAM.SFO) over a bare title ID. */
+    private suspend fun mergeGame(game: Game) {
+        val old = index.game(game.gameKey)
+        val merged = if (old != null && game.title == game.titleId && old.title != old.titleId) {
+            game.copy(title = old.title)
+        } else {
+            game
+        }
+        if (merged != old) index.upsertGame(merged)
+    }
+}

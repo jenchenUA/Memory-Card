@@ -245,7 +245,11 @@
           "excludeFiles": [
             "SRAM.raw"
           ],
-          "note": "Перевірено spike: AYN Odin3, Android 15 (Dolphin 2609b): .gci у GC/, читається через All files; SRAM.raw — налаштування IPL, не збереження"
+          "note": "Перевірено spike: AYN Odin3, Android 15 (Dolphin 2609b): .gci у GC/, читається через All files; SRAM.raw — налаштування IPL, не збереження",
+          "console": "gamecube",
+          "gameId": {
+            "strategy": "gciFile"
+          }
         },
         {
           "path": "Android/data/org.dolphinemu.dolphinemu/files/Wii/title/00010000",
@@ -253,7 +257,12 @@
           "kind": "folder",
           "needs": "allFiles",
           "verification": "verified",
-          "note": "Перевірено spike: AYN Odin3, Android 15 (Dolphin 2609b): 5 тек <gameId hex>, читається через All files"
+          "note": "Перевірено spike: AYN Odin3, Android 15 (Dolphin 2609b): 5 тек <gameId hex>, читається через All files",
+          "console": "wii",
+          "gameId": {
+            "strategy": "titleIdFolder",
+            "pattern": "^[0-9a-fA-F]{8}$"
+          }
         },
         {
           "path": "Android/data/org.dolphinemu.dolphinemu/files/Wii/title/00010001",
@@ -261,7 +270,12 @@
           "kind": "folder",
           "needs": "allFiles",
           "verification": "unverified",
-          "note": "WiiWare / Virtual Console"
+          "note": "WiiWare / Virtual Console",
+          "console": "wii",
+          "gameId": {
+            "strategy": "titleIdFolder",
+            "pattern": "^[0-9a-fA-F]{8}$"
+          }
         },
         {
           "path": "Android/data/org.dolphinemu.dolphinemu/files/StateSaves",
@@ -279,7 +293,8 @@
             "s09",
             "s10"
           ],
-          "needs": "allFiles"
+          "needs": "allFiles",
+          "console": "gamecube"
         },
         {
           "path": "dolphin-emu/GC",
@@ -290,13 +305,22 @@
             "gci"
           ],
           "needs": "saf",
-          "note": "Старі збірки (до Scoped Storage)"
+          "note": "Старі збірки (до Scoped Storage)",
+          "console": "gamecube",
+          "gameId": {
+            "strategy": "gciFile"
+          }
         },
         {
           "path": "dolphin-emu/Wii/title/00010000",
           "root": "sharedStorage",
           "kind": "folder",
-          "needs": "saf"
+          "needs": "saf",
+          "console": "wii",
+          "gameId": {
+            "strategy": "titleIdFolder",
+            "pattern": "^[0-9a-fA-F]{8}$"
+          }
         }
       ],
       "gameId": {

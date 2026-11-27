@@ -5,14 +5,15 @@ import kotlinx.coroutines.flow.flow
 
 /** Generic BFS used by implementations that only know how to [FileAccess.list]. */
 internal fun FileAccess.walkByListing(dir: FileRef, maxDepth: Int): Flow<FileEntry> = flow {
-    var level = listOf(dir)
+    var level = listOf(dir to "")
     var depth = 1
     while (level.isNotEmpty() && depth <= maxDepth) {
-        val next = mutableListOf<FileRef>()
-        for (folder in level) {
+        val next = mutableListOf<Pair<FileRef, String>>()
+        for ((folder, prefix) in level) {
             for (entry in list(folder)) {
-                emit(entry)
-                if (entry.isDirectory) next += entry.ref
+                val withPath = entry.copy(relativePath = prefix + entry.name)
+                emit(withPath)
+                if (entry.isDirectory) next += entry.ref to (withPath.relativePath + "/")
             }
         }
         level = next

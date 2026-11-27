@@ -29,6 +29,9 @@ interface SafTreeGrants {
 
     /** Relative paths (on primary storage) of all trees we hold a persisted grant for. */
     suspend fun grantedPaths(): List<String>
+
+    /** "content://…/tree/primary%3APSP%2FSAVEDATA" → "PSP/SAVEDATA"; null for SD cards and other providers. */
+    fun relativePathOf(treeUri: String): String?
 }
 
 /**
@@ -59,6 +62,13 @@ class SafFileAccess @Inject constructor(
 
     override suspend fun grantedPaths(): List<String> = withContext(io) {
         grantedTrees().map { it.second.removePrefix(PRIMARY) }
+    }
+
+    override fun relativePathOf(treeUri: String): String? {
+        val uri = Uri.parse(treeUri)
+        if (uri.authority != EXTERNAL_STORAGE_AUTHORITY) return null
+        val docId = runCatching { DocumentsContract.getTreeDocumentId(uri) }.getOrNull() ?: return null
+        return docId.takeIf { it.startsWith(PRIMARY) }?.removePrefix(PRIMARY)?.trim('/')
     }
 
     override suspend fun resolve(root: StorageRoot, relativePath: String): Resolution = withContext(io) {

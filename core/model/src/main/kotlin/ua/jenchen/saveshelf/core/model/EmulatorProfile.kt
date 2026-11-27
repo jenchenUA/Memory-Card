@@ -16,6 +16,10 @@ data class SaveCandidate(
     val verification: VerificationStatus = VerificationStatus.UNVERIFIED,
     val origin: CandidateOrigin = CandidateOrigin.PROFILE,
     val note: String? = null,
+    /** Console for this location when the profile covers several (Dolphin: GameCube vs Wii). */
+    val console: ConsoleId? = null,
+    /** Overrides [EmulatorProfile.gameId] for this location (Dolphin GC uses .gci names, Wii uses title folders). */
+    val gameId: GameIdStrategy? = null,
 )
 
 /** A key inside an emulator config file that points to a save directory. */
@@ -34,7 +38,7 @@ data class ConfigHint(
 
 @Serializable
 data class GameIdStrategy(
-    /** folderNamePrefix | fileNameStem | titleIdFolder */
+    /** folderNamePrefix | fileNameStem | titleIdFolder | gciFile */
     val strategy: String,
     /** Regex, applied to the folder name (folderNamePrefix/titleIdFolder) or file stem. */
     val pattern: String? = null,

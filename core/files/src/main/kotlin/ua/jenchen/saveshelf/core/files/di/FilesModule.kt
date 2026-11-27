@@ -14,6 +14,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import java.time.Clock
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -26,6 +27,9 @@ abstract class FilesModule {
     abstract fun allFilesPermission(impl: AllFilesAccess): AllFilesPermission
 
     companion object {
+        @Provides
+        fun clock(): Clock = Clock.systemDefaultZone()
+
         @Provides
         @IoDispatcher
         fun ioDispatcher(): CoroutineDispatcher = Dispatchers.IO

@@ -38,7 +38,13 @@ class FakeFileAccess(
         nodes[p] = Node(isDirectory = false, bytes = content, lastModified = lastModified)
     }
 
-    fun addFile(path: String, text: String): FakeFileAccess = addFile(path, text.toByteArray())
+    fun addFile(path: String, text: String, lastModified: Long = 0): FakeFileAccess =
+        addFile(path, text.toByteArray(), lastModified)
+
+    fun remove(path: String): FakeFileAccess = apply {
+        val p = norm(path)
+        nodes.keys.filter { it == p || it.startsWith("$p/") }.forEach { nodes.remove(it) }
+    }
 
     fun addDir(path: String): FakeFileAccess = apply { ensureDirs(norm(path)) }
 
@@ -68,13 +74,14 @@ class FakeFileAccess(
     }
 
     override fun walk(dir: FileRef, maxDepth: Int): Flow<FileEntry> = flow {
-        var level = listOf(dir)
+        var level = listOf(dir to "")
         var depth = 1
         while (level.isNotEmpty() && depth <= maxDepth) {
-            val next = mutableListOf<FileRef>()
-            for (folder in level) for (e in list(folder)) {
-                emit(e)
-                if (e.isDirectory) next += e.ref
+            val next = mutableListOf<Pair<FileRef, String>>()
+            for ((folder, prefix) in level) for (e in list(folder)) {
+                val withPath = e.copy(relativePath = prefix + e.name)
+                emit(withPath)
+                if (e.isDirectory) next += e.ref to (withPath.relativePath + "/")
             }
             level = next
             depth++

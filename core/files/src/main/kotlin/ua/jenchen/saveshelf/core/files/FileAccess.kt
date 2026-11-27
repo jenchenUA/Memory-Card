@@ -18,6 +18,8 @@ data class FileEntry(
     /** Epoch millis, 0 when unknown. Never used for sync decisions (design §7). */
     val lastModified: Long,
     val ref: FileRef,
+    /** Path relative to the folder passed to [FileAccess.list]/[FileAccess.walk]; equals [name] for list(). */
+    val relativePath: String = name,
 )
 
 sealed interface Availability {

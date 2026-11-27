@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_title">SaveShelf</string>
+    <string name="library_scan">Сканувати</string>
+    <string name="library_more">Ще</string>
+    <string name="library_sources">Теки збережень</string>
+    <string name="library_diagnostics">Діагностика доступу</string>
+    <string name="library_summary">%1$d ігор · %2$d збережень</string>
+    <string name="library_last_scan">Останнє сканування: нових %1$d, змінено %2$d, зникло %3$d</string>
+    <string name="library_empty">Збережень поки не знайдено. Перевір вибрані теки або пограй, щоб емулятор створив збереження.</string>
+    <string name="library_local_only">лише локально</string>
+    <string name="library_missing">файл зник</string>
+</resources>
