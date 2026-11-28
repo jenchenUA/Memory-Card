@@ -14,6 +14,7 @@ dependencies {
     implementation(projects.data.cloud)
     implementation(projects.data.art)
     implementation(libs.coil.compose)
+    implementation(libs.zxing.core)
     implementation(libs.coil.network.okhttp)
     implementation(projects.data.emulators)
     implementation(projects.core.files)

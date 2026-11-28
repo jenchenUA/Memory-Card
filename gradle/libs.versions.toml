@@ -19,9 +19,11 @@ room = "2.8.5"
 navigation = "2.10.2"
 okhttp = "5.5.1"
 coil = "3.6.3"
+zxing = "3.5.3"
 playServicesAuth = "22.0.0"
 
 [libraries]
+zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
