@@ -2,6 +2,10 @@ package ua.jenchen.saveshelf.feature.library
 
 import ua.jenchen.saveshelf.core.model.LibraryEntry
 import android.app.Activity
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarResult
+import ua.jenchen.saveshelf.data.sync.DeleteMode
 import android.content.Context
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Checkbox
@@ -103,6 +107,7 @@ fun LibraryRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var artDialog by remember { mutableStateOf(false) }
+    val undoLabel = stringResource(R.string.delete_cancel)
     val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
         viewModel.onConsentResult(result.resultCode == Activity.RESULT_OK, result.data)
     }
@@ -111,6 +116,10 @@ fun LibraryRoute(
             when (e) {
                 is LibraryEvent.Message -> snackbar.showSnackbar(e.text)
                 is LibraryEvent.LaunchConsent -> consent.launch(IntentSenderRequest.Builder(e.pendingIntent.intentSender).build())
+                is LibraryEvent.Deleted -> {
+                    val result = snackbar.showSnackbar(e.text, actionLabel = undoLabel, duration = SnackbarDuration.Long)
+                    if (result == SnackbarResult.ActionPerformed) viewModel.undo(e.deletion)
+                }
             }
         }
     }
@@ -127,6 +136,9 @@ fun LibraryRoute(
             pull = viewModel::pull,
             openConflict = viewModel::openConflict,
             openArtSettings = { artDialog = true },
+            delete = viewModel::delete,
+            resumeSync = viewModel::resumeSync,
+            unhideAll = viewModel::unhideAll,
         ),
     )
     if (artDialog) {
@@ -160,6 +172,9 @@ class LibraryActions(
     val pull: () -> Unit,
     val openConflict: (String) -> Unit,
     val openArtSettings: () -> Unit,
+    val delete: (saveId: String, title: String, DeleteMode) -> Unit,
+    val resumeSync: (saveId: String) -> Unit,
+    val unhideAll: () -> Unit,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -240,14 +255,22 @@ fun LibraryScreen(state: LibraryUiState, snackbar: SnackbarHostState, actions: L
                         side = { if (connected) SyncButtons(state, actions, vertical = true) },
                         headerItems = buildList {
                             if (!connected && state.loaded) add { ConnectDriveCard(enabled = !state.busy, onConnect = actions.connectDrive) }
-                            if (connected) add { SyncSummary(state) }
+                            if (connected) add { SyncSummary(state, actions.unhideAll) }
                             if (state.loaded && state.shelves.isEmpty() && !state.busy) add { Text(stringResource(R.string.library_empty), color = CardPalette.TextDim) }
                         },
                     )
                 }
             }
         }
-        opened?.let { SaveSheet(it, onDismiss = { opened = null }) }
+        opened?.let { entry ->
+            SaveSheet(
+                entry,
+                connected = connected,
+                onDelete = { mode -> opened = null; actions.delete(entry.unit.saveId, entry.game.title, mode) },
+                onResumeSync = { opened = null; actions.resumeSync(entry.unit.saveId) },
+                onDismiss = { opened = null },
+            )
+        }
         if (useCompanion) {
             CompanionScreen(companionDisplay, onUnavailable = { companionRefused = true }) {
                 CompanionPanel(selectedEntry, state, actions)
@@ -320,7 +343,14 @@ private fun MemoryCardTheme(content: @Composable () -> Unit) {
 /** Details of one save (long press, or a second tap on the selected one). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SaveSheet(entry: LibraryEntry, onDismiss: () -> Unit) {
+private fun SaveSheet(
+    entry: LibraryEntry,
+    connected: Boolean,
+    onDelete: (DeleteMode) -> Unit,
+    onResumeSync: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var confirm by remember { mutableStateOf(false) }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color(0xFF111A40)) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(entry.game.title, style = MaterialTheme.typography.titleLarge, color = CardPalette.Text)
@@ -332,8 +362,19 @@ private fun SaveSheet(entry: LibraryEntry, onDismiss: () -> Unit) {
                 "${formatBytes(u.sizeBytes)}${if (u.isFolder) " · файлів: ${u.fileCount}" else ""} · змінено ${formatTime(u.lastModified)}",
                 "SHA-256: ${u.localHash.take(16)}…",
             ).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = CardPalette.TextDim) }
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (connected && u.status == SyncStatus.UNSYNCED) {
+                    Button(onClick = onResumeSync) { Text(stringResource(R.string.save_resume_sync)) }
+                }
+                OutlinedButton(
+                    onClick = { confirm = true },
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) { Text(stringResource(R.string.save_delete)) }
+            }
         }
     }
+    if (confirm) DeleteDialog(entry, connected, onDelete = { confirm = false; onDelete(it) }, onDismiss = { confirm = false })
 }
 
 @Composable
@@ -348,7 +389,7 @@ private fun ConnectDriveCard(enabled: Boolean, onConnect: () -> Unit) {
 }
 
 @Composable
-private fun SyncSummary(state: LibraryUiState) {
+private fun SyncSummary(state: LibraryUiState, onUnhide: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         val account = (state.drive as? DriveConnection.Connected)?.account
         Text(
@@ -366,6 +407,12 @@ private fun SyncSummary(state: LibraryUiState) {
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        state.sync.hiddenCount.takeIf { it > 0 }?.let {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.library_hidden, it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                TextButton(onClick = onUnhide, enabled = !state.busy) { Text(stringResource(R.string.library_unhide)) }
+            }
         }
         state.sync.conflicts.size.takeIf { it > 0 }?.let {
             Text(stringResource(R.string.library_conflicts, it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)

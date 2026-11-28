@@ -30,6 +30,8 @@ import ua.jenchen.saveshelf.data.cloud.GoogleDriveAuth
 import ua.jenchen.saveshelf.data.saves.SaveLibrary
 import ua.jenchen.saveshelf.data.saves.ScanReport
 import ua.jenchen.saveshelf.data.sync.ConflictChoice
+import ua.jenchen.saveshelf.data.sync.DeleteMode
+import ua.jenchen.saveshelf.data.sync.Deletion
 import ua.jenchen.saveshelf.data.sync.Outcome
 import ua.jenchen.saveshelf.data.sync.SyncReport
 import ua.jenchen.saveshelf.data.sync.SyncRepository
@@ -62,6 +64,9 @@ data class LibraryUiState(
 sealed interface LibraryEvent {
     data class Message(val text: String) : LibraryEvent
     data class LaunchConsent(val pendingIntent: PendingIntent) : LibraryEvent
+
+    /** A done deletion; the snackbar offers "Скасувати". */
+    data class Deleted(val text: String, val deletion: Deletion) : LibraryEvent
 }
 
 @HiltViewModel
@@ -185,10 +190,36 @@ class LibraryViewModel @Inject constructor(
         }
     }
 
+    fun delete(saveId: String, title: String, mode: DeleteMode) = launchSafely {
+        val deletion = sync.delete(saveId, mode)
+        val where = when (mode) {
+            DeleteMode.DEVICE -> "з цього пристрою"
+            DeleteMode.CLOUD -> "з хмари"
+            DeleteMode.EVERYWHERE -> "скрізь"
+        }
+        _events.send(LibraryEvent.Deleted("«$title» видалено $where", deletion))
+    }
+
+    fun undo(deletion: Deletion) = launchSafely {
+        sync.undo(deletion)
+        message("Видалення скасовано")
+    }
+
+    fun resumeSync(saveId: String) = launchSafely {
+        sync.resumeSync(saveId)
+        message("Збереження знову синхронізується — натисніть «Відправити»")
+    }
+
+    fun unhideAll() = launchSafely {
+        sync.unhideAll()
+        message("«Забрати» поверне приховані збереження")
+    }
+
     private suspend fun report(verb: String, r: SyncReport) {
         val done = r.count(Outcome.UPLOADED) + r.count(Outcome.DOWNLOADED)
         val parts = buildList {
             add("$verb: $done")
+            r.count(Outcome.DELETED).takeIf { it > 0 }?.let { add("видалено скрізь: $it") }
             r.count(Outcome.SKIPPED_CONFLICT).takeIf { it > 0 }?.let { add("конфліктів: $it") }
             r.count(Outcome.SKIPPED_BUSY).takeIf { it > 0 }?.let { add("зайняті емулятором: $it") }
             r.count(Outcome.FAILED).takeIf { it > 0 }?.let { add("помилок: $it") }
