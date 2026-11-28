@@ -20,6 +20,9 @@ import ua.jenchen.saveshelf.core.sync.SyncAction
 import ua.jenchen.saveshelf.core.sync.VersionGraph
 import ua.jenchen.saveshelf.core.sync.VersionMeta
 import ua.jenchen.saveshelf.data.art.ArtResolver
+import ua.jenchen.saveshelf.data.art.ArtSettings
+import ua.jenchen.saveshelf.data.art.SteamGridDb
+import ua.jenchen.saveshelf.data.art.SteamGridDbAuthException
 import ua.jenchen.saveshelf.data.cloud.AuthorizeOutcome
 import ua.jenchen.saveshelf.data.cloud.DriveAuthException
 import ua.jenchen.saveshelf.data.cloud.DriveConnection
@@ -67,7 +70,11 @@ class LibraryViewModel @Inject constructor(
     private val sync: SyncRepository,
     private val auth: GoogleDriveAuth,
     private val art: ArtResolver,
+    private val artSettings: ArtSettings,
+    private val steamGridDb: SteamGridDb,
 ) : ViewModel() {
+
+    val hasSteamGridDbKey: StateFlow<Boolean> = artSettings.hasKey
 
     private val conflict = MutableStateFlow<ConflictDetails?>(null)
 
@@ -102,8 +109,30 @@ class LibraryViewModel @Inject constructor(
     /** Box art is a nicety: failures (offline, GitHub rate limit) are silent and retried next time. */
     private fun findArt() {
         viewModelScope.launch {
-            runCatching { art.resolveMissing() }.onFailure { Log.w("MemoryCard", "Box art lookup failed", it) }
+            runCatching { art.resolveMissing() }.onFailure {
+                Log.w("MemoryCard", "Box art lookup failed", it)
+                if (it is SteamGridDbAuthException) message("SteamGridDB не прийняв API-ключ — перевірте його в меню «Обкладинки»")
+            }
         }
+    }
+
+    /** Checks the key with SteamGridDB, saves it and searches all covers again with it. */
+    fun saveSteamGridDbKey(key: String) = launchSafely {
+        val trimmed = key.trim()
+        if (!steamGridDb.isValid(trimmed)) {
+            message("SteamGridDB не прийняв цей ключ")
+            return@launchSafely
+        }
+        artSettings.setSteamGridDbKey(trimmed)
+        art.forgetAll()
+        message("Ключ збережено — шукаю обкладинки")
+        findArt()
+    }
+
+    fun removeSteamGridDbKey() = launchSafely {
+        artSettings.setSteamGridDbKey(null)
+        art.forgetAll()
+        findArt()
     }
 
     fun connectDrive() = launchSafely {

@@ -28,7 +28,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import ua.jenchen.saveshelf.core.model.SaveUnit
 import ua.jenchen.saveshelf.core.model.SyncStatus
 import ua.jenchen.saveshelf.data.cloud.DriveConnection
@@ -89,6 +91,7 @@ fun LibraryRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
+    var artDialog by remember { mutableStateOf(false) }
     val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
         viewModel.onConsentResult(result.resultCode == Activity.RESULT_OK, result.data)
     }
@@ -112,8 +115,18 @@ fun LibraryRoute(
             push = viewModel::push,
             pull = viewModel::pull,
             openConflict = viewModel::openConflict,
+            openArtSettings = { artDialog = true },
         ),
     )
+    if (artDialog) {
+        val hasKey by viewModel.hasSteamGridDbKey.collectAsStateWithLifecycle()
+        ArtSettingsDialog(
+            hasKey = hasKey,
+            onSave = { artDialog = false; viewModel.saveSteamGridDbKey(it) },
+            onRemove = { artDialog = false; viewModel.removeSteamGridDbKey() },
+            onDismiss = { artDialog = false },
+        )
+    }
     state.conflict?.let { ConflictDialog(it, onChoice = viewModel::resolve, onDismiss = viewModel::dismissConflict) }
 
     // Android freezes a backgrounded app, which stalls a running sync when the screen turns off.
@@ -135,6 +148,7 @@ class LibraryActions(
     val push: () -> Unit,
     val pull: () -> Unit,
     val openConflict: (String) -> Unit,
+    val openArtSettings: () -> Unit,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -175,6 +189,7 @@ fun LibraryScreen(state: LibraryUiState, snackbar: SnackbarHostState, actions: L
                                 }
                                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                                     DropdownMenuItem(text = { Text(stringResource(R.string.library_sources)) }, onClick = { menu = false; actions.openSources() })
+                                    DropdownMenuItem(text = { Text(stringResource(R.string.library_art_settings)) }, onClick = { menu = false; actions.openArtSettings() })
                                     DropdownMenuItem(text = { Text(stringResource(R.string.library_diagnostics)) }, onClick = { menu = false; actions.openDiagnostics() })
                                     if (connected) {
                                         DropdownMenuItem(text = { Text(stringResource(R.string.library_drive_disconnect)) }, onClick = { menu = false; actions.disconnectDrive() })
@@ -379,4 +394,36 @@ internal fun formatBytes(bytes: Long): String = when {
     bytes < 1024 -> "$bytes B"
     bytes < 1024 * 1024 -> "%.1f KB".format(Locale.ROOT, bytes / 1024.0)
     else -> "%.1f MB".format(Locale.ROOT, bytes / (1024.0 * 1024))
+}
+
+/** The user's own SteamGridDB key: covers by title search. Without it only ROM-named libretro covers. */
+@Composable
+private fun ArtSettingsDialog(hasKey: Boolean, onSave: (String) -> Unit, onRemove: () -> Unit, onDismiss: () -> Unit) {
+    var key by rememberSaveable { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.art_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(stringResource(if (hasKey) R.string.art_has_key else R.string.art_no_key), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.art_how), style = MaterialTheme.typography.bodySmall, color = CardPalette.TextDim)
+                OutlinedTextField(
+                    value = key,
+                    onValueChange = { key = it },
+                    label = { Text(stringResource(R.string.art_key_label)) },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(stringResource(R.string.art_privacy), style = MaterialTheme.typography.bodySmall, color = CardPalette.TextDim)
+            }
+        },
+        confirmButton = { TextButton(onClick = { onSave(key) }, enabled = key.isNotBlank()) { Text(stringResource(R.string.art_save)) } },
+        dismissButton = {
+            Row {
+                if (hasKey) TextButton(onClick = onRemove) { Text(stringResource(R.string.art_remove)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.conflict_cancel)) }
+            }
+        },
+    )
 }

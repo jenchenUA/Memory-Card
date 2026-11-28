@@ -29,6 +29,15 @@
     <string name="library_running_push">Відправляю…</string>
     <string name="library_running_pull">Забираю…</string>
     <string name="library_running_resolve">Вирішую конфлікт…</string>
+    <string name="library_art_settings">Обкладинки (SteamGridDB)</string>
+    <string name="art_title">Обкладинки</string>
+    <string name="art_no_key">Додай свій API-ключ SteamGridDB, щоб обкладинки шукались за назвою гри. Без ключа — лише обкладинки libretro для RetroArch, знайдені за назвою файлу ROM.</string>
+    <string name="art_has_key">Ключ SteamGridDB збережено. Можна ввести новий або видалити.</string>
+    <string name="art_how">Ключ безкоштовний: steamgriddb.com → увійти → Preferences → API → Generate API Key.</string>
+    <string name="art_key_label">API-ключ SteamGridDB</string>
+    <string name="art_privacy">Ключ зберігається лише на цьому пристрої. Для пошуку назви ігор надсилаються в SteamGridDB; обкладинки кешуються тільки локально.</string>
+    <string name="art_save">Перевірити й зберегти</string>
+    <string name="art_remove">Видалити ключ</string>
     <string name="conflict_title">Конфлікт: %1$s</string>
     <string name="conflict_text">Збереження змінилось і тут, і на іншому пристрої. Вибери, яку версію залишити. Інша не зникне: локальна потрапить у резервні копії, хмарна лишиться в історії.</string>
     <string name="conflict_local">Тут: %1$s · %2$s</string>

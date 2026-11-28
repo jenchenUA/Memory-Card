@@ -25,57 +25,14 @@ fun ConsoleId.libretroRepo(): String? = when (this) {
     ConsoleId.UNKNOWN -> null
 }?.replace(' ', '_')
 
-/**
- * Picks the libretro boxart name for a game (pure, unit-tested). Thumbnail names follow
- * No-Intro / Redump: "Legend of Zelda, The - The Minish Cap (USA)", with characters not allowed in file names replaced by "_".
- */
+/** Libretro thumbnail naming (No-Intro / Redump names, characters not allowed in file names → "_"). */
 object BoxartMatcher {
 
-    /**
-     * @param names boxart file names of the console's set, without ".png".
-     * @param fileStem the save's file name without extension, when it is a ROM name (RetroArch).
-     */
-    fun match(names: Collection<String>, title: String, region: String?, fileStem: String? = null): String? {
-        if (names.isEmpty()) return null
-        // 1. The save file is named after the ROM: try it as is, then without [hacks/translations].
-        fileStem?.let { stem ->
-            listOf(stem, stripBrackets(stem), stripBrackets(stem).replace(Regex("""\s*\((patched|\d+)\)"""), ""))
-                .map { safe(it.trim()) }
-                .firstOrNull { it in names }
-                ?.let { return it }
-        }
-        // 2. Same base title, region preferred.
-        val wanted = base(title)
-        if (wanted.isEmpty()) return null
-        val byBase = names.groupBy { base(it) }
-        byBase[wanted]?.let { return pickRegion(it, region) }
-        // 3. Fallback: one title starts or ends with the other — "LittleBigPlanet Portable", or a save
-        //    that names only the subtitle ("Four Swords Adventures" for "The Legend of Zelda - …").
-        if (wanted.length >= 6) {
-            val loose = byBase.filterKeys {
-                it.startsWith(wanted) || (it.length >= 6 && wanted.startsWith(it)) || (wanted.length >= 10 && it.endsWith(wanted))
-            }
-                .minByOrNull { (k, _) -> kotlin.math.abs(k.length - wanted.length) }
-            loose?.let { return pickRegion(it.value, region) }
-        }
-        return null
-    }
-
-    /**
-     * Names to try one by one when the set's list is unavailable (GitHub API rate limit):
-     * the ROM-named file stem first, then "Title (Region)".
-     */
-    fun directCandidates(title: String, region: String?, fileStem: String?): List<String> = buildList {
-        fileStem?.let { stem ->
-            add(stem)
-            add(stripBrackets(stem))
-            add(stripBrackets(stem).replace(Regex("""\s*\((patched|\d+)\)"""), ""))
-        }
-        val clean = title.replace("™", "").replace("®", "").trim()
-        val noIntro = Regex("""^(The|A|An) (.+?)( - .*)?$""").matchEntire(clean)
-            ?.let { m -> "${m.groupValues[2]}, ${m.groupValues[1]}${m.groupValues[3]}" } ?: clean
-        listOfNotNull(region, "USA", "Europe", "Japan").distinct().forEach { add("$noIntro ($it)") }
-    }.map { safe(it.trim()) }.distinct()
+    /** Thumbnail names to try for a ROM-named save: as is, without [hacks], without "(patched)". */
+    fun romNameCandidates(fileStem: String): List<String> =
+        listOf(fileStem, stripBrackets(fileStem), stripBrackets(fileStem).replace(Regex("""\s*\((patched|\d+)\)"""), ""))
+            .map { safe(it.trim()) }
+            .distinct()
 
     fun url(repo: String, name: String): String =
         "https://raw.githubusercontent.com/libretro-thumbnails/$repo/master/Named_Boxarts/" +
@@ -88,14 +45,6 @@ object BoxartMatcher {
         if (article != null) t = "${article.groupValues[2]} ${article.groupValues[1]}${article.groupValues[3]}"
         return t.lowercase(Locale.ROOT).filter { it.isLetterOrDigit() }
     }
-
-    private fun pickRegion(candidates: List<String>, region: String?): String {
-        val order = listOfNotNull(region, "USA", "World", "Europe", "Japan")
-        for (r in order) candidates.firstOrNull { tags(it).any { t -> t.split(',', '/').any { it.trim().equals(r, ignoreCase = true) } } }?.let { return it }
-        return candidates.minBy { it.length }
-    }
-
-    private fun tags(name: String) = Regex("""\(([^)]*)\)""").findAll(name).map { it.groupValues[1] }.toList()
 
     private fun stripBrackets(s: String) = s.replace(Regex("""\s*\[[^]]*]"""), "")
 

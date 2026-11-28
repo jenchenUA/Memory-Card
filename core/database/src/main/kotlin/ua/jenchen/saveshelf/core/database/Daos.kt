@@ -45,6 +45,9 @@ interface GameDao {
     /** Box art URL, or "none:<epoch day>" after a miss (see ArtResolver). */
     @Query("UPDATE games SET artPath = :artPath WHERE gameKey = :gameKey")
     suspend fun setArt(gameKey: String, artPath: String?)
+
+    @Query("UPDATE games SET artPath = NULL")
+    suspend fun clearArt()
 }
 
 data class LibraryRow(

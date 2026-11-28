@@ -1,0 +1,61 @@
+package ua.jenchen.saveshelf.data.art
+
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SteamGridDbTest {
+    private val requests = mutableListOf<Pair<String, Map<String, String>>>()
+
+    private fun api(vararg routes: Pair<String, Pair<Int, String>>) = SteamGridDb({ url, headers ->
+        requests += url to headers
+        routes.firstOrNull { url.contains(it.first) }?.second ?: (404 to "")
+    }, baseUrl = "https://sgdb.test/api/v2")
+
+    @Test
+    fun `finds the matching game and its best portrait grid`() = runTest {
+        val sgdb = api(
+            "search/autocomplete/LittleBigPlanet" to (200 to """{"success":true,"data":[{"id":7,"name":"LittleBigPlanet 3"},{"id":5,"name":"LittleBigPlanet"}]}"""),
+            "grids/game/5" to (200 to """{"success":true,"data":[
+                {"url":"https://cdn/a.png","thumb":"https://cdn/ta.png","score":3,"nsfw":false,"humor":false},
+                {"url":"https://cdn/b.png","thumb":"https://cdn/tb.png","score":9,"nsfw":false,"humor":false},
+                {"url":"https://cdn/c.png","score":99,"nsfw":true,"humor":false}]}"""),
+        )
+        val found = sgdb.cover("key", "LittleBigPlanet™")
+        assertEquals(SteamGridDb.Found("LittleBigPlanet", "https://cdn/tb.png"), found)
+        assertEquals("Bearer key", requests.first().second["Authorization"])
+        assertTrue(requests.last().first.contains("dimensions=600x900"))
+    }
+
+    @Test
+    fun `no plausible match means no cover, not the first hit`() = runTest {
+        val sgdb = api("search/autocomplete/EarthBound" to (200 to """{"success":true,"data":[{"id":1,"name":"Mother 3"}]}"""))
+        assertNull(sgdb.cover("key", "EarthBound"))
+    }
+
+    @Test
+    fun `subtitle-only titles from saves still match`() {
+        val results = listOf(1L to "The Legend of Zelda: Four Swords Adventures", 2L to "Four Swords")
+        assertEquals(1L, SteamGridDb.pickGame(results, "Four Swords Adventures")?.first)
+    }
+
+    @Test(expected = SteamGridDbAuthException::class)
+    fun `rejected key is reported as such`() = runTest {
+        api("search" to (401 to """{"success":false}""")).cover("bad", "Mario Party 9")
+    }
+
+    @Test
+    fun `key check distinguishes a bad key`() = runTest {
+        assertFalse(api("search" to (401 to "")).isValid("bad"))
+        assertTrue(api("search" to (200 to """{"success":true,"data":[]}""")).isValid("good"))
+    }
+
+    @Test
+    fun `search term drops trademark signs and tags`() {
+        assertEquals("LittleBigPlanet", SteamGridDb.searchTerm("LittleBigPlanet™"))
+        assertEquals("Mother 3", SteamGridDb.searchTerm("Mother 3 (Japan) [T-En]"))
+    }
+}
