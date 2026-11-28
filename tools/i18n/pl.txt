@@ -1,0 +1,153 @@
+library_scan|Skanuj
+library_more|Więcej
+library_sources|Foldery zapisów
+library_diagnostics|Diagnostyka dostępu
+library_empty|Nie znaleziono jeszcze zapisów. Sprawdź wybrane foldery albo pograj chwilę, aby emulator utworzył zapis.
+library_drive_connect_text|Połącz Dysk Google, aby synchronizować zapisy między urządzeniami. Memory Card widzi tylko własny ukryty folder na Dysku.
+library_drive_connect|Połącz
+library_drive_disconnect|Odłącz Dysk Google
+library_push|⬆ Wyślij
+library_pull|⬇ Pobierz
+library_drive_account|Dysk Google: %1$s
+library_drive_account_unknown|Dysk Google połączony
+library_cloud_only|Jeszcze %1$d zapisów w chmurze: „Pobierz” doda je na to urządzenie
+library_cloud_elsewhere|Jeszcze %1$d zapisów w chmurze z emulatorów, których tu nie ma lub nie mają wybranego folderu: %2$s
+library_conflicts|Konflikty: %1$d. Dotknij ⚠, aby wybrać wersję
+library_running_check|Sprawdzam…
+library_running_push|Wysyłam…
+library_running_pull|Pobieram…
+library_running_resolve|Rozwiązuję konflikt…
+library_running_delete|Usuwam…
+library_art_settings|Okładki (SteamGridDB)
+library_second_screen|Drugi ekran
+delete_title|Usunąć „%1$s”?
+delete_device|Tylko z tego urządzenia
+delete_device_text|Plik trafi do kopii zapasowej i zniknie z emulatora. Kopia w chmurze zostaje; „Pobierz” nie przywróci jej tutaj.
+delete_device_missing_text|Pliku już nie ma; zapis po prostu zniknie z listy.
+delete_cloud|Tylko z chmury
+delete_cloud_text|Pliki zostają na wszystkich urządzeniach, ale przestają być synchronizowane.
+delete_everywhere|Wszędzie
+delete_everywhere_text|Z chmury i z tego urządzenia. Inne urządzenia usuną swoje niezmienione kopie podczas pobierania, także z kopią zapasową.
+delete_confirm|Usuń
+delete_cancel|Anuluj
+delete_undo|Cofnij
+save_delete|Usuń…
+save_resume_sync|Synchronizuj ponownie
+library_hidden|Ukryte na tym urządzeniu: %1$d
+library_unhide|Przywróć
+library_backups|Kopie zapasowe
+covers_title|Okładki gier
+covers_intro|Memory Card może pokazywać prawdziwe okładki z SteamGridDB na zapisach. Potrzebny jest twój własny darmowy klucz API – zdobycie go zajmie minutę.
+covers_step1|Otwórz steamgriddb.com i zaloguj się przez Steam.
+covers_step2|Przejdź do Preferences → API.
+covers_step3|Dotknij „Generate API Key” i skopiuj klucz.
+covers_step4|Wklej klucz poniżej i dotknij „Sprawdź i zapisz”.
+covers_open_site|Otwórz steamgriddb.com
+covers_key_label|Klucz API SteamGridDB
+covers_save|Sprawdź i zapisz
+covers_skip|Pomiń
+covers_note|Bez klucza okładki pochodzą tylko z libretro-thumbnails (mniej gier). Klucz możesz dodać później: ⋮ → „Okładki (SteamGridDB)”. Jest przechowywany tylko na tym urządzeniu.
+covers_qr_hint|Wygodniej na telefonie? Zeskanuj kod, aby otworzyć stronę z kluczem.
+covers_error_key|SteamGridDB odrzucił ten klucz. Sprawdź, czy został skopiowany w całości.
+covers_error_network|Nie udało się połączyć z SteamGridDB. Sprawdź połączenie z internetem.
+library_privacy|Polityka prywatności
+backups_title|Kopie zapasowe
+backups_text|Zanim plik zostanie zastąpiony lub usunięty, jest kopiowany do pamięci aplikacji. Najnowsza kopia każdego zapisu jest zawsze zachowywana.
+backups_keep|Kopii na zapis
+backups_days|Przechowuj
+backups_days_value|%1$d dni
+backups_usage|Kopii teraz: %1$d (%2$s)
+backups_save|Zapisz
+art_title|Okładki
+art_no_key|Dodaj swój klucz API SteamGridDB, aby okładki były wyszukiwane po tytule gry. Bez klucza tylko okładki libretro dla RetroArch, znajdowane po nazwie pliku ROM.
+art_has_key|Klucz SteamGridDB jest zapisany. Możesz wpisać nowy lub go usunąć.
+art_how|Klucz jest darmowy: steamgriddb.com → zaloguj się → Preferences → API → Generate API Key.
+art_key_label|Klucz API SteamGridDB
+art_privacy|Klucz jest przechowywany tylko na tym urządzeniu. Tytuły gier są wysyłane do SteamGridDB w celu wyszukiwania; okładki są zapisywane tylko lokalnie.
+art_save|Sprawdź i zapisz
+art_remove|Usuń klucz
+conflict_title|Konflikt: %1$s
+conflict_text|Zapis zmienił się tutaj i na innym urządzeniu. Wybierz, którą wersję zachować. Druga nie przepadnie: lokalna trafi do kopii zapasowych, a ta z chmury zostanie w historii.
+conflict_local|Tutaj: %1$s · %2$s
+conflict_keep_local|Zachowaj tę (z tego urządzenia)
+conflict_keep_cloud_title|Weź z chmury
+conflict_cancel|Później
+status_missing|plik zniknął
+status_synced|zsynchronizowano
+status_local_ahead|są zmiany do wysłania
+status_remote_ahead|nowsza wersja w chmurze
+status_conflict|konflikt, dotknij ponownie, aby wybrać wersję
+status_cloud_only|tylko w chmurze
+status_local_only|tylko na tym urządzeniu
+status_unsynced|niesynchronizowany, usunięty z chmury
+sheet_slot|Slot: %1$s
+sheet_file|Plik: %1$s
+sheet_size|%1$s · zmieniono %2$s
+sheet_size_files|%1$s · plików: %2$d · zmieniono %3$s
+msg_backups_saved|Zapisano: do %1$d kopii, %2$d dni
+msg_sgdb_key_rejected_menu|SteamGridDB odrzucił klucz API. Sprawdź go w menu „Okładki”
+msg_key_saved|Klucz zapisany, szukam okładek
+msg_connect_cancelled|Łączenie anulowane
+msg_drive_disconnected|Dysk Google odłączony. Dane w chmurze nie zostały usunięte.
+msg_pushed|Wysłano: %1$d
+msg_pulled|Pobrano: %1$d
+msg_report_deleted|usunięto wszędzie: %1$d
+msg_report_conflicts|konflikty: %1$d
+msg_report_busy|używane przez emulator: %1$d
+msg_report_failed|błędy: %1$d
+msg_conflict_resolved|Konflikt „%1$s” rozwiązany
+msg_conflict_busy|Plik właśnie się zmienia. Zamknij emulator i spróbuj ponownie
+msg_conflict_failed|Nie udało się rozwiązać: %1$s
+msg_deleted_device|„%1$s” usunięto z tego urządzenia
+msg_deleted_cloud|„%1$s” usunięto z chmury
+msg_deleted_everywhere|„%1$s” usunięto wszędzie
+msg_undo_done|Usuwanie cofnięte
+msg_resumed|Zapis znowu jest synchronizowany. Dotknij „Wyślij”
+msg_unhidden|„Pobierz” przywróci ukryte zapisy
+msg_reconnect_drive|Trzeba ponownie połączyć Dysk Google
+@games|one=%1$d gra|few=%1$d gry|many=%1$d gier|other=%1$d gry
+@saves|one=%1$d zapis|few=%1$d zapisy|many=%1$d zapisów|other=%1$d zapisu
+setup_title|Foldery zapisów
+setup_intro|Wybierz, które foldery emulatorów ma śledzić Memory Card. Zapisuje w nich tylko „Pobierz”, zawsze po wykonaniu kopii zapasowej; nic nie jest usuwane.
+setup_refresh|Odśwież
+setup_save|Zapisz i skanuj (%1$d)
+setup_all_files_needed|Foldery w Android/data (Dolphin i inne) wymagają „Dostępu do wszystkich plików”.
+setup_grant|Zezwól
+setup_no_emulators|Nie znaleziono obsługiwanego emulatora. Zainstaluj RetroArch, PPSSPP, Dolphin… i dotknij „Odśwież”.
+setup_found|Znaleziono: %1$d
+setup_empty|Folder istnieje, ale nie ma jeszcze zapisów
+setup_unreachable|Niedostępny
+setup_grant_folder|Zezwól na dostęp do folderu
+setup_add_folder|Dodaj folder ręcznie
+setup_kind_title|Co jest w /%1$s?
+setup_kind_battery|Pliki zapisów (.srm, .sav…)
+setup_kind_memory_card|Karty pamięci (.mcd, .gci, .ps2…)
+setup_kind_folder|Foldery gier (PSP SAVEDATA, tytuły Wii…)
+setup_cancel|Anuluj
+setup_states_hint|Save states zależą od wersji emulatora, więc domyślnie nie są śledzone.
+setup_via|przez %1$s
+setup_reason_missing|brak folderu
+setup_reason_needs_access|potrzebny dostęp
+setup_msg_grant_failed|Nie udało się zachować dostępu: %1$s
+setup_msg_pick_storage|Wybierz folder w pamięci wewnętrznej lub na karcie SD
+setup_msg_added_unreadable|Folder dodano, ale nie udało się go odczytać
+setup_msg_added|Dodano /%1$s: zapisów %2$d
+setup_msg_save_failed|Nie udało się zapisać: %1$s
+console_other|Inne
+library_running_auto|Synchronizuję…
+msg_auto_synced|Zsynchronizowano automatycznie: %1$d
+autosync_title|Automatyczna synchronizacja
+autosync_text|Memory Card sam wysyła i pobiera zapisy. Konflikty nigdy nie są rozwiązywane automatycznie – zamiast tego dostaniesz powiadomienie.
+autosync_needs_drive|Najpierw połącz Dysk Google.
+autosync_on_open|Gdy otwieram Memory Card
+autosync_on_open_text|Także przy powrocie do niego, najwyżej raz na minutę.
+autosync_after_emulator|Po zamknięciu emulatora
+autosync_after_emulator_text|15 sekund po wyjściu z gry. Gdy Memory Card czuwa, widać ciche powiadomienie.
+autosync_usage_needed|Do tego potrzebny jest „Dostęp do danych o użyciu”, aby Memory Card widział, kiedy emulator znika z ekranu. Nic innego nie jest odczytywane.
+autosync_usage_grant|Zezwól na dostęp do danych o użyciu
+autosync_done_button|Gotowe
+autosync_channel_watch|Obserwowanie emulatorów
+autosync_channel_result|Automatyczna synchronizacja
+autosync_watching|Gotowy do synchronizacji, gdy wyjdziesz z gry
+autosync_done|Zapisy zsynchronizowane
+autosync_attention|Synchronizacja wymaga twojej uwagi

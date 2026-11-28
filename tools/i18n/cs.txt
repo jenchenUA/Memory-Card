@@ -1,0 +1,153 @@
+library_scan|Skenovat
+library_more|Další
+library_sources|Složky s uloženými hrami
+library_diagnostics|Diagnostika přístupu
+library_empty|Zatím nebyly nalezeny žádné uložené hry. Zkontrolujte vybrané složky nebo si chvíli zahrajte, aby emulátor vytvořil uloženou hru.
+library_drive_connect_text|Připojte Disk Google a synchronizujte uložené hry mezi zařízeními. Memory Card vidí jen svou vlastní skrytou složku na Disku.
+library_drive_connect|Připojit
+library_drive_disconnect|Odpojit Disk Google
+library_push|⬆ Nahrát
+library_pull|⬇ Stáhnout
+library_drive_account|Disk Google: %1$s
+library_drive_account_unknown|Disk Google je připojen
+library_cloud_only|V cloudu je ještě %1$d uložených her: „Stáhnout“ je přidá do tohoto zařízení
+library_cloud_elsewhere|V cloudu je ještě %1$d uložených her z emulátorů, které tu nejsou nebo nemají vybranou složku: %2$s
+library_conflicts|Konflikty: %1$d. Klepnutím na ⚠ vyberte verzi
+library_running_check|Kontroluji…
+library_running_push|Nahrávám…
+library_running_pull|Stahuji…
+library_running_resolve|Řeším konflikt…
+library_running_delete|Mažu…
+library_art_settings|Obaly (SteamGridDB)
+library_second_screen|Druhá obrazovka
+delete_title|Smazat „%1$s“?
+delete_device|Jen z tohoto zařízení
+delete_device_text|Soubor se přesune do zálohy a zmizí z emulátoru. Kopie v cloudu zůstane; „Stáhnout“ ji sem nevrátí.
+delete_device_missing_text|Soubor už neexistuje; uložená hra jen zmizí ze seznamu.
+delete_cloud|Jen z cloudu
+delete_cloud_text|Soubory zůstanou na všech zařízeních, ale přestanou se synchronizovat.
+delete_everywhere|Všude
+delete_everywhere_text|Z cloudu i z tohoto zařízení. Ostatní zařízení při stahování odstraní své nezměněné kopie, také se zálohou.
+delete_confirm|Smazat
+delete_cancel|Zrušit
+delete_undo|Vrátit
+save_delete|Smazat…
+save_resume_sync|Znovu synchronizovat
+library_hidden|Skryto na tomto zařízení: %1$d
+library_unhide|Vrátit zpět
+library_backups|Zálohy
+covers_title|Obaly her
+covers_intro|Memory Card umí zobrazit skutečné obaly ze SteamGridDB na uložených hrách. Potřebuje k tomu váš vlastní bezplatný klíč API – jeho získání zabere minutu.
+covers_step1|Otevřete steamgriddb.com a přihlaste se přes Steam.
+covers_step2|Přejděte do Preferences → API.
+covers_step3|Klepněte na „Generate API Key“ a zkopírujte klíč.
+covers_step4|Vložte klíč níže a klepněte na „Ověřit a uložit“.
+covers_open_site|Otevřít steamgriddb.com
+covers_key_label|Klíč API SteamGridDB
+covers_save|Ověřit a uložit
+covers_skip|Přeskočit
+covers_note|Bez klíče se obaly berou jen z libretro-thumbnails (méně her). Klíč můžete přidat později: ⋮ → „Obaly (SteamGridDB)“. Ukládá se jen v tomto zařízení.
+covers_qr_hint|Pohodlněji na telefonu? Naskenujte kód a otevře se stránka s klíčem.
+covers_error_key|SteamGridDB tento klíč odmítl. Zkontrolujte, že je zkopírovaný celý.
+covers_error_network|Nepodařilo se spojit se SteamGridDB. Zkontrolujte připojení k internetu.
+library_privacy|Zásady ochrany soukromí
+backups_title|Zálohy
+backups_text|Než se soubor nahradí nebo smaže, zkopíruje se do úložiště aplikace. Nejnovější kopie každé uložené hry se zachová vždy.
+backups_keep|Kopií na uloženou hru
+backups_days|Uchovávat
+backups_days_value|%1$d dní
+backups_usage|Kopií nyní: %1$d (%2$s)
+backups_save|Uložit
+art_title|Obaly
+art_no_key|Přidejte svůj klíč API SteamGridDB, aby se obaly hledaly podle názvu hry. Bez klíče jen obaly libretro pro RetroArch, nalezené podle názvu souboru ROM.
+art_has_key|Klíč SteamGridDB je uložený. Můžete zadat nový nebo ho odebrat.
+art_how|Klíč je zdarma: steamgriddb.com → přihlásit se → Preferences → API → Generate API Key.
+art_key_label|Klíč API SteamGridDB
+art_privacy|Klíč se ukládá jen v tomto zařízení. Názvy her se kvůli hledání posílají do SteamGridDB; obaly se ukládají jen do místní mezipaměti.
+art_save|Ověřit a uložit
+art_remove|Odebrat klíč
+conflict_title|Konflikt: %1$s
+conflict_text|Uložená hra se změnila tady i na jiném zařízení. Vyberte, kterou verzi ponechat. Ta druhá se neztratí: místní půjde do záloh, ta z cloudu zůstane v historii.
+conflict_local|Tady: %1$s · %2$s
+conflict_keep_local|Ponechat tuto (z tohoto zařízení)
+conflict_keep_cloud_title|Vzít z cloudu
+conflict_cancel|Později
+status_missing|soubor zmizel
+status_synced|synchronizováno
+status_local_ahead|má změny k nahrání
+status_remote_ahead|novější verze v cloudu
+status_conflict|konflikt, klepněte znovu a vyberte verzi
+status_cloud_only|jen v cloudu
+status_local_only|jen v tomto zařízení
+status_unsynced|nesynchronizuje se, smazáno z cloudu
+sheet_slot|Slot: %1$s
+sheet_file|Soubor: %1$s
+sheet_size|%1$s · změněno %2$s
+sheet_size_files|%1$s · souborů: %2$d · změněno %3$s
+msg_backups_saved|Uloženo: až %1$d kopií, %2$d dní
+msg_sgdb_key_rejected_menu|SteamGridDB odmítl klíč API. Zkontrolujte ho v nabídce „Obaly“
+msg_key_saved|Klíč uložen, hledám obaly
+msg_connect_cancelled|Připojení zrušeno
+msg_drive_disconnected|Disk Google odpojen. Data v cloudu nebyla smazána.
+msg_pushed|Nahráno: %1$d
+msg_pulled|Staženo: %1$d
+msg_report_deleted|smazáno všude: %1$d
+msg_report_conflicts|konflikty: %1$d
+msg_report_busy|používá emulátor: %1$d
+msg_report_failed|chyby: %1$d
+msg_conflict_resolved|Konflikt „%1$s“ vyřešen
+msg_conflict_busy|Soubor se právě mění. Zavřete emulátor a zkuste to znovu
+msg_conflict_failed|Nepodařilo se vyřešit: %1$s
+msg_deleted_device|„%1$s“ smazáno z tohoto zařízení
+msg_deleted_cloud|„%1$s“ smazáno z cloudu
+msg_deleted_everywhere|„%1$s“ smazáno všude
+msg_undo_done|Smazání vráceno
+msg_resumed|Uložená hra se znovu synchronizuje. Klepněte na „Nahrát“
+msg_unhidden|„Stáhnout“ vrátí skryté uložené hry
+msg_reconnect_drive|Disk Google je potřeba znovu připojit
+@games|one=%1$d hra|few=%1$d hry|many=%1$d hry|other=%1$d her
+@saves|one=%1$d uložená hra|few=%1$d uložené hry|many=%1$d uložené hry|other=%1$d uložených her
+setup_title|Složky s uloženými hrami
+setup_intro|Vyberte, které složky emulátorů má Memory Card sledovat. Zapisuje do nich jen „Stáhnout“, vždy po záloze; nic se nemaže.
+setup_refresh|Obnovit
+setup_save|Uložit a skenovat (%1$d)
+setup_all_files_needed|Složky v Android/data (Dolphin a další) potřebují „Přístup ke všem souborům“.
+setup_grant|Povolit
+setup_no_emulators|Nebyl nalezen žádný podporovaný emulátor. Nainstalujte RetroArch, PPSSPP, Dolphin… a klepněte na „Obnovit“.
+setup_found|Nalezeno: %1$d
+setup_empty|Složka existuje, ale zatím v ní nejsou uložené hry
+setup_unreachable|Nedostupné
+setup_grant_folder|Povolit přístup ke složce
+setup_add_folder|Přidat složku ručně
+setup_kind_title|Co je v /%1$s?
+setup_kind_battery|Soubory uložených her (.srm, .sav…)
+setup_kind_memory_card|Paměťové karty (.mcd, .gci, .ps2…)
+setup_kind_folder|Složky her (PSP SAVEDATA, tituly Wii…)
+setup_cancel|Zrušit
+setup_states_hint|Save states závisí na verzi emulátoru, proto se ve výchozím nastavení nesledují.
+setup_via|přes %1$s
+setup_reason_missing|složka chybí
+setup_reason_needs_access|je potřeba přístup
+setup_msg_grant_failed|Přístup se nepodařilo zachovat: %1$s
+setup_msg_pick_storage|Vyberte složku ve vnitřním úložišti nebo na SD kartě
+setup_msg_added_unreadable|Složka byla přidána, ale nepodařilo se ji přečíst
+setup_msg_added|Přidáno /%1$s: uložených her %2$d
+setup_msg_save_failed|Uložení se nezdařilo: %1$s
+console_other|Ostatní
+library_running_auto|Synchronizuji…
+msg_auto_synced|Automaticky synchronizováno: %1$d
+autosync_title|Automatická synchronizace
+autosync_text|Memory Card sám nahrává a stahuje uložené hry. Konflikty se nikdy neřeší automaticky – místo toho dostanete oznámení.
+autosync_needs_drive|Nejdřív připojte Disk Google.
+autosync_on_open|Když otevřu Memory Card
+autosync_on_open_text|Také při návratu do něj, nejvýš jednou za minutu.
+autosync_after_emulator|Po zavření emulátoru
+autosync_after_emulator_text|15 sekund po odchodu ze hry. Zatímco Memory Card hlídá, je vidět tiché oznámení.
+autosync_usage_needed|K tomu je potřeba „Přístup k údajům o využití“, aby Memory Card viděl, kdy emulátor zmizí z obrazovky. Nic jiného se nečte.
+autosync_usage_grant|Povolit přístup k údajům o využití
+autosync_done_button|Hotovo
+autosync_channel_watch|Hlídání emulátorů
+autosync_channel_result|Automatická synchronizace
+autosync_watching|Připraveno synchronizovat, jakmile opustíte hru
+autosync_done|Uložené hry synchronizovány
+autosync_attention|Synchronizace vyžaduje vaši pozornost

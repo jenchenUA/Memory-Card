@@ -1,0 +1,153 @@
+library_scan|扫描
+library_more|更多
+library_sources|存档文件夹
+library_diagnostics|访问诊断
+library_empty|还没有找到存档。请检查所选文件夹，或者玩一会儿让模拟器生成存档。
+library_drive_connect_text|连接 Google 云端硬盘，在设备之间同步存档。Memory Card 只能看到它在云端硬盘中的专属隐藏文件夹。
+library_drive_connect|连接
+library_drive_disconnect|断开 Google 云端硬盘
+library_push|⬆ 上传
+library_pull|⬇ 下载
+library_drive_account|Google 云端硬盘：%1$s
+library_drive_account_unknown|已连接 Google 云端硬盘
+library_cloud_only|云端还有 %1$d 个存档：“下载”会将它们添加到此设备
+library_cloud_elsewhere|云端还有 %1$d 个存档，来自此设备上没有或未选择文件夹的模拟器：%2$s
+library_conflicts|冲突：%1$d 个。点按 ⚠ 选择版本
+library_running_check|正在检查…
+library_running_push|正在上传…
+library_running_pull|正在下载…
+library_running_resolve|正在解决冲突…
+library_running_delete|正在删除…
+library_art_settings|封面（SteamGridDB）
+library_second_screen|第二屏幕
+delete_title|删除“%1$s”？
+delete_device|仅从此设备删除
+delete_device_text|文件会先备份，再从模拟器中移除。云端副本会保留；“下载”不会把它带回此设备。
+delete_device_missing_text|文件已经不存在；该存档只会从列表中移除。
+delete_cloud|仅从云端删除
+delete_cloud_text|所有设备上的文件都会保留，但不再同步。
+delete_everywhere|全部删除
+delete_everywhere_text|从云端和此设备删除。其他设备在下载时会删除未更改的副本，同样会先备份。
+delete_confirm|删除
+delete_cancel|取消
+delete_undo|撤消
+save_delete|删除…
+save_resume_sync|重新同步
+library_hidden|此设备上已隐藏：%1$d
+library_unhide|恢复
+library_backups|备份
+covers_title|游戏封面
+covers_intro|Memory Card 可以在存档上显示来自 SteamGridDB 的真实封面。这需要您自己的免费 API 密钥，一分钟即可获取。
+covers_step1|打开 steamgriddb.com 并用 Steam 登录。
+covers_step2|前往 Preferences → API。
+covers_step3|点按“Generate API Key”并复制密钥。
+covers_step4|将密钥粘贴到下方，然后点按“检查并保存”。
+covers_open_site|打开 steamgriddb.com
+covers_key_label|SteamGridDB API 密钥
+covers_save|检查并保存
+covers_skip|跳过
+covers_note|没有密钥时，封面仅来自 libretro-thumbnails（游戏较少）。之后可以在 ⋮ →“封面（SteamGridDB）”中添加密钥。密钥只保存在此设备上。
+covers_qr_hint|用手机更方便？扫描二维码即可打开密钥页面。
+covers_error_key|SteamGridDB 拒绝了此密钥。请检查是否完整复制。
+covers_error_network|无法连接到 SteamGridDB。请检查网络连接。
+library_privacy|隐私政策
+backups_title|备份
+backups_text|在替换或删除任何文件之前，都会先将其复制到应用存储中。每个存档的最新副本始终保留。
+backups_keep|每个存档的副本数
+backups_days|保留
+backups_days_value|%1$d 天
+backups_usage|当前副本：%1$d（%2$s）
+backups_save|保存
+art_title|封面
+art_no_key|添加您的 SteamGridDB API 密钥，即可按游戏名称查找封面。没有密钥时，仅有按 ROM 文件名找到的 RetroArch libretro 封面。
+art_has_key|已保存 SteamGridDB 密钥。您可以输入新的密钥或将其删除。
+art_how|密钥免费：steamgriddb.com → 登录 → Preferences → API → Generate API Key。
+art_key_label|SteamGridDB API 密钥
+art_privacy|密钥只保存在此设备上。为了搜索，游戏名称会发送到 SteamGridDB；封面只在本地缓存。
+art_save|检查并保存
+art_remove|删除密钥
+conflict_title|冲突：%1$s
+conflict_text|此存档在这里和另一台设备上都有更改。请选择要保留的版本。另一个不会丢失：本地版本会进入备份，云端版本会保留在历史记录中。
+conflict_local|此设备：%1$s · %2$s
+conflict_keep_local|保留这个（来自此设备）
+conflict_keep_cloud_title|使用云端版本
+conflict_cancel|稍后
+status_missing|文件已不存在
+status_synced|已同步
+status_local_ahead|有待上传的更改
+status_remote_ahead|云端有更新的版本
+status_conflict|冲突，再次点按以选择版本
+status_cloud_only|仅在云端
+status_local_only|仅在此设备
+status_unsynced|未同步，已从云端删除
+sheet_slot|存档位：%1$s
+sheet_file|文件：%1$s
+sheet_size|%1$s · 修改于 %2$s
+sheet_size_files|%1$s · %2$d 个文件 · 修改于 %3$s
+msg_backups_saved|已保存：最多 %1$d 个副本，%2$d 天
+msg_sgdb_key_rejected_menu|SteamGridDB 拒绝了 API 密钥。请在“封面”菜单中检查
+msg_key_saved|密钥已保存，正在查找封面
+msg_connect_cancelled|连接已取消
+msg_drive_disconnected|已断开 Google 云端硬盘。云端数据未被删除。
+msg_pushed|已上传：%1$d
+msg_pulled|已下载：%1$d
+msg_report_deleted|全部删除：%1$d
+msg_report_conflicts|冲突：%1$d
+msg_report_busy|模拟器正在使用：%1$d
+msg_report_failed|错误：%1$d
+msg_conflict_resolved|已解决“%1$s”的冲突
+msg_conflict_busy|文件正在更改。请关闭模拟器后重试
+msg_conflict_failed|无法解决：%1$s
+msg_deleted_device|已从此设备删除“%1$s”
+msg_deleted_cloud|已从云端删除“%1$s”
+msg_deleted_everywhere|已全部删除“%1$s”
+msg_undo_done|已撤消删除
+msg_resumed|存档已恢复同步。请点按“上传”
+msg_unhidden|“下载”会恢复已隐藏的存档
+msg_reconnect_drive|需要重新连接 Google 云端硬盘
+@games|other=%1$d 款游戏
+@saves|other=%1$d 个存档
+setup_title|存档文件夹
+setup_intro|选择 Memory Card 要跟踪的模拟器文件夹。只有“下载”会写入这些文件夹，并且总会先备份；不会删除任何内容。
+setup_refresh|刷新
+setup_save|保存并扫描（%1$d）
+setup_all_files_needed|Android/data 中的文件夹（Dolphin 等）需要“所有文件访问权限”。
+setup_grant|授予
+setup_no_emulators|未找到受支持的模拟器。请安装 RetroArch、PPSSPP、Dolphin… 后点按“刷新”。
+setup_found|找到：%1$d
+setup_empty|文件夹存在，但还没有存档
+setup_unreachable|无法访问
+setup_grant_folder|授予文件夹访问权限
+setup_add_folder|手动添加文件夹
+setup_kind_title|/%1$s 中是什么？
+setup_kind_battery|存档文件（.srm、.sav…）
+setup_kind_memory_card|记忆卡（.mcd、.gci、.ps2…）
+setup_kind_folder|游戏文件夹（PSP SAVEDATA、Wii 游戏…）
+setup_cancel|取消
+setup_states_hint|即时存档取决于模拟器版本，因此默认不跟踪。
+setup_via|通过 %1$s
+setup_reason_missing|没有文件夹
+setup_reason_needs_access|需要访问权限
+setup_msg_grant_failed|无法保留访问权限：%1$s
+setup_msg_pick_storage|请选择内部存储或 SD 卡中的文件夹
+setup_msg_added_unreadable|已添加文件夹，但无法读取
+setup_msg_added|已添加 /%1$s：%2$d 个存档
+setup_msg_save_failed|无法保存：%1$s
+console_other|其他
+library_running_auto|正在同步…
+msg_auto_synced|已自动同步：%1$d
+autosync_title|自动同步
+autosync_text|Memory Card 会自动上传和下载存档。冲突永远不会被自动解决，而是会通知您。
+autosync_needs_drive|请先连接 Google 云端硬盘。
+autosync_on_open|打开 Memory Card 时
+autosync_on_open_text|返回应用时也会同步，每分钟最多一次。
+autosync_after_emulator|关闭模拟器后
+autosync_after_emulator_text|离开游戏 15 秒后同步。Memory Card 监视期间会显示一条安静的通知。
+autosync_usage_needed|这需要“使用情况访问权限”，以便 Memory Card 知道模拟器何时离开屏幕。不会读取其他任何信息。
+autosync_usage_grant|授予使用情况访问权限
+autosync_done_button|完成
+autosync_channel_watch|监视模拟器
+autosync_channel_result|自动同步
+autosync_watching|离开游戏后即可同步
+autosync_done|存档已同步
+autosync_attention|同步需要您处理

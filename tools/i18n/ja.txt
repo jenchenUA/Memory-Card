@@ -1,0 +1,153 @@
+library_scan|スキャン
+library_more|その他
+library_sources|セーブフォルダ
+library_diagnostics|アクセス診断
+library_empty|まだセーブが見つかりません。選んだフォルダを確認するか、少し遊んでエミュレータにセーブを作らせてください。
+library_drive_connect_text|Google ドライブに接続して、デバイス間でセーブを同期しましょう。Memory Card がアクセスできるのはドライブ内の自分専用の隠しフォルダだけです。
+library_drive_connect|接続
+library_drive_disconnect|Google ドライブとの接続を解除
+library_push|⬆ アップロード
+library_pull|⬇ ダウンロード
+library_drive_account|Google ドライブ：%1$s
+library_drive_account_unknown|Google ドライブに接続済み
+library_cloud_only|クラウドにさらに %1$d 件のセーブがあります。「ダウンロード」でこのデバイスに追加されます
+library_cloud_elsewhere|このデバイスにない、またはフォルダ未選択のエミュレータのセーブがクラウドにさらに %1$d 件あります：%2$s
+library_conflicts|競合：%1$d 件。⚠ をタップしてバージョンを選んでください
+library_running_check|確認中…
+library_running_push|アップロード中…
+library_running_pull|ダウンロード中…
+library_running_resolve|競合を解決中…
+library_running_delete|削除中…
+library_art_settings|カバー（SteamGridDB）
+library_second_screen|セカンドスクリーン
+delete_title|「%1$s」を削除しますか？
+delete_device|このデバイスからのみ
+delete_device_text|ファイルはバックアップに移され、エミュレータから消えます。クラウドのコピーは残り、「ダウンロード」でもここには戻りません。
+delete_device_missing_text|ファイルはすでにありません。セーブがリストから消えるだけです。
+delete_cloud|クラウドからのみ
+delete_cloud_text|ファイルはすべてのデバイスに残りますが、同期されなくなります。
+delete_everywhere|すべての場所から
+delete_everywhere_text|クラウドとこのデバイスから削除します。ほかのデバイスはダウンロード時に、変更されていないコピーをバックアップしてから削除します。
+delete_confirm|削除
+delete_cancel|キャンセル
+delete_undo|元に戻す
+save_delete|削除…
+save_resume_sync|再び同期する
+library_hidden|このデバイスで非表示：%1$d
+library_unhide|元に戻す
+library_backups|バックアップ
+covers_title|ゲームのカバー
+covers_intro|Memory Card は SteamGridDB の本物のカバーをセーブに表示できます。そのためには無料の API キーが必要です。1 分ほどで取得できます。
+covers_step1|steamgriddb.com を開き、Steam でサインインします。
+covers_step2|Preferences → API を開きます。
+covers_step3|「Generate API Key」をタップしてキーをコピーします。
+covers_step4|下にキーを貼り付けて「確認して保存」をタップします。
+covers_open_site|steamgriddb.com を開く
+covers_key_label|SteamGridDB API キー
+covers_save|確認して保存
+covers_skip|スキップ
+covers_note|キーがない場合、カバーは libretro-thumbnails からのみ取得されます（対応ゲームが少なめ）。キーはあとから ⋮ →「カバー（SteamGridDB）」で追加できます。キーはこのデバイスにのみ保存されます。
+covers_qr_hint|スマートフォンの方が楽ですか？コードをスキャンするとキーのページが開きます。
+covers_error_key|SteamGridDB がこのキーを拒否しました。すべてコピーされているか確認してください。
+covers_error_network|SteamGridDB に接続できませんでした。インターネット接続を確認してください。
+library_privacy|プライバシーポリシー
+backups_title|バックアップ
+backups_text|ファイルを置き換えたり削除したりする前に、アプリのストレージにコピーします。各セーブの最新のコピーは常に保持されます。
+backups_keep|セーブごとのコピー数
+backups_days|保存期間
+backups_days_value|%1$d 日
+backups_usage|現在のコピー：%1$d（%2$s）
+backups_save|保存
+art_title|カバー
+art_no_key|SteamGridDB の API キーを追加すると、ゲームタイトルでカバーを検索します。キーがない場合は、RetroArch 向けに ROM ファイル名で見つかる libretro のカバーのみです。
+art_has_key|SteamGridDB のキーが保存されています。新しいキーを入力するか削除できます。
+art_how|キーは無料です：steamgriddb.com → サインイン → Preferences → API → Generate API Key。
+art_key_label|SteamGridDB API キー
+art_privacy|キーはこのデバイスにのみ保存されます。検索のためゲームタイトルが SteamGridDB に送信されます。カバーはローカルにのみキャッシュされます。
+art_save|確認して保存
+art_remove|キーを削除
+conflict_title|競合：%1$s
+conflict_text|このセーブはここと別のデバイスの両方で変更されました。残すバージョンを選んでください。もう一方は失われません。ローカルのものはバックアップに、クラウドのものは履歴に残ります。
+conflict_local|このデバイス：%1$s · %2$s
+conflict_keep_local|これを残す（このデバイスのもの）
+conflict_keep_cloud_title|クラウドから取得
+conflict_cancel|あとで
+status_missing|ファイルがありません
+status_synced|同期済み
+status_local_ahead|アップロードする変更があります
+status_remote_ahead|クラウドに新しいバージョンがあります
+status_conflict|競合中。もう一度タップしてバージョンを選択
+status_cloud_only|クラウドのみ
+status_local_only|このデバイスのみ
+status_unsynced|同期されていません（クラウドから削除済み）
+sheet_slot|スロット：%1$s
+sheet_file|ファイル：%1$s
+sheet_size|%1$s · 更新 %2$s
+sheet_size_files|%1$s · %2$d ファイル · 更新 %3$s
+msg_backups_saved|保存しました：最大 %1$d 件、%2$d 日間
+msg_sgdb_key_rejected_menu|SteamGridDB が API キーを拒否しました。「カバー」メニューで確認してください
+msg_key_saved|キーを保存しました。カバーを探しています
+msg_connect_cancelled|接続をキャンセルしました
+msg_drive_disconnected|Google ドライブとの接続を解除しました。クラウドのデータは削除されていません。
+msg_pushed|アップロード：%1$d
+msg_pulled|ダウンロード：%1$d
+msg_report_deleted|すべての場所から削除：%1$d
+msg_report_conflicts|競合：%1$d
+msg_report_busy|エミュレータが使用中：%1$d
+msg_report_failed|エラー：%1$d
+msg_conflict_resolved|「%1$s」の競合を解決しました
+msg_conflict_busy|ファイルが変更中です。エミュレータを閉じてからもう一度お試しください
+msg_conflict_failed|解決できませんでした：%1$s
+msg_deleted_device|「%1$s」をこのデバイスから削除しました
+msg_deleted_cloud|「%1$s」をクラウドから削除しました
+msg_deleted_everywhere|「%1$s」をすべての場所から削除しました
+msg_undo_done|削除を取り消しました
+msg_resumed|セーブは再び同期されます。「アップロード」をタップしてください
+msg_unhidden|「ダウンロード」で非表示のセーブが戻ります
+msg_reconnect_drive|Google ドライブに再接続する必要があります
+@games|other=%1$d 本のゲーム
+@saves|other=%1$d 件のセーブ
+setup_title|セーブフォルダ
+setup_intro|Memory Card が追跡するエミュレータのフォルダを選んでください。書き込むのは「ダウンロード」のときだけで、必ず事前にバックアップします。何も削除しません。
+setup_refresh|更新
+setup_save|保存してスキャン（%1$d）
+setup_all_files_needed|Android/data 内のフォルダ（Dolphin など）には「すべてのファイルへのアクセス」が必要です。
+setup_grant|許可
+setup_no_emulators|対応するエミュレータが見つかりません。RetroArch、PPSSPP、Dolphin… をインストールして「更新」をタップしてください。
+setup_found|検出：%1$d
+setup_empty|フォルダはありますが、まだセーブがありません
+setup_unreachable|アクセスできません
+setup_grant_folder|フォルダへのアクセスを許可
+setup_add_folder|フォルダを手動で追加
+setup_kind_title|/%1$s には何がありますか？
+setup_kind_battery|セーブファイル（.srm、.sav…）
+setup_kind_memory_card|メモリーカード（.mcd、.gci、.ps2…）
+setup_kind_folder|ゲームフォルダ（PSP SAVEDATA、Wii タイトル…）
+setup_cancel|キャンセル
+setup_states_hint|ステートセーブはエミュレータのバージョンに依存するため、既定では追跡しません。
+setup_via|%1$s 経由
+setup_reason_missing|フォルダなし
+setup_reason_needs_access|アクセスが必要
+setup_msg_grant_failed|アクセス権を保存できませんでした：%1$s
+setup_msg_pick_storage|内部ストレージまたは SD カードのフォルダを選んでください
+setup_msg_added_unreadable|フォルダを追加しましたが、読み取れませんでした
+setup_msg_added|/%1$s を追加：セーブ %2$d 件
+setup_msg_save_failed|保存できませんでした：%1$s
+console_other|その他
+library_running_auto|同期中…
+msg_auto_synced|自動で同期しました：%1$d
+autosync_title|自動同期
+autosync_text|Memory Card がセーブのアップロードとダウンロードを自動で行います。競合が自動で解決されることはなく、代わりに通知でお知らせします。
+autosync_needs_drive|先に Google ドライブに接続してください。
+autosync_on_open|Memory Card を開いたとき
+autosync_on_open_text|戻ってきたときも同期します（1 分に 1 回まで）。
+autosync_after_emulator|エミュレータを閉じたあと
+autosync_after_emulator_text|ゲームを離れてから 15 秒後に同期します。監視中は控えめな通知が表示されます。
+autosync_usage_needed|エミュレータが画面から離れたことを知るために「使用状況へのアクセス」が必要です。それ以外の情報は読み取りません。
+autosync_usage_grant|使用状況へのアクセスを許可
+autosync_done_button|完了
+autosync_channel_watch|エミュレータの監視
+autosync_channel_result|自動同期
+autosync_watching|ゲームを離れたらすぐに同期します
+autosync_done|セーブを同期しました
+autosync_attention|同期で確認が必要です

@@ -1,0 +1,153 @@
+library_scan|Сканаваць
+library_more|Яшчэ
+library_sources|Папкі захаванняў
+library_diagnostics|Дыягностыка доступу
+library_empty|Захаванняў пакуль не знойдзена. Праверце выбраныя папкі або пагуляйце, каб эмулятар стварыў захаванне.
+library_drive_connect_text|Падключыце Google Drive, каб сінхранізаваць захаванні паміж прыладамі. Memory Card бачыць толькі ўласную схаваную папку ў Drive.
+library_drive_connect|Падключыць
+library_drive_disconnect|Адключыць Google Drive
+library_push|⬆ Адправіць
+library_pull|⬇ Забраць
+library_drive_account|Google Drive: %1$s
+library_drive_account_unknown|Google Drive падключаны
+library_cloud_only|У воблаку ёсць яшчэ захаванняў: %1$d — «Забраць» дадасць іх на гэтую прыладу
+library_cloud_elsewhere|Яшчэ %1$d захаванняў у воблаку ад эмулятараў, якіх тут няма або не выбрана папак: %2$s
+library_conflicts|Канфліктаў: %1$d — дакраніцеся да ⚠, каб выбраць версію
+library_running_check|Правяраю…
+library_running_push|Адпраўляю…
+library_running_pull|Забіраю…
+library_running_resolve|Вырашаю канфлікт…
+library_running_delete|Выдаляю…
+library_art_settings|Вокладкі (SteamGridDB)
+library_second_screen|Другі экран
+delete_title|Выдаліць «%1$s»?
+delete_device|Толькі з гэтай прылады
+delete_device_text|Файл трапіць у рэзервовую копію і знікне з эмулятара. Копія ў воблаку застанецца; «Забраць» не верне яе сюды.
+delete_device_missing_text|Файла ўжо няма — захаванне проста знікне са спісу.
+delete_cloud|Толькі з воблака
+delete_cloud_text|Файлы на ўсіх прыладах застануцца, але больш не будуць сінхранізавацца.
+delete_everywhere|Усюды
+delete_everywhere_text|З воблака і з гэтай прылады. Іншыя прылады прыбяруць свае нязменныя копіі падчас «Забраць» — таксама з рэзервовай копіяй.
+delete_confirm|Выдаліць
+delete_cancel|Скасаваць
+delete_undo|Адрабіць
+save_delete|Выдаліць…
+save_resume_sync|Сінхранізаваць зноў
+library_hidden|Схавана на гэтай прыладзе: %1$d
+library_unhide|Вярнуць
+library_backups|Рэзервовыя копіі
+covers_title|Вокладкі гульняў
+covers_intro|Memory Card можа паказваць на носьбітах сапраўдныя вокладкі з SteamGridDB. Для гэтага патрэбны ваш уласны бясплатны API-ключ — гэта зойме хвіліну.
+covers_step1|Адкрыйце steamgriddb.com і ўвайдзіце праз Steam.
+covers_step2|Перайдзіце ў Preferences → API.
+covers_step3|Націсніце «Generate API Key» і скапіруйце ключ.
+covers_step4|Устаўце ключ ніжэй і націсніце «Праверыць і захаваць».
+covers_open_site|Адкрыць steamgriddb.com
+covers_key_label|API-ключ SteamGridDB
+covers_save|Праверыць і захаваць
+covers_skip|Прапусціць
+covers_note|Без ключа вокладкі шукаюцца толькі ў libretro-thumbnails (менш гульняў). Ключ можна дадаць пазней: ⋮ → «Вокладкі (SteamGridDB)». Ён захоўваецца толькі на гэтай прыладзе.
+covers_qr_hint|Зручней на тэлефоне? Адсканіруйце код — адкрыецца старонка з ключом.
+covers_error_key|SteamGridDB не прыняў гэты ключ — праверце, ці скапіраваны ён цалкам.
+covers_error_network|Не ўдалося звязацца з SteamGridDB — праверце інтэрнэт.
+library_privacy|Палітыка прыватнасці
+backups_title|Рэзервовыя копіі
+backups_text|Перад кожнай заменай ці выдаленнем файл капіруецца ў памяць праграмы. Найноўшая копія кожнага захавання застаецца заўсёды.
+backups_keep|Копій на захаванне
+backups_days|Захоўваць
+backups_days_value|%1$d дз.
+backups_usage|Цяпер копій: %1$d (%2$s)
+backups_save|Захаваць
+art_title|Вокладкі
+art_no_key|Дадайце свой API-ключ SteamGridDB, каб вокладкі шукаліся па назве гульні. Без ключа — толькі вокладкі libretro для RetroArch, знойдзеныя па назве файла ROM.
+art_has_key|Ключ SteamGridDB захаваны. Можна ўвесці новы або выдаліць.
+art_how|Ключ бясплатны: steamgriddb.com → увайсці → Preferences → API → Generate API Key.
+art_key_label|API-ключ SteamGridDB
+art_privacy|Ключ захоўваецца толькі на гэтай прыладзе. Для пошуку назвы гульняў адпраўляюцца ў SteamGridDB; вокладкі кэшуюцца толькі лакальна.
+art_save|Праверыць і захаваць
+art_remove|Выдаліць ключ
+conflict_title|Канфлікт: %1$s
+conflict_text|Захаванне змянілася і тут, і на іншай прыладзе. Выберыце, якую версію пакінуць. Іншая не знікне: лакальная трапіць у рэзервовыя копіі, воблачная застанецца ў гісторыі.
+conflict_local|Тут: %1$s · %2$s
+conflict_keep_local|Пакінуць гэтую (з гэтай прылады)
+conflict_keep_cloud_title|Узяць з воблака
+conflict_cancel|Пазней
+status_missing|файл знік
+status_synced|сінхранізавана
+status_local_ahead|ёсць змены для адпраўкі
+status_remote_ahead|у воблаку навейшая версія
+status_conflict|канфлікт — націсніце яшчэ раз, каб выбраць версію
+status_cloud_only|толькі ў воблаку
+status_local_only|толькі на гэтай прыладзе
+status_unsynced|не сінхранізуецца — выдалена з воблака
+sheet_slot|Слот: %1$s
+sheet_file|Файл: %1$s
+sheet_size|%1$s · зменена %2$s
+sheet_size_files|%1$s · файлаў: %2$d · зменена %3$s
+msg_backups_saved|Захавана: да %1$d копій, %2$d дз.
+msg_sgdb_key_rejected_menu|SteamGridDB не прыняў API-ключ — праверце яго ў меню «Вокладкі»
+msg_key_saved|Ключ захаваны — шукаю вокладкі
+msg_connect_cancelled|Падключэнне скасавана
+msg_drive_disconnected|Google Drive адключаны. Даныя ў воблаку не выдалены.
+msg_pushed|Адпраўлена: %1$d
+msg_pulled|Атрымана: %1$d
+msg_report_deleted|выдалена ўсюды: %1$d
+msg_report_conflicts|канфліктаў: %1$d
+msg_report_busy|заняты эмулятарам: %1$d
+msg_report_failed|памылак: %1$d
+msg_conflict_resolved|Канфлікт «%1$s» вырашаны
+msg_conflict_busy|Файл зараз змяняецца — зачыніце эмулятар і паспрабуйце яшчэ раз
+msg_conflict_failed|Не ўдалося вырашыць: %1$s
+msg_deleted_device|«%1$s» выдалена з гэтай прылады
+msg_deleted_cloud|«%1$s» выдалена з воблака
+msg_deleted_everywhere|«%1$s» выдалена ўсюды
+msg_undo_done|Выдаленне адменена
+msg_resumed|Захаванне зноў сінхранізуецца — націсніце «Адправіць»
+msg_unhidden|«Забраць» верне схаваныя захаванні
+msg_reconnect_drive|Трэба зноў падключыць Google Drive
+@games|one=%1$d гульня|few=%1$d гульні|many=%1$d гульняў|other=%1$d гульні
+@saves|one=%1$d захаванне|few=%1$d захаванні|many=%1$d захаванняў|other=%1$d захавання
+setup_title|Папкі захаванняў
+setup_intro|Выберыце, якія папкі эмулятараў Memory Card мае адсочваць. Запісвае ў іх толькі «Забраць» — і заўсёды з рэзервовай копіяй; нічога не выдаляе.
+setup_refresh|Абнавіць
+setup_save|Захаваць і сканаваць (%1$d)
+setup_all_files_needed|Для папак у Android/data (Dolphin і інш.) патрэбны «Доступ да ўсіх файлаў».
+setup_grant|Дазволіць
+setup_no_emulators|Не знойдзена ніводнага падтрымліванага эмулятара. Усталюйце RetroArch, PPSSPP, Dolphin… і націсніце «Абнавіць».
+setup_found|Знойдзена: %1$d
+setup_empty|Папка ёсць, захаванняў пакуль няма
+setup_unreachable|Недаступна
+setup_grant_folder|Дазволіць доступ да папкі
+setup_add_folder|Дадаць папку ўручную
+setup_kind_title|Што ляжыць у /%1$s?
+setup_kind_battery|Файлы захаванняў (.srm, .sav…)
+setup_kind_memory_card|Карты памяці (.mcd, .gci, .ps2…)
+setup_kind_folder|Папкі гульняў (PSP SAVEDATA, Wii title…)
+setup_cancel|Скасаваць
+setup_states_hint|Save states залежаць ад версіі эмулятара — па змаўчанні не адсочваем.
+setup_via|праз %1$s
+setup_reason_missing|папкі няма
+setup_reason_needs_access|патрэбны доступ
+setup_msg_grant_failed|Не ўдалося захаваць доступ: %1$s
+setup_msg_pick_storage|Выберыце папку ва ўнутранай памяці або на SD-карце
+setup_msg_added_unreadable|Папку дададзена, але прачытаць яе не ўдалося
+setup_msg_added|Дададзена /%1$s: захаванняў %2$d
+setup_msg_save_failed|Не ўдалося захаваць: %1$s
+console_other|Іншае
+library_running_auto|Сінхранізую…
+msg_auto_synced|Сінхранізавана аўтаматычна: %1$d
+autosync_title|Аўтасінхранізацыя
+autosync_text|Memory Card сам адпраўляе і забірае захаванні. Канфлікты ніколі не вырашаюцца аўтаматычна — замест гэтага вы атрымаеце апавяшчэнне.
+autosync_needs_drive|Спачатку падключыце Google Drive.
+autosync_on_open|Калі адкрываю Memory Card
+autosync_on_open_text|Таксама калі вяртаюся да яго, не часцей за раз на хвіліну.
+autosync_after_emulator|Пасля закрыцця эмулятара
+autosync_after_emulator_text|Праз 15 секунд пасля выхаду з гульні. Пакуль Memory Card сочыць, відаць ціхае апавяшчэнне.
+autosync_usage_needed|Для гэтага патрэбны «Доступ да даных пра выкарыстанне» — так Memory Card бачыць, калі эмулятар знікае з экрана. Нічога іншага не чытаецца.
+autosync_usage_grant|Даць доступ
+autosync_done_button|Гатова
+autosync_channel_watch|Сачэнне за эмулятарамі
+autosync_channel_result|Аўтасінхранізацыя
+autosync_watching|Гатовы сінхранізаваць, як толькі вы выйдзеце з гульні
+autosync_done|Захаванні сінхранізаваны
+autosync_attention|Сінхранізацыя патрабуе вашай увагі

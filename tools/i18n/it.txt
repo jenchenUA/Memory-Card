@@ -1,0 +1,153 @@
+library_scan|Scansiona
+library_more|Altro
+library_sources|Cartelle dei salvataggi
+library_diagnostics|Diagnostica accesso
+library_empty|Nessun salvataggio trovato finora. Controlla le cartelle scelte o gioca un po' perché l'emulatore crei un salvataggio.
+library_drive_connect_text|Collega Google Drive per sincronizzare i salvataggi tra i tuoi dispositivi. Memory Card vede solo la propria cartella nascosta in Drive.
+library_drive_connect|Collega
+library_drive_disconnect|Scollega Google Drive
+library_push|⬆ Carica
+library_pull|⬇ Scarica
+library_drive_account|Google Drive: %1$s
+library_drive_account_unknown|Google Drive collegato
+library_cloud_only|Altri %1$d salvataggi nel cloud: “Scarica” li aggiunge a questo dispositivo
+library_cloud_elsewhere|Altri %1$d salvataggi nel cloud da emulatori assenti qui o senza cartella scelta: %2$s
+library_conflicts|Conflitti: %1$d. Tocca ⚠ per scegliere una versione
+library_running_check|Controllo…
+library_running_push|Caricamento…
+library_running_pull|Download…
+library_running_resolve|Risoluzione del conflitto…
+library_running_delete|Eliminazione…
+library_art_settings|Copertine (SteamGridDB)
+library_second_screen|Secondo schermo
+delete_title|Eliminare “%1$s”?
+delete_device|Solo da questo dispositivo
+delete_device_text|Il file va in un backup e sparisce dall'emulatore. La copia nel cloud resta; “Scarica” non la riporterà qui.
+delete_device_missing_text|Il file è già sparito; il salvataggio esce solo dalla lista.
+delete_cloud|Solo dal cloud
+delete_cloud_text|I file restano su tutti i dispositivi, ma non vengono più sincronizzati.
+delete_everywhere|Ovunque
+delete_everywhere_text|Dal cloud e da questo dispositivo. Gli altri dispositivi rimuovono le loro copie non modificate quando scaricano, sempre con backup.
+delete_confirm|Elimina
+delete_cancel|Annulla
+delete_undo|Annulla
+save_delete|Elimina…
+save_resume_sync|Sincronizza di nuovo
+library_hidden|Nascosti su questo dispositivo: %1$d
+library_unhide|Ripristina
+library_backups|Backup
+covers_title|Copertine dei giochi
+covers_intro|Memory Card può mostrare copertine vere di SteamGridDB sui tuoi salvataggi. Serve la tua chiave API gratuita, che si ottiene in un minuto.
+covers_step1|Apri steamgriddb.com e accedi con Steam.
+covers_step2|Vai in Preferences → API.
+covers_step3|Tocca “Generate API Key” e copia la chiave.
+covers_step4|Incolla la chiave qui sotto e tocca “Verifica e salva”.
+covers_open_site|Apri steamgriddb.com
+covers_key_label|Chiave API di SteamGridDB
+covers_save|Verifica e salva
+covers_skip|Salta
+covers_note|Senza chiave, le copertine arrivano solo da libretro-thumbnails (meno giochi). Puoi aggiungere la chiave più tardi: ⋮ → “Copertine (SteamGridDB)”. Viene salvata solo su questo dispositivo.
+covers_qr_hint|Più comodo sul telefono? Scansiona il codice per aprire la pagina della chiave.
+covers_error_key|SteamGridDB ha rifiutato questa chiave. Controlla che sia stata copiata per intero.
+covers_error_network|Impossibile raggiungere SteamGridDB. Controlla la connessione a Internet.
+library_privacy|Informativa sulla privacy
+backups_title|Backup
+backups_text|Prima che un file venga sostituito o eliminato, viene copiato nella memoria dell'app. La copia più recente di ogni salvataggio viene sempre conservata.
+backups_keep|Copie per salvataggio
+backups_days|Conserva per
+backups_days_value|%1$d giorni
+backups_usage|Copie attuali: %1$d (%2$s)
+backups_save|Salva
+art_title|Copertine
+art_no_key|Aggiungi la tua chiave API di SteamGridDB per cercare le copertine per titolo. Senza chiave, solo copertine libretro per RetroArch, trovate dal nome del file ROM.
+art_has_key|È salvata una chiave SteamGridDB. Puoi inserirne una nuova o rimuoverla.
+art_how|La chiave è gratuita: steamgriddb.com → accedi → Preferences → API → Generate API Key.
+art_key_label|Chiave API di SteamGridDB
+art_privacy|La chiave viene salvata solo su questo dispositivo. I titoli dei giochi vengono inviati a SteamGridDB per la ricerca; le copertine restano solo nella cache locale.
+art_save|Verifica e salva
+art_remove|Rimuovi chiave
+conflict_title|Conflitto: %1$s
+conflict_text|Il salvataggio è cambiato qui e su un altro dispositivo. Scegli quale versione tenere. L'altra non va persa: quella locale va nei backup, quella del cloud resta nella cronologia.
+conflict_local|Qui: %1$s · %2$s
+conflict_keep_local|Tieni questa (di questo dispositivo)
+conflict_keep_cloud_title|Prendi dal cloud
+conflict_cancel|Più tardi
+status_missing|file sparito
+status_synced|sincronizzato
+status_local_ahead|modifiche da caricare
+status_remote_ahead|versione più recente nel cloud
+status_conflict|conflitto, tocca di nuovo per scegliere una versione
+status_cloud_only|solo nel cloud
+status_local_only|solo su questo dispositivo
+status_unsynced|non sincronizzato, eliminato dal cloud
+sheet_slot|Slot: %1$s
+sheet_file|File: %1$s
+sheet_size|%1$s · modificato %2$s
+sheet_size_files|%1$s · %2$d file · modificato %3$s
+msg_backups_saved|Salvato: fino a %1$d copie, %2$d giorni
+msg_sgdb_key_rejected_menu|SteamGridDB ha rifiutato la chiave API. Controllala nel menu “Copertine”
+msg_key_saved|Chiave salvata, cerco le copertine
+msg_connect_cancelled|Collegamento annullato
+msg_drive_disconnected|Google Drive scollegato. I dati nel cloud non sono stati eliminati.
+msg_pushed|Caricati: %1$d
+msg_pulled|Scaricati: %1$d
+msg_report_deleted|eliminati ovunque: %1$d
+msg_report_conflicts|conflitti: %1$d
+msg_report_busy|in uso dall'emulatore: %1$d
+msg_report_failed|errori: %1$d
+msg_conflict_resolved|Conflitto “%1$s” risolto
+msg_conflict_busy|Il file sta cambiando proprio ora. Chiudi l'emulatore e riprova
+msg_conflict_failed|Impossibile risolvere: %1$s
+msg_deleted_device|“%1$s” eliminato da questo dispositivo
+msg_deleted_cloud|“%1$s” eliminato dal cloud
+msg_deleted_everywhere|“%1$s” eliminato ovunque
+msg_undo_done|Eliminazione annullata
+msg_resumed|Il salvataggio torna a sincronizzarsi. Tocca “Carica”
+msg_unhidden|“Scarica” riporterà i salvataggi nascosti
+msg_reconnect_drive|Google Drive va ricollegato
+@games|one=%1$d gioco|many=%1$d giochi|other=%1$d giochi
+@saves|one=%1$d salvataggio|many=%1$d salvataggi|other=%1$d salvataggi
+setup_title|Cartelle dei salvataggi
+setup_intro|Scegli quali cartelle degli emulatori deve seguire Memory Card. Solo “Scarica” vi scrive, sempre dopo un backup; non viene eliminato nulla.
+setup_refresh|Aggiorna
+setup_save|Salva e scansiona (%1$d)
+setup_all_files_needed|Le cartelle in Android/data (Dolphin e altri) richiedono “Accesso a tutti i file”.
+setup_grant|Consenti
+setup_no_emulators|Nessun emulatore supportato trovato. Installa RetroArch, PPSSPP, Dolphin… e tocca “Aggiorna”.
+setup_found|Trovati: %1$d
+setup_empty|La cartella esiste ma non ha ancora salvataggi
+setup_unreachable|Non raggiungibile
+setup_grant_folder|Consenti l'accesso alla cartella
+setup_add_folder|Aggiungi una cartella a mano
+setup_kind_title|Cosa c'è in /%1$s?
+setup_kind_battery|File di salvataggio (.srm, .sav…)
+setup_kind_memory_card|Memory card (.mcd, .gci, .ps2…)
+setup_kind_folder|Cartelle dei giochi (PSP SAVEDATA, titoli Wii…)
+setup_cancel|Annulla
+setup_states_hint|I save state dipendono dalla versione dell'emulatore, quindi non vengono seguiti per impostazione predefinita.
+setup_via|tramite %1$s
+setup_reason_missing|nessuna cartella
+setup_reason_needs_access|serve l'accesso
+setup_msg_grant_failed|Impossibile mantenere l'accesso: %1$s
+setup_msg_pick_storage|Scegli una cartella nella memoria interna o sulla scheda SD
+setup_msg_added_unreadable|La cartella è stata aggiunta, ma non è stato possibile leggerla
+setup_msg_added|/%1$s aggiunta: %2$d salvataggi
+setup_msg_save_failed|Salvataggio non riuscito: %1$s
+console_other|Altro
+library_running_auto|Sincronizzazione…
+msg_auto_synced|Sincronizzati automaticamente: %1$d
+autosync_title|Sincronizzazione automatica
+autosync_text|Memory Card carica e scarica i salvataggi da solo. I conflitti non vengono mai risolti automaticamente: riceverai invece una notifica.
+autosync_needs_drive|Collega prima Google Drive.
+autosync_on_open|Quando apro Memory Card
+autosync_on_open_text|Anche quando ci torno, al massimo una volta al minuto.
+autosync_after_emulator|Dopo la chiusura di un emulatore
+autosync_after_emulator_text|15 secondi dopo che esci da un gioco. Mentre Memory Card osserva compare una notifica discreta.
+autosync_usage_needed|Serve l'“Accesso ai dati di utilizzo”, così Memory Card vede quando un emulatore lascia lo schermo. Non viene letto nient'altro.
+autosync_usage_grant|Consenti l'accesso ai dati di utilizzo
+autosync_done_button|Fatto
+autosync_channel_watch|Osservazione degli emulatori
+autosync_channel_result|Sincronizzazione automatica
+autosync_watching|Pronto a sincronizzare appena esci da un gioco
+autosync_done|Salvataggi sincronizzati
+autosync_attention|La sincronizzazione richiede la tua attenzione
