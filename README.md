@@ -1,4 +1,6 @@
-# SaveShelf
+# Memory Card
+
+_Робоча назва проєкту — SaveShelf (репозиторій, `applicationId` `ua.jenchen.saveshelf`, Kotlin-пакети)._
 
 Android-додаток для синхронізації збережень емуляторів між пристроями (Google Drive) з UI «полиці з картриджами».
 

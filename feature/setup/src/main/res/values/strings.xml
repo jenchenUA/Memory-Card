@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="setup_title">Теки збережень</string>
-    <string name="setup_intro">Обери, які теки емуляторів SaveShelf має відстежувати. Застосунок лише читає їх — нічого не змінює.</string>
+    <string name="setup_intro">Обери, які теки емуляторів Memory Card має відстежувати. Записує в них лише «Забрати» — і завжди з резервною копією; нічого не видаляє.</string>
     <string name="setup_refresh">Оновити</string>
     <string name="setup_save">Зберегти й сканувати (%1$d)</string>
     <string name="setup_all_files_needed">Для тек в Android/data (Dolphin тощо) потрібен «Доступ до всіх файлів».</string>

@@ -19,7 +19,7 @@ object ReportFormatter {
 
     fun toMarkdown(report: SpikeReport): String = buildString {
         val d = report.device
-        appendLine("# SaveShelf — звіт spike доступу до збережень")
+        appendLine("# Memory Card — звіт spike доступу до збережень")
         appendLine()
         appendLine("- **Пристрій:** ${d.manufacturer} ${d.model}")
         appendLine("- **Android:** ${d.androidRelease} (API ${d.sdkInt})")

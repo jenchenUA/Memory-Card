@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="library_title">SaveShelf</string>
+    <string name="library_title">Memory Card</string>
     <string name="library_scan">Сканувати</string>
     <string name="library_more">Ще</string>
     <string name="library_sources">Теки збережень</string>
@@ -15,7 +15,7 @@
     <string name="library_status_remote_ahead">⬇ новіше в хмарі</string>
     <string name="library_status_conflict">⚠ конфлікт</string>
     <string name="library_status_cloud_only">☁ лише в хмарі</string>
-    <string name="library_drive_connect_text">Підключи Google Drive, щоб синхронізувати збереження між пристроями. SaveShelf бачить лише власну приховану теку в Drive.</string>
+    <string name="library_drive_connect_text">Підключи Google Drive, щоб синхронізувати збереження між пристроями. Memory Card бачить лише власну приховану теку в Drive.</string>
     <string name="library_drive_connect">Підключити</string>
     <string name="library_drive_disconnect">Відключити Google Drive</string>
     <string name="library_push">⬆ Відправити</string>
