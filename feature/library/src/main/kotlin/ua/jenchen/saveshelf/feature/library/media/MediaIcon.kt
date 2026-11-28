@@ -224,7 +224,7 @@ private fun DrawScope.miniDisc(c: Color, t: String, m: TextMeasurer) {
     val r = size.minDimension * 0.48f
     disc(center, r, c)
     // Title on the label ring.
-    label(Rect(center.x - r * 0.55f, center.y - r * 0.62f, center.x + r * 0.55f, center.y - r * 0.24f), c, t, m)
+    label(Rect(center.x - r * 0.78f, center.y - r * 0.74f, center.x + r * 0.78f, center.y - r * 0.2f), c, t, m)
 }
 
 private fun DrawScope.umd(c: Color, t: String, m: TextMeasurer) {

@@ -8,6 +8,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.sp
 import ua.jenchen.saveshelf.feature.library.browser.CardPalette
 import ua.jenchen.saveshelf.feature.library.browser.MemoryCardBackground
@@ -143,6 +144,8 @@ fun LibraryScreen(state: LibraryUiState, snackbar: SnackbarHostState, actions: L
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     var opened by remember { mutableStateOf<LibraryEntry?>(null) }
     val connected = state.drive is DriveConnection.Connected
+    val configuration = LocalConfiguration.current
+    val wide = configuration.screenWidthDp > configuration.screenHeightDp
     MemoryCardTheme {
         MemoryCardBackground(Modifier.fillMaxSize()) {
             Scaffold(
@@ -181,7 +184,7 @@ fun LibraryScreen(state: LibraryUiState, snackbar: SnackbarHostState, actions: L
                         },
                     )
                 },
-                bottomBar = { if (connected) SyncBar(state, actions) },
+                bottomBar = { if (connected && !wide) SyncBar(state, actions) },
                 snackbarHost = { SnackbarHost(snackbar) },
             ) { padding ->
                 Column(Modifier.padding(padding).fillMaxSize()) {
@@ -194,6 +197,8 @@ fun LibraryScreen(state: LibraryUiState, snackbar: SnackbarHostState, actions: L
                             if (entry.unit.status == SyncStatus.CONFLICT) actions.openConflict(entry.unit.saveId) else opened = entry
                         },
                         modifier = Modifier.fillMaxSize(),
+                        wide = wide,
+                        side = { if (connected) SyncButtons(state, actions, vertical = true) },
                     ) {
                         if (!connected && state.loaded) {
                             item(span = { GridItemSpan(maxLineSpan) }) { ConnectDriveCard(enabled = !state.busy, onConnect = actions.connectDrive) }
@@ -288,30 +293,42 @@ private fun SyncSummary(state: LibraryUiState) {
 
 @Composable
 private fun SyncBar(state: LibraryUiState, actions: LibraryActions) {
-    Surface(tonalElevation = 3.dp) {
-        Row(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val running = state.sync.running
-            if (running != null) {
-                Text(
-                    stringResource(
-                        when (running) {
-                            SyncOp.CHECK -> R.string.library_running_check
-                            SyncOp.PUSH -> R.string.library_running_push
-                            SyncOp.PULL -> R.string.library_running_pull
-                            SyncOp.RESOLVE -> R.string.library_running_resolve
-                        },
-                    ),
-                    Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            } else {
-                Button(onClick = actions.push, enabled = !state.busy, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.library_push)) }
-                OutlinedButton(onClick = actions.pull, enabled = !state.busy, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.library_pull)) }
-            }
+    Surface(tonalElevation = 3.dp, color = Color(0xCC0E1638)) {
+        Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
+            SyncButtons(state, actions, vertical = false)
+        }
+    }
+}
+
+/** Push / Pull, or what is running. A row at the bottom (portrait) or a column in the side panel (landscape). */
+@Composable
+private fun SyncButtons(state: LibraryUiState, actions: LibraryActions, vertical: Boolean) {
+    val running = state.sync.running
+    val content: @Composable (Modifier) -> Unit = { m ->
+        if (running != null) {
+            Text(
+                stringResource(
+                    when (running) {
+                        SyncOp.CHECK -> R.string.library_running_check
+                        SyncOp.PUSH -> R.string.library_running_push
+                        SyncOp.PULL -> R.string.library_running_pull
+                        SyncOp.RESOLVE -> R.string.library_running_resolve
+                    },
+                ),
+                m,
+                style = MaterialTheme.typography.bodyMedium,
+                color = CardPalette.Text,
+            )
+        } else {
+            Button(onClick = actions.push, enabled = !state.busy, modifier = m) { Text(stringResource(R.string.library_push)) }
+            OutlinedButton(onClick = actions.pull, enabled = !state.busy, modifier = m) { Text(stringResource(R.string.library_pull)) }
+        }
+    }
+    if (vertical) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) { content(Modifier.fillMaxWidth()) }
+    } else {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            content(Modifier.weight(1f))
         }
     }
 }

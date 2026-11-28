@@ -17,6 +17,8 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -94,6 +96,9 @@ fun MemoryCardBrowser(
     onSelect: (LibraryEntry) -> Unit,
     onOpen: (LibraryEntry) -> Unit,
     modifier: Modifier = Modifier,
+    /** Landscape: details and [side] go to a column on the left, saves fill the rest at full height. */
+    wide: Boolean = false,
+    side: @Composable ColumnScope.() -> Unit = {},
     header: LazyGridScope.() -> Unit = {},
 ) {
     val entries = remember(shelves) { shelves.flatMap { s -> s.games.flatMap { it.entries } } }
@@ -111,69 +116,91 @@ fun MemoryCardBrowser(
         0f, 1f, infiniteRepeatable(tween(9_000, easing = LinearEasing), RepeatMode.Restart), label = "phase",
     )
 
-    Column(modifier) {
-        InfoPanel(selected, Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp))
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 118.dp),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.fillMaxSize(),
-        ) {
-            header()
-            var index = 0
-            shelves.forEach { shelf ->
-                val shelfEntries = shelf.games.flatMap { it.entries }
-                item(key = "h-${shelf.console}", span = { GridItemSpan(maxLineSpan) }) {
-                    SectionHeader("${shelf.console.displayName()}", shelfEntries.size)
+    val grid: @Composable (Modifier) -> Unit = { gridModifier ->
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 118.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = gridModifier,
+            ) {
+                header()
+                var index = 0
+                shelves.forEach { shelf ->
+                    val shelfEntries = shelf.games.flatMap { it.entries }
+                    item(key = "h-${shelf.console}", span = { GridItemSpan(maxLineSpan) }) {
+                        SectionHeader("${shelf.console.displayName()}", shelfEntries.size)
+                    }
+                    val start = index
+                    val severalPerGame = shelf.games.filter { it.entries.size > 1 }.flatMap { g -> g.entries.map { it.unit.saveId } }.toSet()
+                    items(shelfEntries, key = { it.unit.saveId }) { entry ->
+                        SaveTile(
+                            entry = entry,
+                            variant = if (entry.unit.saveId in severalPerGame) variantOf(entry) else null,
+                            selected = entry.unit.saveId == selected?.unit?.saveId,
+                            phase = phase,
+                            offset = (start + shelfEntries.indexOf(entry)) * 0.13f,
+                            onSelect = { onSelect(entry) },
+                            onOpen = { onOpen(entry) },
+                            focusRequester = initialFocus.takeIf { entry.unit.saveId == selected?.unit?.saveId },
+                        )
+                    }
+                    index += shelfEntries.size
                 }
-                val start = index
-                val severalPerGame = shelf.games.filter { it.entries.size > 1 }.flatMap { g -> g.entries.map { it.unit.saveId } }.toSet()
-                items(shelfEntries, key = { it.unit.saveId }) { entry ->
-                    SaveTile(
-                        entry = entry,
-                        variant = if (entry.unit.saveId in severalPerGame) variantOf(entry) else null,
-                        selected = entry.unit.saveId == selected?.unit?.saveId,
-                        phase = phase,
-                        offset = (start + shelfEntries.indexOf(entry)) * 0.13f,
-                        onSelect = { onSelect(entry) },
-                        onOpen = { onOpen(entry) },
-                        focusRequester = initialFocus.takeIf { entry.unit.saveId == selected?.unit?.saveId },
-                    )
-                }
-                index += shelfEntries.size
             }
+    }
+
+    if (wide) {
+        Row(modifier) {
+            Column(Modifier.width(340.dp).fillMaxHeight().padding(start = 24.dp, end = 8.dp, top = 8.dp, bottom = 16.dp)) {
+                InfoPanel(selected, Modifier.fillMaxWidth(), stacked = true)
+                Spacer(Modifier.weight(1f))
+                side()
+            }
+            grid(Modifier.weight(1f).fillMaxHeight())
+        }
+    } else {
+        Column(modifier) {
+            InfoPanel(selected, Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp), stacked = false)
+            grid(Modifier.fillMaxSize())
         }
     }
 }
 
 @Composable
-private fun InfoPanel(entry: LibraryEntry?, modifier: Modifier) {
+private fun InfoPanel(entry: LibraryEntry?, modifier: Modifier, stacked: Boolean) {
     AnimatedContent(entry, transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(180)) }, label = "info", modifier = modifier) { e ->
-        Column(Modifier.heightIn(min = 72.dp)) {
+        Column(Modifier.heightIn(min = 72.dp), verticalArrangement = Arrangement.spacedBy(if (stacked) 4.dp else 0.dp)) {
             if (e == null) return@Column
             Text(
                 e.game.title,
                 color = CardPalette.Text,
-                fontSize = 22.sp,
+                fontSize = if (stacked) 26.sp else 22.sp,
+                lineHeight = if (stacked) 30.sp else 26.sp,
                 fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
+                maxLines = if (stacked) 3 else 1,
                 overflow = TextOverflow.Ellipsis,
             )
             val slot = e.unit.slotLabel ?: e.unit.relativePath.substringAfterLast('/').substringBeforeLast('.')
                 .takeIf { it != e.game.title }
-            Text(
-                listOfNotNull(e.game.console.displayName(), e.unit.emulatorId, e.game.region, slot).joinToString("  ·  "),
-                color = CardPalette.TextDim,
-                fontSize = 13.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                listOf(formatBytes(e.unit.sizeBytes), formatTime(e.unit.lastModified), statusText(e)).joinToString("  ·  "),
-                color = CardPalette.TextDim,
-                fontSize = 13.sp,
-            )
+            val where = listOfNotNull(e.game.console.displayName(), e.unit.emulatorId, e.game.region)
+            val what = listOf(formatBytes(e.unit.sizeBytes), formatTime(e.unit.lastModified))
+            if (stacked) {
+                Spacer(Modifier.height(4.dp))
+                Text(where.joinToString("  ·  "), color = CardPalette.TextDim, fontSize = 14.sp)
+                slot?.let { Text(it, color = CardPalette.TextDim, fontSize = 13.sp, maxLines = 3, overflow = TextOverflow.Ellipsis) }
+                Text(what.joinToString("  ·  "), color = CardPalette.TextDim, fontSize = 14.sp)
+                Text(statusText(e), color = CardPalette.Section, fontSize = 14.sp)
+            } else {
+                Text(
+                    (where + listOfNotNull(slot)).joinToString("  ·  "),
+                    color = CardPalette.TextDim,
+                    fontSize = 13.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text((what + statusText(e)).joinToString("  ·  "), color = CardPalette.TextDim, fontSize = 13.sp)
+            }
         }
     }
 }
@@ -212,7 +239,7 @@ private fun SaveTile(
             .padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(96.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(width = 104.dp, height = 100.dp), contentAlignment = Alignment.Center) {
             // Soft glow under the selected medium.
             Box(
                 Modifier.matchParentSize().drawBehind {
@@ -229,12 +256,15 @@ private fun SaveTile(
                     }
                 },
             )
+            val kind = entry.game.console.media()
+            // Fit the medium into an 80×84 dp box: wide ones by width, tall ones (keep cases) by height.
+            val (w, h) = if (kind.aspect >= 1f) 80.dp to (80.dp / kind.aspect) else (84.dp * kind.aspect) to 84.dp
             MediaIcon(
-                kind = entry.game.console.media(),
+                kind = kind,
                 title = entry.game.title,
                 seed = entry.game.gameKey,
                 modifier = Modifier
-                    .size(78.dp)
+                    .size(w, h)
                     .graphicsLayer {
                         // Read the shared phase only here: the layer redraws, nothing recomposes.
                         val t = (phase.value + offset) * 2f * PI.toFloat()
