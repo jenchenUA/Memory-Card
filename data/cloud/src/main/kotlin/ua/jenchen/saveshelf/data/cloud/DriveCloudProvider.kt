@@ -124,6 +124,32 @@ class DriveCloudProvider(
         return ByteArrayInputStream(response.body)
     }
 
+    override suspend fun deleteVersion(saveId: String, versionId: String) {
+        val id = fileIds[versionId]
+            ?: listFiles("trashed = false and appProperties has { key='$P_VERSION_ID' and value='$versionId' }").firstOrNull()?.id
+            ?: return
+        deleteFile(id)
+        fileIds.remove(versionId)
+    }
+
+    override suspend fun deleteSave(saveId: String) {
+        val files = listFiles("trashed = false and appProperties has { key='$P_SAVE_ID' and value='$saveId' }")
+        // Versions first, meta last: an interrupted run leaves a tombstone the next run finishes.
+        files.sortedBy { it.appProperties[P_TYPE] == "meta" }.forEach { deleteFile(it.id) }
+        fileIds.remove("meta:$saveId")
+        files.mapNotNull { it.appProperties[P_VERSION_ID] }.forEach { fileIds.remove(it) }
+    }
+
+    /** Permanent delete (appDataFolder files have no trash). Already gone is not an error. */
+    private suspend fun deleteFile(id: String) {
+        try {
+            call("DELETE", api("drive/v3/files/$id").build())
+        } catch (e: IOException) {
+            if (e !is DriveAuthException && e.message?.startsWith("Google Drive 404") == true) return
+            throw e
+        }
+    }
+
     // --- listing ---
 
     private suspend fun startPageToken(): String {

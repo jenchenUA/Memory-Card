@@ -53,6 +53,14 @@ class FakeCloudProvider : CloudProvider {
     override suspend fun download(saveId: String, versionId: String): InputStream =
         ByteArrayInputStream(blobs[saveId to versionId] ?: throw FileNotFoundException("$saveId/$versionId"))
 
+    override suspend fun deleteVersion(saveId: String, versionId: String) {
+        versions[saveId]?.remove(versionId)
+        blobs.remove(saveId to versionId)
+        touch(saveId)
+    }
+
+    override suspend fun deleteSave(saveId: String) = forget(saveId)
+
     /** Removes a save and its versions entirely, as the janitor or a wiped Drive would. */
     fun forget(saveId: String) {
         metas.remove(saveId); versions.remove(saveId); changedAt.remove(saveId)

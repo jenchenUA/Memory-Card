@@ -108,4 +108,22 @@ class DriveCloudProviderTest {
         val e = runCatching { DriveCloudProvider(disabled, tokens, "https://drive.test").listChanges(null) }.exceptionOrNull()!!
         assertTrue(e.message!!, e.message!!.startsWith("Google Drive API не увімкнено"))
     }
+
+    @Test
+    fun `janitor deletes remove versions and whole saves for good`() = runTest {
+        provider.putMeta(meta("s1"))
+        val v1 = version("s1", "11111111-1111-1111-1111-111111111111", "one".toByteArray())
+        val v2 = version("s1", "22222222-2222-2222-2222-222222222222", "two".toByteArray())
+        provider.upload(v1, "one".byteInputStream())
+        provider.upload(v2, "two".byteInputStream())
+        provider.putMeta(meta("s2"))
+
+        provider.deleteVersion("s1", v1.versionId)
+        provider.deleteVersion("s1", v1.versionId) // already gone: fine
+        assertEquals(listOf(v2.versionId), provider.listChanges(null).saves.first { it.meta.saveId == "s1" }.versions.map { it.versionId })
+
+        provider.deleteSave("s1")
+        assertEquals(listOf("s2"), provider.listChanges(null).saves.map { it.meta.saveId })
+        assertEquals(1, drive.files.size)
+    }
 }

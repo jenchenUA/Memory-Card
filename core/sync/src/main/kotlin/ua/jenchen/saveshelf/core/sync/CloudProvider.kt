@@ -70,6 +70,12 @@ interface CloudProvider {
 
     /** Opens the blob of [versionId]. The caller verifies [VersionMeta.blobSha256]. */
     suspend fun download(saveId: String, versionId: String): InputStream
+
+    /** Removes one old version for good. Only the janitor calls this; a missing version is fine. */
+    suspend fun deleteVersion(saveId: String, versionId: String)
+
+    /** Removes a save — every version, then its meta — for good. Only the janitor calls this. */
+    suspend fun deleteSave(saveId: String)
 }
 
 /** (emulatorId, gameKey, kind, slot) as one string, see [SaveMeta.matchKey]. */

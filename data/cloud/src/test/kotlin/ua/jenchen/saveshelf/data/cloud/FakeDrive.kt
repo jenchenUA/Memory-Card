@@ -43,6 +43,11 @@ class FakeDrive(private val pageSize: Int = 2) : HttpTransport {
                 changes += f.id
                 resp(200, """{"id":"${f.id}"}""")
             }
+            request.method == "DELETE" && path.startsWith("/drive/v3/files/") -> {
+                val f = files.remove(path.removePrefix("/drive/v3/files/")) ?: return resp(404, """{"error":{"code":404,"message":"File not found"}}""")
+                changes += f.id
+                HttpResponse(204, emptyMap(), ByteArray(0))
+            }
             request.method == "POST" && path == "/upload/drive/v3/files" && url.queryParameter("uploadType") == "resumable" -> {
                 val session = "s${++nextId}"
                 sessions[session] = Json.parseToJsonElement(body!!).jsonObject

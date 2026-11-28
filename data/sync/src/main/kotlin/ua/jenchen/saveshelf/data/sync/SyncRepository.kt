@@ -37,6 +37,9 @@ data class SyncState(
 class SyncRepository @Inject constructor(
     private val library: SaveLibrary,
     private val engine: SyncEngine,
+    private val janitor: Janitor,
+    private val janitorSchedule: JanitorSchedule,
+    private val clock: java.time.Clock,
 ) {
     private val mutex = Mutex()
     private val _state = MutableStateFlow(SyncState())
@@ -68,6 +71,13 @@ class SyncRepository @Inject constructor(
 
     suspend fun unhideAll() = run(SyncOp.CHECK) { engine.unhideAll(); null }
 
+    /** Janitor at most once a day; its failure never fails the sync that triggered it. */
+    private suspend fun cleanCloudIfDue() {
+        val now = clock.millis()
+        if (now - janitorSchedule.lastRun() < Janitor.DAY) return
+        runCatching { janitor.run() }.onSuccess { janitorSchedule.markRun(now) }
+    }
+
     private suspend fun run(op: SyncOp, action: suspend () -> SyncReport?): SyncReport? = mutex.withLock {
         _state.update { it.copy(running = op) }
         try {
@@ -75,6 +85,7 @@ class SyncRepository @Inject constructor(
             val report = action()
             // Rescan after transfers so downloaded files show real sizes, regions and titles.
             if (op != SyncOp.CHECK) library.scan()
+            if (op == SyncOp.PUSH || op == SyncOp.PULL) cleanCloudIfDue()
             val plan = engine.plan()
             val hidden = engine.hiddenCount()
             _state.update { it.copy(plan = plan, lastReport = report ?: it.lastReport, hiddenCount = hidden) }

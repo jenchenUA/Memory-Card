@@ -17,6 +17,8 @@ import ua.jenchen.saveshelf.data.sync.SyncEngine
 import ua.jenchen.saveshelf.data.sync.BackupStore
 import ua.jenchen.saveshelf.data.sync.DeviceIdentity
 import ua.jenchen.saveshelf.data.sync.FileBackupStore
+import ua.jenchen.saveshelf.data.sync.Janitor
+import ua.jenchen.saveshelf.data.sync.JanitorSchedule
 import ua.jenchen.saveshelf.data.sync.RoomSyncIndex
 import ua.jenchen.saveshelf.data.sync.SavePackager
 import ua.jenchen.saveshelf.data.sync.StabilityCheck
@@ -66,6 +68,18 @@ abstract class SyncModule {
             ids: IdGenerator,
             device: DeviceIdentity,
         ): SyncEngine = SyncEngine(index, cloud, accesses, packager, backups, stability, clock, ids, device)
+
+        @Provides fun janitor(cloud: CloudProvider, clock: Clock): Janitor = Janitor(cloud, clock)
+
+        @Provides
+        @Singleton
+        fun janitorSchedule(@ApplicationContext context: Context): JanitorSchedule {
+            val prefs = context.getSharedPreferences("memorycard_janitor", Context.MODE_PRIVATE)
+            return object : JanitorSchedule {
+                override fun lastRun(): Long = prefs.getLong("last_run", 0)
+                override fun markRun(at: Long) = prefs.edit().putLong("last_run", at).apply()
+            }
+        }
 
         @Provides fun packager(): SavePackager = SavePackager()
 
