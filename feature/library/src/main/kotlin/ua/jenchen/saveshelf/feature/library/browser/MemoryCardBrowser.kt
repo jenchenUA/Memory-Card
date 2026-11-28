@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.sp
 import ua.jenchen.saveshelf.core.model.LibraryEntry
 import ua.jenchen.saveshelf.core.model.SyncStatus
 import ua.jenchen.saveshelf.feature.library.ConsoleShelf
+import ua.jenchen.saveshelf.feature.library.display.BrowserLayout
 import ua.jenchen.saveshelf.feature.library.displayName
 import ua.jenchen.saveshelf.feature.library.formatBytes
 import ua.jenchen.saveshelf.feature.library.formatTime
@@ -105,8 +106,8 @@ fun MemoryCardBrowser(
     onSelect: (LibraryEntry) -> Unit,
     onOpen: (LibraryEntry) -> Unit,
     modifier: Modifier = Modifier,
-    /** Landscape: details and [side] go to a column on the left, saves fill the rest at full height. */
-    wide: Boolean = false,
+    /** SIDE: details and [side] in a column on the left; GRID_ONLY: they are on the second screen. */
+    layout: BrowserLayout = BrowserLayout.STACKED,
     side: @Composable ColumnScope.() -> Unit = {},
     /** Full-width items above the shelves (Drive card, sync summary…). */
     headerItems: List<@Composable () -> Unit> = emptyList(),
@@ -209,25 +210,25 @@ fun MemoryCardBrowser(
         }
     }
 
-    if (wide) {
-        Row(modifier) {
+    when (layout) {
+        BrowserLayout.SIDE -> Row(modifier) {
             Column(Modifier.width(340.dp).fillMaxHeight().padding(start = 24.dp, end = 8.dp, top = 8.dp, bottom = 16.dp)) {
-                InfoPanel(selected, Modifier.fillMaxWidth(), stacked = true)
+                SaveInfo(selected, Modifier.fillMaxWidth(), stacked = true)
                 Spacer(Modifier.weight(1f))
                 side()
             }
             grid(Modifier.weight(1f).fillMaxHeight())
         }
-    } else {
-        Column(modifier) {
-            InfoPanel(selected, Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp), stacked = false)
+        BrowserLayout.STACKED -> Column(modifier) {
+            SaveInfo(selected, Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp), stacked = false)
             grid(Modifier.fillMaxSize())
         }
+        BrowserLayout.GRID_ONLY -> grid(modifier)
     }
 }
 
 @Composable
-private fun InfoPanel(entry: LibraryEntry?, modifier: Modifier, stacked: Boolean) {
+internal fun SaveInfo(entry: LibraryEntry?, modifier: Modifier, stacked: Boolean) {
     AnimatedContent(entry, transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(180)) }, label = "info", modifier = modifier) { e ->
         Column(Modifier.heightIn(min = 72.dp), verticalArrangement = Arrangement.spacedBy(if (stacked) 4.dp else 0.dp)) {
             if (e == null) return@Column
