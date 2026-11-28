@@ -192,4 +192,30 @@ class SaveScannerTest {
         assertTrue(report.sources.first { it.sourceId == 9L }.error!!.contains("SAF"))
         assertEquals("Folder not found", report.sources.first { it.sourceId == 2L }.error)
     }
+
+    @Test
+    fun `a gci is named from inside the save even when the source carries another rule`() = runTest {
+        // A GC folder whose stored candidate has no gameId (added by hand, or an older catalog) and a
+        // profile-wide Wii rule: the .gci must still be "gamecube:G4SE" titled from its comment.
+        val header = ByteArray(0x40).also {
+            "G4SE01".toByteArray().copyInto(it, 0)
+            it[0x3F] = 0x10 // comment address: 0x10 into the data
+        }
+        val name = "Four Swords Adventures".toByteArray().copyOf(32)
+        fs.addFile("Android/data/org.dolphinemu.dolphinemu/files/GC/USA/Card A/01-G4SE-gc4sword.gci", header + ByteArray(0x10) + name + ByteArray(32))
+        val handAdded = SaveSource(
+            5, "dolphin",
+            SaveCandidate("Android/data/org.dolphinemu.dolphinemu/files/GC", StorageRoot.APP_SPECIFIC_EXTERNAL, SaveKind.MEMORY_CARD, extensions = listOf("gci")),
+            AccessMethod.ALL_FILES,
+        )
+        val index = FakeIndex(mutableListOf(handAdded))
+        val wiiRuleCatalog = object : EmulatorCatalog {
+            override suspend fun profiles() = listOf(dolphin.copy(gameId = GameIdStrategy("titleIdFolder", "^[0-9a-fA-F]{8}$")))
+        }
+        SaveScanner(index, wiiRuleCatalog, listOf(fs), Clock.fixed(Instant.EPOCH, ZoneOffset.UTC), { "id-${++n}" }, ScanLimits()).scan()
+
+        val unit = index.units.values.single()
+        assertEquals("gamecube:G4SE", unit.gameKey)
+        assertEquals("Four Swords Adventures", index.games.getValue("gamecube:G4SE").title)
+    }
 }

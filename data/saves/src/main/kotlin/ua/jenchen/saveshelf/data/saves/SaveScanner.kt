@@ -138,12 +138,12 @@ class SaveScanner(
         access: FileAccess, source: SaveSource, file: FileEntry, strategy: GameIdStrategy, console: ConsoleId,
         previous: SaveUnit?, now: Long,
     ): Scanned {
-        val metaTitle = if (strategy.strategy == "gciFile" && file.name.endsWith(".gci", ignoreCase = true)) {
-            NintendoSaveMeta.gciTitle(access.openRead(file.ref))
-        } else {
-            null
-        }
-        val id = GameIdentifier.identify(strategy, console, file.relativePath, isFolder = false, metadataTitle = metaTitle)
+        // A .gci is a GameCube save whatever rule the source carries: a folder added by hand, or a source
+        // snapshot from an older catalog, would otherwise name it after the file ("gc4sword").
+        val isGci = file.name.endsWith(".gci", ignoreCase = true)
+        val effective = if (isGci) GameIdStrategy("gciFile") else strategy
+        val metaTitle = if (isGci) NintendoSaveMeta.gciTitle(access.openRead(file.ref)) else null
+        val id = GameIdentifier.identify(effective, if (isGci) ConsoleId.GAMECUBE else console, file.relativePath, isFolder = false, metadataTitle = metaTitle)
         val sameFingerprint = previous != null && previous.sizeBytes == file.sizeBytes && previous.lastModified == file.lastModified
         val hash = if (sameFingerprint) previous!!.localHash else ContentHasher.sha256(access.openRead(file.ref))
         return build(source, id.game, id.slotLabel, file.relativePath, isFolder = false, file.sizeBytes, file.lastModified, 1, hash, previous, now)
