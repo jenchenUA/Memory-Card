@@ -14,6 +14,17 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -32,7 +43,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
@@ -50,7 +60,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -99,55 +108,105 @@ fun MemoryCardBrowser(
     /** Landscape: details and [side] go to a column on the left, saves fill the rest at full height. */
     wide: Boolean = false,
     side: @Composable ColumnScope.() -> Unit = {},
-    header: LazyGridScope.() -> Unit = {},
+    /** Full-width items above the shelves (Drive card, sync summary…). */
+    headerItems: List<@Composable () -> Unit> = emptyList(),
 ) {
     val entries = remember(shelves) { shelves.flatMap { s -> s.games.flatMap { it.entries } } }
     val selected = entries.firstOrNull { it.unit.saveId == selectedId } ?: entries.firstOrNull()
-    // With a gamepad (Odin3) focus must start on a save, not on the toolbar.
-    val initialFocus = remember { FocusRequester() }
-    var focusPlaced by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(selected?.unit?.saveId) {
-        if (!focusPlaced && selected != null) {
-            delay(150)
-            focusPlaced = runCatching { initialFocus.requestFocus() }.isSuccess
-        }
-    }
     val phase = rememberInfiniteTransition(label = "float").animateFloat(
         0f, 1f, infiniteRepeatable(tween(9_000, easing = LinearEasing), RepeatMode.Restart), label = "phase",
     )
+    val gridState = rememberLazyGridState()
+    val gridFocus = remember { FocusRequester() }
+    val scope = rememberCoroutineScope()
+    val shelfEntries = remember(shelves) { shelves.map { s -> s.games.flatMap { it.entries } } }
+    // Grid item index of every save: header items, then per shelf one title row and its saves.
+    val gridIndex = remember(shelfEntries, headerItems.size) {
+        buildMap {
+            var i = headerItems.size
+            shelfEntries.forEach { list -> i++; list.forEach { put(it.unit.saveId, i++) } }
+        }
+    }
+
+    /** Scrolls only when the save is not already comfortably visible. */
+    suspend fun reveal(saveId: String, animate: Boolean) {
+        val target = gridIndex[saveId] ?: return
+        val info = gridState.layoutInfo
+        val item = info.visibleItemsInfo.firstOrNull { it.index == target }
+        val fullyVisible = item != null && item.offset.y >= info.viewportStartOffset && item.offset.y + item.size.height <= info.viewportEndOffset
+        if (fullyVisible) return
+        val offset = -(info.viewportSize.height / 4)
+        if (animate) gridState.animateScrollToItem(target, offset) else gridState.scrollToItem(target, offset)
+    }
+
+    // Gamepad (Odin3): the grid itself takes focus and moves the selection; start on the selected save.
+    var started by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(selected?.unit?.saveId != null) {
+        if (!started && selected != null) {
+            delay(150)
+            reveal(selected.unit.saveId, animate = false)
+            runCatching { gridFocus.requestFocus() }
+            started = true
+        }
+    }
 
     val grid: @Composable (Modifier) -> Unit = { gridModifier ->
+        BoxWithConstraints(gridModifier) {
+            // Same rule as GridCells.Adaptive(118.dp) with 6.dp spacing and 16.dp side padding.
+            val columns = maxOf(1, ((maxWidth - 32.dp + 6.dp) / (118.dp + 6.dp)).toInt())
+            val nav = remember(shelfEntries, columns) { GridNav(shelfEntries.map { it.size }, columns) }
             LazyVerticalGrid(
+                state = gridState,
                 columns = GridCells.Adaptive(minSize = 118.dp),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = gridModifier,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .focusRequester(gridFocus)
+                    .onPreviewKeyEvent { event ->
+                        if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                        val current = selected ?: return@onPreviewKeyEvent false
+                        val dir = when (event.key) {
+                            Key.DirectionLeft -> GridNav.Dir.LEFT
+                            Key.DirectionRight -> GridNav.Dir.RIGHT
+                            Key.DirectionUp -> GridNav.Dir.UP
+                            Key.DirectionDown -> GridNav.Dir.DOWN
+                            Key.DirectionCenter, Key.Enter, Key.ButtonA -> { onOpen(current); return@onPreviewKeyEvent true }
+                            else -> return@onPreviewKeyEvent false
+                        }
+                        val next = nav.move(entries.indexOf(current), dir)?.let(entries::getOrNull)
+                            ?: return@onPreviewKeyEvent false // off the edge: let focus leave the grid
+                        onSelect(next)
+                        scope.launch { reveal(next.unit.saveId, animate = true) }
+                        true
+                    }
+                    .focusable(),
             ) {
-                header()
+                headerItems.forEach { content -> item(span = { GridItemSpan(maxLineSpan) }) { content() } }
                 var index = 0
-                shelves.forEach { shelf ->
-                    val shelfEntries = shelf.games.flatMap { it.entries }
+                shelves.forEachIndexed { s, shelf ->
+                    val list = shelfEntries[s]
                     item(key = "h-${shelf.console}", span = { GridItemSpan(maxLineSpan) }) {
-                        SectionHeader("${shelf.console.displayName()}", shelfEntries.size)
+                        SectionHeader(shelf.console.displayName(), list.size)
                     }
                     val start = index
                     val severalPerGame = shelf.games.filter { it.entries.size > 1 }.flatMap { g -> g.entries.map { it.unit.saveId } }.toSet()
-                    items(shelfEntries, key = { it.unit.saveId }) { entry ->
+                    items(list, key = { it.unit.saveId }) { entry ->
                         SaveTile(
                             entry = entry,
                             variant = if (entry.unit.saveId in severalPerGame) variantOf(entry) else null,
                             selected = entry.unit.saveId == selected?.unit?.saveId,
                             phase = phase,
-                            offset = (start + shelfEntries.indexOf(entry)) * 0.13f,
+                            offset = (start + list.indexOf(entry)) * 0.13f,
                             onSelect = { onSelect(entry) },
                             onOpen = { onOpen(entry) },
-                            focusRequester = initialFocus.takeIf { entry.unit.saveId == selected?.unit?.saveId },
                         )
                     }
-                    index += shelfEntries.size
+                    index += list.size
                 }
             }
+        }
     }
 
     if (wide) {
@@ -227,14 +286,13 @@ private fun SaveTile(
     offset: Float,
     onSelect: () -> Unit,
     onOpen: () -> Unit,
-    focusRequester: FocusRequester? = null,
 ) {
     val emphasis by animateFloatAsState(if (selected) 1f else 0f, tween(260), label = "emphasis")
     val faded = !entry.unit.presentLocally
     Column(
         Modifier
-            .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
-            .onFocusChanged { if (it.isFocused) onSelect() }
+            // Touch only: the grid handles the D-pad, so tiles never take focus themselves.
+            .focusProperties { canFocus = false }
             .combinedClickable(onClick = { if (selected) onOpen() else onSelect() }, onLongClick = onOpen)
             .padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

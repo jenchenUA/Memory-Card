@@ -2,7 +2,6 @@ package ua.jenchen.saveshelf.feature.library
 
 import ua.jenchen.saveshelf.core.model.LibraryEntry
 import android.app.Activity
-import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.darkColorScheme
@@ -214,17 +213,12 @@ fun LibraryScreen(state: LibraryUiState, snackbar: SnackbarHostState, actions: L
                         modifier = Modifier.fillMaxSize(),
                         wide = wide,
                         side = { if (connected) SyncButtons(state, actions, vertical = true) },
-                    ) {
-                        if (!connected && state.loaded) {
-                            item(span = { GridItemSpan(maxLineSpan) }) { ConnectDriveCard(enabled = !state.busy, onConnect = actions.connectDrive) }
-                        }
-                        if (connected) {
-                            item(span = { GridItemSpan(maxLineSpan) }) { SyncSummary(state) }
-                        }
-                        if (state.loaded && state.shelves.isEmpty() && !state.busy) {
-                            item(span = { GridItemSpan(maxLineSpan) }) { Text(stringResource(R.string.library_empty), color = CardPalette.TextDim) }
-                        }
-                    }
+                        headerItems = buildList {
+                            if (!connected && state.loaded) add { ConnectDriveCard(enabled = !state.busy, onConnect = actions.connectDrive) }
+                            if (connected) add { SyncSummary(state) }
+                            if (state.loaded && state.shelves.isEmpty() && !state.busy) add { Text(stringResource(R.string.library_empty), color = CardPalette.TextDim) }
+                        },
+                    )
                 }
             }
         }
