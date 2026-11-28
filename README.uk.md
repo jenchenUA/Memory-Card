@@ -18,15 +18,17 @@ _Робоча назва проєкту — SaveShelf (історія репоз
 
 ## Підтримувані емулятори
 
-| Емулятор | Консолі | Що синхронізується |
-|---|---|---|
-| RetroArch | NES, SNES, Genesis, GB/GBC/GBA, N64, DS, PS1, PSP | battery-збереження (`.srm`, `.sav`) |
-| PPSSPP | PSP | теки ігор `SAVEDATA` |
-| Dolphin | GameCube, Wii | збереження GameCube `.gci`, теки ігор Wii |
-| DuckStation | PS1 | карти пам'яті |
-| NetherSX2 / AetherSX2 | PS2 | карти пам'яті |
-| Citra / Lime3DS | 3DS | теки збережень |
-| melonDS | DS | battery-збереження |
+| Емулятор | Консолі | Що синхронізується | Стан |
+|---|---|---|---|
+| RetroArch | NES, SNES, Genesis, GB/GBC/GBA, N64, DS, PS1, PSP | battery-збереження (`.srm`, `.sav`) | 🧪 тестується |
+| PPSSPP | PSP | теки ігор `SAVEDATA` | ✅ перевірено |
+| Dolphin | GameCube, Wii | збереження GameCube `.gci`, теки ігор Wii | ✅ перевірено |
+| DuckStation | PS1 | карти пам'яті | 🧪 тестується |
+| NetherSX2 / AetherSX2 | PS2 | карти пам'яті | 🧪 тестується |
+| Citra / Lime3DS | 3DS | теки збережень | 🧪 тестується |
+| melonDS | DS | battery-збереження | 🧪 тестується |
+
+Синхронізація з RetroArch, DuckStation, NetherSX2 / AetherSX2, Citra / Lime3DS і melonDS поки що тестується: вона має працювати, але можливі недоліки, тож поки тримайте власні резервні копії.
 
 Перевірено на AYN Odin3, AYN Thor та емуляторі Android (Android 13 і новіші). Save states за замовчуванням не синхронізуються: вони залежать від версії емулятора.
 

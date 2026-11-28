@@ -18,15 +18,17 @@ _Working name of the project: SaveShelf (repository history, `applicationId` `ua
 
 ## Supported emulators
 
-| Emulator | Consoles | What is synced |
-|---|---|---|
-| RetroArch | NES, SNES, Genesis, GB/GBC/GBA, N64, DS, PS1, PSP | battery saves (`.srm`, `.sav`) |
-| PPSSPP | PSP | `SAVEDATA` game folders |
-| Dolphin | GameCube, Wii | GameCube `.gci` saves, Wii title folders |
-| DuckStation | PS1 | memory cards |
-| NetherSX2 / AetherSX2 | PS2 | memory cards |
-| Citra / Lime3DS | 3DS | save folders |
-| melonDS | DS | battery saves |
+| Emulator | Consoles | What is synced | Status |
+|---|---|---|---|
+| RetroArch | NES, SNES, Genesis, GB/GBC/GBA, N64, DS, PS1, PSP | battery saves (`.srm`, `.sav`) | 🧪 in testing |
+| PPSSPP | PSP | `SAVEDATA` game folders | ✅ tested |
+| Dolphin | GameCube, Wii | GameCube `.gci` saves, Wii title folders | ✅ tested |
+| DuckStation | PS1 | memory cards | 🧪 in testing |
+| NetherSX2 / AetherSX2 | PS2 | memory cards | 🧪 in testing |
+| Citra / Lime3DS | 3DS | save folders | 🧪 in testing |
+| melonDS | DS | battery saves | 🧪 in testing |
+
+Sync with RetroArch, DuckStation, NetherSX2 / AetherSX2, Citra / Lime3DS and melonDS is still being tested: it should work, but expect rough edges and keep your own backups for now.
 
 Tested on AYN Odin3, AYN Thor and the Android emulator (Android 13 and newer). Save states are not synced by default: they depend on the emulator version.
 
