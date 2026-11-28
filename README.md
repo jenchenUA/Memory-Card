@@ -46,9 +46,9 @@ Android-додаток для синхронізації збережень ем
 
 ## Встановлення через Obtainium
 
-[**➕ Додати в Obtainium**](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/jenchenUA/saveshelf) — або в Obtainium → Add App → `https://github.com/jenchenUA/saveshelf`.
+[**➕ Додати в Obtainium**](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/jenchenUA/Memory-Card) — або в Obtainium → Add App → `https://github.com/jenchenUA/Memory-Card`.
 
-APK також можна завантажити вручну зі сторінки [Releases](https://github.com/jenchenUA/saveshelf/releases). Сертифікат підпису (SHA-256):
+APK також можна завантажити вручну зі сторінки [Releases](https://github.com/jenchenUA/Memory-Card/releases). Сертифікат підпису (SHA-256):
 
 ```
 19:87:58:7F:00:D2:2B:DD:17:23:B8:B7:6F:3E:BE:13:F2:5D:8C:CD:08:58:E4:E0:F1:F4:21:E5:91:94:F0:6A
