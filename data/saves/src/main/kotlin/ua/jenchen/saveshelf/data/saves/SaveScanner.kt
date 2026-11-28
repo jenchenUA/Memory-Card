@@ -19,6 +19,7 @@ import ua.jenchen.saveshelf.core.model.SaveUnit
 import ua.jenchen.saveshelf.data.emulators.EmulatorCatalog
 import ua.jenchen.saveshelf.data.saves.hash.ContentHasher
 import ua.jenchen.saveshelf.data.saves.identify.GameIdentifier
+import ua.jenchen.saveshelf.data.saves.identify.NintendoSaveMeta
 import ua.jenchen.saveshelf.data.saves.identify.ParamSfo
 import java.time.Clock
 import javax.inject.Inject
@@ -137,7 +138,12 @@ class SaveScanner(
         access: FileAccess, source: SaveSource, file: FileEntry, strategy: GameIdStrategy, console: ConsoleId,
         previous: SaveUnit?, now: Long,
     ): Scanned {
-        val id = GameIdentifier.identify(strategy, console, file.relativePath, isFolder = false)
+        val metaTitle = if (strategy.strategy == "gciFile" && file.name.endsWith(".gci", ignoreCase = true)) {
+            NintendoSaveMeta.gciTitle(access.openRead(file.ref))
+        } else {
+            null
+        }
+        val id = GameIdentifier.identify(strategy, console, file.relativePath, isFolder = false, metadataTitle = metaTitle)
         val sameFingerprint = previous != null && previous.sizeBytes == file.sizeBytes && previous.lastModified == file.lastModified
         val hash = if (sameFingerprint) previous!!.localHash else ContentHasher.sha256(access.openRead(file.ref))
         return build(source, id.game, id.slotLabel, file.relativePath, isFolder = false, file.sizeBytes, file.lastModified, 1, hash, previous, now)
@@ -159,7 +165,10 @@ class SaveScanner(
         val sfoTitle = files.firstOrNull { it.relativePath.equals("PARAM.SFO", ignoreCase = true) }
             ?.let { sfo -> runCatching { access.openRead(sfo.ref).use { it.readNBytes(64 * 1024) } }.getOrNull() }
             ?.let(ParamSfo::title)
-        val id = GameIdentifier.identify(strategy, console, dir.relativePath, isFolder = true, metadataTitle = sfoTitle)
+        val bannerTitle = files.firstOrNull { it.relativePath.equals("data/banner.bin", ignoreCase = true) }
+            ?.let { banner -> runCatching { access.openRead(banner.ref).use { it.readNBytes(0x60) } }.getOrNull() }
+            ?.let(NintendoSaveMeta::wiiBannerTitle)
+        val id = GameIdentifier.identify(strategy, console, dir.relativePath, isFolder = true, metadataTitle = sfoTitle ?: bannerTitle)
         return build(source, id.game, id.slotLabel, dir.relativePath, isFolder = true, size, mtime, files.size, hash, previous, now)
     }
 

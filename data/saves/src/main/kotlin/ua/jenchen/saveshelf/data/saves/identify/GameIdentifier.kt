@@ -27,7 +27,7 @@ object GameIdentifier {
     ): Identified {
         val name = relativePath.substringAfterLast('/')
         return when (strategy.strategy) {
-            "gciFile" -> gci(name, console) ?: byFileStem(name, relativePath, console, metadataTitle)
+            "gciFile" -> gci(name, console, metadataTitle) ?: byFileStem(name, relativePath, console, metadataTitle)
             "titleIdFolder" -> titleIdFolder(name, console, metadataTitle)
             "folderNamePrefix" -> folderPrefix(name, strategy.pattern, console, metadataTitle)
             else -> byFileStem(if (isFolder) "$name." else name, relativePath, console, metadataTitle)
@@ -65,7 +65,7 @@ object GameIdentifier {
     private val GCI = Regex("""^([0-9A-Za-z]{2})-([0-9A-Z]{4})-(.+)\.gci$""", RegexOption.IGNORE_CASE)
     private val RAW_CARD = Regex("""^MemoryCard([AB])\.(USA|EUR|JAP)\.raw$""", RegexOption.IGNORE_CASE)
 
-    private fun gci(name: String, console: ConsoleId): Identified? {
+    private fun gci(name: String, console: ConsoleId, metadataTitle: String?): Identified? {
         RAW_CARD.matchEntire(name)?.let { m ->
             val slot = m.groupValues[1].uppercase()
             val region = m.groupValues[2].uppercase()
@@ -81,7 +81,7 @@ object GameIdentifier {
             Game(
                 gameKey = "${console.key}:$titleId",
                 console = console,
-                title = raw.ifEmpty { titleId },
+                title = metadataTitle ?: raw.ifEmpty { titleId },
                 region = nintendoRegion(titleId[3]),
                 titleId = titleId,
             ),
