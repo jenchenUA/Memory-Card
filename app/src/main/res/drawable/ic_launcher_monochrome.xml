@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed-icon layer: the card as a one-colour outline with its label and contacts; the system tints it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.8" android:scaleY="0.8">
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="3" android:strokeLineJoin="round"
+            android:pathData="M40,28H62L72,38V74Q72,78 68,78H40Q36,78 36,74V32Q36,28 40,28Z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M43,40H65Q67,40 67,42V56Q67,58 65,58H43Q41,58 41,56V42Q41,40 43,40Z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M41,65h2.6v8h-2.6z M45.2,65h2.6v8h-2.6z M49.4,65h2.6v8h-2.6z M53.6,65h2.6v8h-2.6z M57.8,65h2.6v8h-2.6z M62,65h2.6v8h-2.6z" />
+    </group>
+</vector>
