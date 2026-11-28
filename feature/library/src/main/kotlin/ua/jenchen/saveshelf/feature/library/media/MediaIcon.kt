@@ -89,12 +89,20 @@ private fun DrawScope.label(rect: Rect, color: Color, text: String, measurer: Te
         rect.topLeft, rect.size, CornerRadius(radius),
     )
     val ink = if (color.luminance() > 0.45f) Color(0xE6101015) else Color(0xF2FFFFFF)
-    val fontSize = (rect.height * 0.22f).coerceIn(6f, 64f)
+    val maxWidth = (rect.width * 0.88f).toInt().coerceAtLeast(1)
+    // Shrink until the longest word fits on one line, so words never break in the middle.
+    val longestWord = text.split(' ').maxByOrNull { it.length }.orEmpty()
+    var fontSize = (rect.height * 0.22f).coerceIn(6f, 64f)
+    repeat(6) {
+        val word = measurer.measure(longestWord, TextStyle(fontSize = (fontSize / density).sp, fontWeight = FontWeight.Bold), maxLines = 1)
+        if (word.size.width <= maxWidth) return@repeat
+        fontSize *= 0.85f
+    }
     val layout = measurer.measure(
         text,
         style = TextStyle(color = ink, fontSize = (fontSize / density).sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
         maxLines = 3,
-        constraints = Constraints.fixedWidth((rect.width * 0.88f).toInt().coerceAtLeast(1)),
+        constraints = Constraints.fixedWidth(maxWidth),
     )
     if (layout.size.height <= rect.height) {
         drawText(layout, topLeft = Offset(rect.center.x - layout.size.width / 2f, rect.center.y - layout.size.height / 2f))

@@ -2,6 +2,16 @@ package ua.jenchen.saveshelf.feature.library
 
 import ua.jenchen.saveshelf.core.model.LibraryEntry
 import android.app.Activity
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.sp
+import ua.jenchen.saveshelf.feature.library.browser.CardPalette
+import ua.jenchen.saveshelf.feature.library.browser.MemoryCardBackground
+import ua.jenchen.saveshelf.feature.library.browser.MemoryCardBrowser
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -130,72 +140,111 @@ class LibraryActions(
 @Composable
 fun LibraryScreen(state: LibraryUiState, snackbar: SnackbarHostState, actions: LibraryActions) {
     var menu by remember { mutableStateOf(false) }
+    var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
+    var opened by remember { mutableStateOf<LibraryEntry?>(null) }
     val connected = state.drive is DriveConnection.Connected
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(stringResource(R.string.library_title))
-                        if (state.loaded) {
-                            Text(stringResource(R.string.library_summary, state.gameCount, state.saveCount), style = MaterialTheme.typography.labelMedium)
-                        }
-                    }
-                },
-                actions = {
-                    IconButton(onClick = actions.refresh, enabled = !state.busy) {
-                        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.library_scan))
-                    }
-                    Box {
-                        IconButton(onClick = { menu = true }) {
-                            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.library_more))
-                        }
-                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            DropdownMenuItem(text = { Text(stringResource(R.string.library_sources)) }, onClick = { menu = false; actions.openSources() })
-                            DropdownMenuItem(text = { Text(stringResource(R.string.library_diagnostics)) }, onClick = { menu = false; actions.openDiagnostics() })
-                            if (connected) {
-                                DropdownMenuItem(text = { Text(stringResource(R.string.library_drive_disconnect)) }, onClick = { menu = false; actions.disconnectDrive() })
+    MemoryCardTheme {
+        MemoryCardBackground(Modifier.fillMaxSize()) {
+            Scaffold(
+                containerColor = Color.Transparent,
+                topBar = {
+                    TopAppBar(
+                        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+                        title = {
+                            Column {
+                                Text(stringResource(R.string.library_title), letterSpacing = 1.sp)
+                                if (state.loaded) {
+                                    Text(
+                                        stringResource(R.string.library_summary, state.gameCount, state.saveCount),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = CardPalette.TextDim,
+                                    )
+                                }
                             }
+                        },
+                        actions = {
+                            IconButton(onClick = actions.refresh, enabled = !state.busy) {
+                                Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.library_scan))
+                            }
+                            Box {
+                                IconButton(onClick = { menu = true }) {
+                                    Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.library_more))
+                                }
+                                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                                    DropdownMenuItem(text = { Text(stringResource(R.string.library_sources)) }, onClick = { menu = false; actions.openSources() })
+                                    DropdownMenuItem(text = { Text(stringResource(R.string.library_diagnostics)) }, onClick = { menu = false; actions.openDiagnostics() })
+                                    if (connected) {
+                                        DropdownMenuItem(text = { Text(stringResource(R.string.library_drive_disconnect)) }, onClick = { menu = false; actions.disconnectDrive() })
+                                    }
+                                }
+                            }
+                        },
+                    )
+                },
+                bottomBar = { if (connected) SyncBar(state, actions) },
+                snackbarHost = { SnackbarHost(snackbar) },
+            ) { padding ->
+                Column(Modifier.padding(padding).fillMaxSize()) {
+                    if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = CardPalette.Glow, trackColor = Color.Transparent)
+                    MemoryCardBrowser(
+                        shelves = state.shelves,
+                        selectedId = selectedId,
+                        onSelect = { selectedId = it.unit.saveId },
+                        onOpen = { entry ->
+                            if (entry.unit.status == SyncStatus.CONFLICT) actions.openConflict(entry.unit.saveId) else opened = entry
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        if (!connected && state.loaded) {
+                            item(span = { GridItemSpan(maxLineSpan) }) { ConnectDriveCard(enabled = !state.busy, onConnect = actions.connectDrive) }
+                        }
+                        if (connected) {
+                            item(span = { GridItemSpan(maxLineSpan) }) { SyncSummary(state) }
+                        }
+                        if (state.loaded && state.shelves.isEmpty() && !state.busy) {
+                            item(span = { GridItemSpan(maxLineSpan) }) { Text(stringResource(R.string.library_empty), color = CardPalette.TextDim) }
                         }
                     }
-                },
-            )
-        },
-        bottomBar = { if (connected) SyncBar(state, actions) },
-        snackbarHost = { SnackbarHost(snackbar) },
-    ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
-            if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (!connected && state.loaded) {
-                    item { ConnectDriveCard(enabled = !state.busy, onConnect = actions.connectDrive) }
-                }
-                if (connected) {
-                    item { SyncSummary(state) }
-                }
-                state.lastReport?.takeIf { !connected }?.let { r ->
-                    item {
-                        Text(
-                            stringResource(R.string.library_last_scan, r.added, r.changed, r.missing),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-                if (state.loaded && state.shelves.isEmpty() && !state.busy) {
-                    item { Text(stringResource(R.string.library_empty)) }
-                }
-                state.shelves.forEach { shelf ->
-                    item(key = "h-${shelf.console}") {
-                        Text(
-                            "${shelf.console.displayName()} · ${shelf.games.size}",
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.padding(top = 8.dp),
-                        )
-                    }
-                    items(shelf.games, key = { it.game.gameKey }) { GameCard(it, actions.openConflict) }
                 }
             }
+        }
+        opened?.let { SaveSheet(it, onDismiss = { opened = null }) }
+    }
+}
+
+/** Dark scheme for the browser regardless of the system theme. */
+@Composable
+private fun MemoryCardTheme(content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = darkColorScheme(
+            primary = Color(0xFF8FB4FF),
+            onPrimary = Color(0xFF0A1440),
+            secondaryContainer = Color(0xFF1E2C66),
+            onSecondaryContainer = CardPalette.Text,
+            surface = Color(0xFF111A40),
+            onSurface = CardPalette.Text,
+            onSurfaceVariant = CardPalette.TextDim,
+            surfaceContainerHigh = Color(0xFF16214F),
+        ),
+        content = content,
+    )
+}
+
+/** Details of one save (long press, or a second tap on the selected one). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SaveSheet(entry: LibraryEntry, onDismiss: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color(0xFF111A40)) {
+        Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(entry.game.title, style = MaterialTheme.typography.titleLarge, color = CardPalette.Text)
+            val u = entry.unit
+            listOfNotNull(
+                "${entry.game.console.displayName()} · ${u.emulatorId}" + (entry.game.region?.let { " · $it" } ?: ""),
+                u.slotLabel?.let { "Слот: $it" },
+                "Файл: ${u.relativePath}",
+                "${formatBytes(u.sizeBytes)}${if (u.isFolder) " · файлів: ${u.fileCount}" else ""} · змінено ${formatTime(u.lastModified)}",
+                "SHA-256: ${u.localHash.take(16)}…",
+            ).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = CardPalette.TextDim) }
         }
     }
 }
@@ -306,49 +355,6 @@ private fun ConflictDialog(details: ConflictDetails, onChoice: (ConflictChoice) 
     )
 }
 
-@Composable
-private fun GameCard(group: GameGroup, onConflict: (String) -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(group.game.title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(formatBytes(group.totalBytes), style = MaterialTheme.typography.labelSmall)
-            }
-            val meta = listOfNotNull(group.game.titleId, group.game.region, group.entries.first().unit.emulatorId).joinToString(" · ")
-            Text(meta, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            group.entries.forEach { e ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        listOfNotNull(e.unit.kind.name.lowercase(), e.slotText(group.entries.size > 1)).joinToString(" · "),
-                        Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodySmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    val conflict = e.unit.status == SyncStatus.CONFLICT
-                    AssistChip(
-                        onClick = { if (conflict) onConflict(e.unit.saveId) },
-                        label = { Text(stringResource(e.unit.statusLabel()), style = MaterialTheme.typography.labelSmall) },
-                        colors = if (conflict) AssistChipDefaults.assistChipColors(labelColor = MaterialTheme.colorScheme.error) else AssistChipDefaults.assistChipColors(),
-                    )
-                }
-            }
-        }
-    }
-}
-
-private fun SaveUnit.statusLabel(): Int = when {
-    !presentLocally -> R.string.library_missing
-    else -> when (status) {
-        SyncStatus.SYNCED -> R.string.library_status_synced
-        SyncStatus.LOCAL_AHEAD -> R.string.library_status_local_ahead
-        SyncStatus.REMOTE_AHEAD -> R.string.library_status_remote_ahead
-        SyncStatus.CONFLICT -> R.string.library_status_conflict
-        SyncStatus.CLOUD_ONLY -> R.string.library_status_cloud_only
-        SyncStatus.LOCAL_ONLY -> R.string.library_local_only
-    }
-}
-
 internal fun formatTime(millis: Long): String =
     if (millis <= 0) "—" else DateTimeFormatter.ofPattern("d MMM, HH:mm").withZone(ZoneId.systemDefault()).format(Instant.ofEpochMilli(millis))
 
@@ -357,7 +363,3 @@ internal fun formatBytes(bytes: Long): String = when {
     bytes < 1024 * 1024 -> "%.1f KB".format(Locale.ROOT, bytes / 1024.0)
     else -> "%.1f MB".format(Locale.ROOT, bytes / (1024.0 * 1024))
 }
-
-/** Several files of one game without a slot (e.g. patched ROM variants) are told apart by file name. */
-private fun LibraryEntry.slotText(several: Boolean): String? =
-    unit.slotLabel ?: if (several) unit.relativePath.substringAfterLast('/').substringBeforeLast('.') else null

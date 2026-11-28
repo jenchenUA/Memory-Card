@@ -1,0 +1,355 @@
+package ua.jenchen.saveshelf.feature.library.browser
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.runtime.State
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import ua.jenchen.saveshelf.core.model.LibraryEntry
+import ua.jenchen.saveshelf.core.model.SyncStatus
+import ua.jenchen.saveshelf.feature.library.ConsoleShelf
+import ua.jenchen.saveshelf.feature.library.displayName
+import ua.jenchen.saveshelf.feature.library.formatBytes
+import ua.jenchen.saveshelf.feature.library.formatTime
+import ua.jenchen.saveshelf.feature.library.media.MediaIcon
+import ua.jenchen.saveshelf.feature.library.media.media
+import kotlin.math.PI
+import kotlin.math.sin
+import kotlin.random.Random
+
+/** Colours of the browser: deep blue space, cool light text. Our own palette, not a console's UI. */
+object CardPalette {
+    val SkyTop = Color(0xFF070B22)
+    val SkyMid = Color(0xFF16245A)
+    val SkyBottom = Color(0xFF0A0F2C)
+    val Glow = Color(0xFF6E9BFF)
+    val Text = Color(0xFFE8EEFF)
+    val TextDim = Color(0xFF9AA8D6)
+    val Section = Color(0xFF8FB4FF)
+}
+
+/**
+ * The library as a memory card browser (design §10, reworked): saves float as 3D-ish media on a
+ * deep-blue backdrop, grouped by console; the focused/selected one sways wider and glows, and its
+ * details show in the panel at the top. Works with touch and with a gamepad / D-pad (focus = select).
+ */
+@Composable
+fun MemoryCardBrowser(
+    shelves: List<ConsoleShelf>,
+    selectedId: String?,
+    onSelect: (LibraryEntry) -> Unit,
+    onOpen: (LibraryEntry) -> Unit,
+    modifier: Modifier = Modifier,
+    header: LazyGridScope.() -> Unit = {},
+) {
+    val entries = remember(shelves) { shelves.flatMap { s -> s.games.flatMap { it.entries } } }
+    val selected = entries.firstOrNull { it.unit.saveId == selectedId } ?: entries.firstOrNull()
+    // With a gamepad (Odin3) focus must start on a save, not on the toolbar.
+    val initialFocus = remember { FocusRequester() }
+    var focusPlaced by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(selected?.unit?.saveId) {
+        if (!focusPlaced && selected != null) {
+            delay(150)
+            focusPlaced = runCatching { initialFocus.requestFocus() }.isSuccess
+        }
+    }
+    val phase = rememberInfiniteTransition(label = "float").animateFloat(
+        0f, 1f, infiniteRepeatable(tween(9_000, easing = LinearEasing), RepeatMode.Restart), label = "phase",
+    )
+
+    Column(modifier) {
+        InfoPanel(selected, Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp))
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(minSize = 118.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            header()
+            var index = 0
+            shelves.forEach { shelf ->
+                val shelfEntries = shelf.games.flatMap { it.entries }
+                item(key = "h-${shelf.console}", span = { GridItemSpan(maxLineSpan) }) {
+                    SectionHeader("${shelf.console.displayName()}", shelfEntries.size)
+                }
+                val start = index
+                val severalPerGame = shelf.games.filter { it.entries.size > 1 }.flatMap { g -> g.entries.map { it.unit.saveId } }.toSet()
+                items(shelfEntries, key = { it.unit.saveId }) { entry ->
+                    SaveTile(
+                        entry = entry,
+                        variant = if (entry.unit.saveId in severalPerGame) variantOf(entry) else null,
+                        selected = entry.unit.saveId == selected?.unit?.saveId,
+                        phase = phase,
+                        offset = (start + shelfEntries.indexOf(entry)) * 0.13f,
+                        onSelect = { onSelect(entry) },
+                        onOpen = { onOpen(entry) },
+                        focusRequester = initialFocus.takeIf { entry.unit.saveId == selected?.unit?.saveId },
+                    )
+                }
+                index += shelfEntries.size
+            }
+        }
+    }
+}
+
+@Composable
+private fun InfoPanel(entry: LibraryEntry?, modifier: Modifier) {
+    AnimatedContent(entry, transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(180)) }, label = "info", modifier = modifier) { e ->
+        Column(Modifier.heightIn(min = 72.dp)) {
+            if (e == null) return@Column
+            Text(
+                e.game.title,
+                color = CardPalette.Text,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val slot = e.unit.slotLabel ?: e.unit.relativePath.substringAfterLast('/').substringBeforeLast('.')
+                .takeIf { it != e.game.title }
+            Text(
+                listOfNotNull(e.game.console.displayName(), e.unit.emulatorId, e.game.region, slot).joinToString("  ·  "),
+                color = CardPalette.TextDim,
+                fontSize = 13.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                listOf(formatBytes(e.unit.sizeBytes), formatTime(e.unit.lastModified), statusText(e)).joinToString("  ·  "),
+                color = CardPalette.TextDim,
+                fontSize = 13.sp,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SectionHeader(title: String, count: Int) {
+    Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title.uppercase(), color = CardPalette.Section, fontSize = 13.sp, fontWeight = FontWeight.Medium, letterSpacing = 2.sp)
+        Text("  $count", color = CardPalette.TextDim, fontSize = 12.sp)
+        Spacer(Modifier.width(12.dp))
+        Box(
+            Modifier.weight(1f).height(1.dp)
+                .background(Brush.horizontalGradient(listOf(CardPalette.Section.copy(alpha = 0.5f), Color.Transparent))),
+        )
+    }
+}
+
+@Composable
+private fun SaveTile(
+    entry: LibraryEntry,
+    variant: String?,
+    selected: Boolean,
+    phase: State<Float>,
+    offset: Float,
+    onSelect: () -> Unit,
+    onOpen: () -> Unit,
+    focusRequester: FocusRequester? = null,
+) {
+    val emphasis by animateFloatAsState(if (selected) 1f else 0f, tween(260), label = "emphasis")
+    val faded = !entry.unit.presentLocally
+    Column(
+        Modifier
+            .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+            .onFocusChanged { if (it.isFocused) onSelect() }
+            .combinedClickable(onClick = { if (selected) onOpen() else onSelect() }, onLongClick = onOpen)
+            .padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.size(96.dp), contentAlignment = Alignment.Center) {
+            // Soft glow under the selected medium.
+            Box(
+                Modifier.matchParentSize().drawBehind {
+                    if (emphasis > 0f) {
+                        drawOval(
+                            Brush.radialGradient(
+                                listOf(CardPalette.Glow.copy(alpha = 0.45f * emphasis), Color.Transparent),
+                                center = Offset(size.width / 2, size.height * 0.9f),
+                                radius = size.width * 0.55f,
+                            ),
+                            topLeft = Offset(0f, size.height * 0.7f),
+                            size = Size(size.width, size.height * 0.4f),
+                        )
+                    }
+                },
+            )
+            MediaIcon(
+                kind = entry.game.console.media(),
+                title = entry.game.title,
+                seed = entry.game.gameKey,
+                modifier = Modifier
+                    .size(78.dp)
+                    .graphicsLayer {
+                        // Read the shared phase only here: the layer redraws, nothing recomposes.
+                        val t = (phase.value + offset) * 2f * PI.toFloat()
+                        val sway = 14f + 26f * emphasis
+                        rotationY = sin(t) * sway
+                        translationY = sin(t * 2f) * (2f + 3f * emphasis) * density
+                        val s = 1f + 0.16f * emphasis
+                        scaleX = s
+                        scaleY = s
+                        cameraDistance = 14f * density
+                        alpha = if (faded) 0.35f else 1f
+                    },
+            )
+            StatusBadge(entry, Modifier.align(Alignment.TopEnd))
+        }
+        Text(
+            entry.game.title,
+            color = if (selected) CardPalette.Text else CardPalette.TextDim,
+            fontSize = 11.sp,
+            lineHeight = 13.sp,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
+        if (variant != null) {
+            Text(
+                variant,
+                color = CardPalette.TextDim.copy(alpha = 0.8f),
+                fontSize = 9.sp,
+                lineHeight = 11.sp,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+        }
+    }
+}
+
+/**
+ * What tells several saves of one game apart: the slot, or the file name's tags
+ * ("Mother 3 (Japan) [T-En … v1.3a]" → "(Japan) [T-En … v1.3a]").
+ */
+internal fun variantOf(entry: LibraryEntry): String {
+    entry.unit.slotLabel?.let { return it }
+    val stem = entry.unit.relativePath.substringAfterLast('/').substringBeforeLast('.')
+    val tags = stem.indexOfFirst { it == '(' || it == '[' }
+    return if (tags > 0) stem.substring(tags).trim() else stem
+}
+
+@Composable
+private fun BoxScope.StatusBadge(entry: LibraryEntry, modifier: Modifier) {
+    val (symbol, color) = when {
+        !entry.unit.presentLocally -> "✕" to Color(0xFF6B7280)
+        else -> when (entry.unit.status) {
+            SyncStatus.SYNCED -> "✓" to Color(0xFF34C77B)
+            SyncStatus.LOCAL_AHEAD -> "↑" to Color(0xFF4C8DFF)
+            SyncStatus.REMOTE_AHEAD -> "↓" to Color(0xFFF2B33D)
+            SyncStatus.CONFLICT -> "!" to Color(0xFFFF5C5C)
+            SyncStatus.CLOUD_ONLY -> "☁" to Color(0xFF8FB4FF)
+            SyncStatus.LOCAL_ONLY -> return
+        }
+    }
+    Box(
+        modifier.padding(4.dp).size(20.dp).background(color, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) { Text(symbol, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+}
+
+private fun statusText(e: LibraryEntry): String = when {
+    !e.unit.presentLocally -> "файл зник"
+    else -> when (e.unit.status) {
+        SyncStatus.SYNCED -> "синхронізовано"
+        SyncStatus.LOCAL_AHEAD -> "є зміни для відправлення"
+        SyncStatus.REMOTE_AHEAD -> "у хмарі новіша версія"
+        SyncStatus.CONFLICT -> "конфлікт — натисни ще раз, щоб вибрати версію"
+        SyncStatus.CLOUD_ONLY -> "лише в хмарі"
+        SyncStatus.LOCAL_ONLY -> "лише на цьому пристрої"
+    }
+}
+
+/** Deep-blue backdrop with two slowly drifting light clouds and a faint star field. */
+@Composable
+fun MemoryCardBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+    val drift = rememberInfiniteTransition(label = "sky").animateFloat(
+        0f, 1f, infiniteRepeatable(tween(24_000, easing = LinearEasing), RepeatMode.Reverse), label = "drift",
+    )
+    val stars = remember { List(70) { Triple(Random.nextFloat(), Random.nextFloat(), 0.15f + Random.nextFloat() * 0.5f) } }
+    Box(
+        modifier.drawBehind {
+            drawRect(Brush.verticalGradient(listOf(CardPalette.SkyTop, CardPalette.SkyMid, CardPalette.SkyBottom)))
+            val d = drift.value
+            drawCircle(
+                Brush.radialGradient(
+                    listOf(Color(0x553D6BFF), Color.Transparent),
+                    center = Offset(size.width * (0.2f + 0.3f * d), size.height * 0.3f),
+                    radius = size.maxDimension * 0.45f,
+                ),
+                radius = size.maxDimension * 0.45f,
+                center = Offset(size.width * (0.2f + 0.3f * d), size.height * 0.3f),
+            )
+            drawCircle(
+                Brush.radialGradient(
+                    listOf(Color(0x3367E0FF), Color.Transparent),
+                    center = Offset(size.width * (0.85f - 0.25f * d), size.height * 0.75f),
+                    radius = size.maxDimension * 0.4f,
+                ),
+                radius = size.maxDimension * 0.4f,
+                center = Offset(size.width * (0.85f - 0.25f * d), size.height * 0.75f),
+            )
+            stars.forEach { (x, y, a) ->
+                drawCircle(Color.White.copy(alpha = a), radius = 1.2f * density, center = Offset(x * size.width, y * size.height))
+            }
+        },
+        content = content,
+    )
+}
