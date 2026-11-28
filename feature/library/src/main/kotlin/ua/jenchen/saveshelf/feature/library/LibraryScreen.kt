@@ -540,7 +540,8 @@ private fun ConflictDialog(details: ConflictDetails, onChoice: (ConflictChoice) 
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.conflict_title, details.title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Scrolls: on short landscape screens (Thor, Odin3) the version buttons were squeezed to empty strips.
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.conflict_text), style = MaterialTheme.typography.bodyMedium)
                 Text(stringResource(R.string.conflict_local, formatBytes(details.localSize), formatTime(details.localModified)), style = MaterialTheme.typography.labelMedium)
                 Spacer(Modifier.height(4.dp))
@@ -557,7 +558,7 @@ private fun ConflictDialog(details: ConflictDetails, onChoice: (ConflictChoice) 
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(stringResource(R.string.conflict_keep_cloud_title), style = MaterialTheme.typography.labelLarge)
                             Text(
-                                "${head.deviceId.ifEmpty { "?" }} · ${formatTime(head.createdAt)}",
+                                "${head.deviceId.ifEmpty { "?" }} · ${formatBytes(head.sizeBytes)} · ${formatTime(head.createdAt)}",
                                 style = MaterialTheme.typography.bodySmall,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
