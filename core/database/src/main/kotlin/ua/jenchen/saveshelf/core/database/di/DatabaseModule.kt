@@ -8,6 +8,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import ua.jenchen.saveshelf.core.database.GameDao
+import ua.jenchen.saveshelf.core.database.MIGRATION_1_2
 import ua.jenchen.saveshelf.core.database.SaveShelfDatabase
 import ua.jenchen.saveshelf.core.database.SaveSourceDao
 import ua.jenchen.saveshelf.core.database.SaveUnitDao
@@ -20,7 +21,9 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun database(@ApplicationContext context: Context): SaveShelfDatabase =
-        Room.databaseBuilder(context, SaveShelfDatabase::class.java, "saveshelf.db").build()
+        Room.databaseBuilder(context, SaveShelfDatabase::class.java, "saveshelf.db")
+            .addMigrations(MIGRATION_1_2)
+            .build()
 
     @Provides fun sourceDao(db: SaveShelfDatabase): SaveSourceDao = db.sources()
     @Provides fun gameDao(db: SaveShelfDatabase): GameDao = db.games()

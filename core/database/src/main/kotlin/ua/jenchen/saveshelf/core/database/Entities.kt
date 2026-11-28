@@ -62,13 +62,20 @@ data class SaveUnitEntity(
     val scannedAt: Long,
 )
 
-/** Immutable version graph node (design §6). Filled from stage 3 on. */
+/**
+ * Cloud versions this device has seen (design §6): the version graph and, through
+ * SaveUnit.lastSyncedVersionId, the sync base B. Schema v2 (stage 3) replaced the v1 placeholder.
+ */
 @Entity(tableName = "save_versions", indices = [Index("saveId")])
 data class SaveVersionEntity(
     @PrimaryKey val versionId: String,
     val saveId: String,
-    val parentVersionId: String?,
-    val sha256: String,
+    /** Comma-separated parent ids (ids are UUIDs); empty for a first version. */
+    val parentVersionIds: String,
+    /** File SHA-256 or folder tree hash — what devices compare. */
+    val contentHash: String,
+    /** SHA-256 of the uploaded blob, verified on download. */
+    val blobSha256: String,
     val sizeBytes: Long,
     val deviceId: String,
     val createdAt: Long,

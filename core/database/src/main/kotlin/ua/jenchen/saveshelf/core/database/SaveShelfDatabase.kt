@@ -5,7 +5,7 @@ import androidx.room.RoomDatabase
 
 @Database(
     entities = [SaveSourceEntity::class, GameEntity::class, SaveUnitEntity::class, SaveVersionEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class SaveShelfDatabase : RoomDatabase() {

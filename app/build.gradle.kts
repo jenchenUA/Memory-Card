@@ -77,6 +77,7 @@ dependencies {
     implementation(projects.data.emulators)
     implementation(projects.core.database)
     implementation(projects.data.saves)
+    implementation(projects.data.sync)
     implementation(projects.feature.spike)
     implementation(projects.feature.setup)
     implementation(projects.feature.library)

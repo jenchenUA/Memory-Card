@@ -97,7 +97,7 @@ class SaveLibrary @Inject constructor(
     }
 }
 
-internal fun SaveSourceEntity.toModel() = SaveSource(
+fun SaveSourceEntity.toModel() = SaveSource(
     id = id,
     emulatorId = emulatorId,
     candidate = SaveLibrary.json.decodeFromString(SaveCandidate.serializer(), candidateJson),
@@ -105,16 +105,16 @@ internal fun SaveSourceEntity.toModel() = SaveSource(
     enabled = enabled,
 )
 
-internal fun SaveUnitEntity.toModel() = SaveUnit(
+fun SaveUnitEntity.toModel() = SaveUnit(
     saveId, gameKey, emulatorId, sourceId, kind, slotLabel, relativePath, isFolder, sizeBytes, lastModified,
     fileCount, localHash, presentLocally, lastSyncedVersionId, status, scannedAt,
 )
 
-internal fun SaveUnit.toEntity() = SaveUnitEntity(
+fun SaveUnit.toEntity() = SaveUnitEntity(
     saveId, gameKey, emulatorId, sourceId, kind, slotLabel, relativePath, isFolder, sizeBytes, lastModified,
     fileCount, localHash, presentLocally, lastSyncedVersionId, status, scannedAt,
 )
 
-internal fun GameEntity.toModel() = Game(gameKey, console, title, region, titleId)
+fun GameEntity.toModel() = Game(gameKey, console, title, region, titleId)
 
-internal fun Game.toEntity(artPath: String? = null) = GameEntity(gameKey, console, title, region, titleId, artPath)
+fun Game.toEntity(artPath: String? = null) = GameEntity(gameKey, console, title, region, titleId, artPath)

@@ -14,6 +14,8 @@ dependencies {
     api(projects.core.files)
     api(projects.data.saves)
     implementation(projects.core.database)
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
     implementation(libs.kotlinx.serialization.json)
 
     testImplementation(projects.core.testing)
