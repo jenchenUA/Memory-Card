@@ -15,7 +15,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 import java.io.FileNotFoundException
+import java.io.IOException
 import java.io.InputStream
+import java.io.OutputStream
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -61,7 +63,10 @@ class SafFileAccess @Inject constructor(
 
     override suspend fun persist(treeUri: String): FileRef = withContext(io) {
         val uri = Uri.parse(treeUri)
-        resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        // Write is needed to apply cloud versions (stage 3+). The picker grants both; fall back to read-only.
+        runCatching {
+            resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        }.getOrElse { resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
         val docUri = DocumentsContract.buildDocumentUriUsingTree(uri, DocumentsContract.getTreeDocumentId(uri))
         FileRef(method, docUri.toString())
     }
@@ -134,6 +139,31 @@ class SafFileAccess @Inject constructor(
 
     override suspend fun openRead(file: FileRef): InputStream = withContext(io) {
         resolver.openInputStream(Uri.parse(file.id)) ?: throw FileNotFoundException(file.id)
+    }
+
+    override suspend fun createFile(dir: FileRef, name: String): FileRef = create(dir, name, "application/octet-stream")
+
+    override suspend fun createDir(dir: FileRef, name: String): FileRef = create(dir, name, Document.MIME_TYPE_DIR)
+
+    private suspend fun create(dir: FileRef, name: String, mime: String): FileRef = withContext(io) {
+        if (child(dir, name) != null) throw IOException("$name вже існує")
+        val uri = DocumentsContract.createDocument(resolver, Uri.parse(dir.id), mime, name)
+            ?: throw IOException("Не вдалося створити $name (немає дозволу на запис?)")
+        FileRef(method, uri.toString())
+    }
+
+    override suspend fun openWrite(file: FileRef): OutputStream = withContext(io) {
+        resolver.openOutputStream(Uri.parse(file.id), "wt") ?: throw FileNotFoundException(file.id)
+    }
+
+    override suspend fun rename(ref: FileRef, newName: String): FileRef = withContext(io) {
+        val uri = Uri.parse(ref.id)
+        val renamed = DocumentsContract.renameDocument(resolver, uri, newName) ?: uri
+        FileRef(method, renamed.toString())
+    }
+
+    override suspend fun delete(ref: FileRef): Unit = withContext(io) {
+        if (!DocumentsContract.deleteDocument(resolver, Uri.parse(ref.id))) throw IOException("Не вдалося видалити ${ref.id}")
     }
 
     /** (treeUri, treeDocumentId) of persisted read grants on external storage volumes (primary and SD cards). */

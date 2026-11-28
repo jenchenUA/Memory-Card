@@ -10,6 +10,9 @@ import ua.jenchen.saveshelf.core.model.StorageRoot
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.io.OutputStream
 import java.io.FileNotFoundException
 import java.io.InputStream
 
@@ -93,6 +96,57 @@ class FakeFileAccess(
         val node = nodes[file.id]?.takeIf { !it.isDirectory } ?: throw FileNotFoundException(file.id)
         return ByteArrayInputStream(node.bytes)
     }
+
+    override suspend fun createFile(dir: FileRef, name: String): FileRef = create(dir, name, isDirectory = false)
+
+    override suspend fun createDir(dir: FileRef, name: String): FileRef = create(dir, name, isDirectory = true)
+
+    private fun create(dir: FileRef, name: String, isDirectory: Boolean): FileRef {
+        check(nodes[dir.id]?.isDirectory == true) { "fake: no folder ${dir.id}" }
+        val p = childPath(dir.id, name)
+        if (p in nodes) throw IOException("fake: $p exists")
+        failNextWriteAt?.let { if (p.endsWith(it)) { failNextWriteAt = null; throw IOException("fake: injected failure at $p") } }
+        nodes[p] = Node(isDirectory)
+        return FileRef(method, p)
+    }
+
+    override suspend fun openWrite(file: FileRef): OutputStream {
+        val node = nodes[file.id]?.takeIf { !it.isDirectory } ?: throw FileNotFoundException(file.id)
+        return object : ByteArrayOutputStream() {
+            override fun close() {
+                super.close()
+                node.bytes = toByteArray()
+                node.lastModified = ++writeClock
+            }
+        }
+    }
+
+    override suspend fun rename(ref: FileRef, newName: String): FileRef {
+        val from = ref.id
+        val to = childPath(parentOf(from), newName)
+        if (from !in nodes) throw FileNotFoundException(from)
+        if (to in nodes) throw IOException("fake: $to exists")
+        val moved = nodes.keys.filter { it == from || it.startsWith("$from/") }
+        moved.forEach { old -> nodes[to + old.removePrefix(from)] = nodes.remove(old)!! }
+        return FileRef(method, to)
+    }
+
+    override suspend fun delete(ref: FileRef) {
+        nodes.keys.filter { it == ref.id || it.startsWith("${ref.id}/") }.forEach { nodes.remove(it) }
+    }
+
+    /** Next [createFile]/[createDir] whose path ends with this throws — to test interrupted writes. */
+    var failNextWriteAt: String? = null
+
+    private var writeClock = 1_000_000L
+
+    /** Bytes of a file, or null. */
+    fun read(path: String): ByteArray? = nodes[norm(path)]?.takeIf { !it.isDirectory }?.bytes
+
+    /** All paths under [prefix] (files and folders), for assertions. */
+    fun paths(prefix: String = ""): List<String> = nodes.keys.filter { it.isNotEmpty() && (prefix.isEmpty() || it == norm(prefix) || it.startsWith(norm(prefix) + "/")) }
+
+    private fun childPath(dir: String, name: String) = if (dir.isEmpty()) name else "$dir/$name"
 
     private fun ensureDirs(path: String) {
         if (path.isEmpty()) return

@@ -4,6 +4,7 @@ import ua.jenchen.saveshelf.core.model.AccessMethod
 import ua.jenchen.saveshelf.core.model.StorageRoot
 import kotlinx.coroutines.flow.Flow
 import java.io.InputStream
+import java.io.OutputStream
 
 /**
  * Opaque handle to a file or folder. [id] is interpreted only by the [FileAccess] that created it
@@ -37,7 +38,9 @@ sealed interface Resolution {
 }
 
 /**
- * Read-only access to emulator files (design §3, §4.2). Stage 1 never writes or deletes.
+ * Access to emulator files (design §3, §4.2). Reading is used everywhere; the write primitives exist
+ * only for applying a cloud version locally — always after a backup, through [replaceFile] /
+ * [replaceDir] — and never delete a save as a side effect of syncing (design §11).
  * Implementations: [SafFileAccess], [AllFilesAccess], [ShizukuFileAccess] (stub).
  */
 interface FileAccess {
@@ -60,6 +63,24 @@ interface FileAccess {
     fun walk(dir: FileRef, maxDepth: Int): Flow<FileEntry>
 
     suspend fun openRead(file: FileRef): InputStream
+
+    /** Creates an empty file [name] in [dir]. Fails if something with that name exists. */
+    suspend fun createFile(dir: FileRef, name: String): FileRef
+
+    /** Creates a folder [name] in [dir]. Fails if something with that name exists. */
+    suspend fun createDir(dir: FileRef, name: String): FileRef
+
+    /** Opens [file] for writing from the start, truncating it. */
+    suspend fun openWrite(file: FileRef): OutputStream
+
+    /** Renames within the same folder. Fails if [newName] exists. Returns the ref under the new name. */
+    suspend fun rename(ref: FileRef, newName: String): FileRef
+
+    /** Deletes a file, or a folder with everything inside. */
+    suspend fun delete(ref: FileRef)
+
+    /** Direct child of [dir] called [name], or null. */
+    suspend fun child(dir: FileRef, name: String): FileEntry? = list(dir).firstOrNull { it.name == name }
 }
 
 /** Entry point to the system "All files access" screen; implemented by [AllFilesAccess]. */

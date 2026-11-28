@@ -19,7 +19,10 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.io.IOException
 import java.io.InputStream
+import java.io.OutputStream
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -139,4 +142,30 @@ class AllFilesAccess @Inject constructor(
     override fun walk(dir: FileRef, maxDepth: Int): Flow<FileEntry> = walkByListing(dir, maxDepth).flowOn(io)
 
     override suspend fun openRead(file: FileRef): InputStream = withContext(io) { FileInputStream(File(file.id)) }
+
+    override suspend fun createFile(dir: FileRef, name: String): FileRef = withContext(io) {
+        val f = File(dir.id, name)
+        if (!f.createNewFile()) throw IOException("Не вдалося створити ${f.path}")
+        FileRef(method, f.absolutePath)
+    }
+
+    override suspend fun createDir(dir: FileRef, name: String): FileRef = withContext(io) {
+        val f = File(dir.id, name)
+        if (!f.mkdir()) throw IOException("Не вдалося створити теку ${f.path}")
+        FileRef(method, f.absolutePath)
+    }
+
+    override suspend fun openWrite(file: FileRef): OutputStream = withContext(io) { FileOutputStream(File(file.id), false) }
+
+    override suspend fun rename(ref: FileRef, newName: String): FileRef = withContext(io) {
+        val from = File(ref.id)
+        val to = File(from.parentFile, newName)
+        if (to.exists() || !from.renameTo(to)) throw IOException("Не вдалося перейменувати ${from.path} → $newName")
+        FileRef(method, to.absolutePath)
+    }
+
+    override suspend fun delete(ref: FileRef): Unit = withContext(io) {
+        val f = File(ref.id)
+        if (f.exists() && !f.deleteRecursively()) throw IOException("Не вдалося видалити ${f.path}")
+    }
 }
