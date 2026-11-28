@@ -92,7 +92,8 @@ class SaveLibrary @Inject constructor(
     companion object {
         internal val json = Json { ignoreUnknownKeys = true }
 
-        fun sourceKey(emulatorId: String, c: SaveCandidate) = "$emulatorId|${c.root}|${c.path.trim('/').lowercase()}"
+        fun sourceKey(emulatorId: String, c: SaveCandidate) =
+            "$emulatorId|${c.root}|${c.volume?.let { "$it:" } ?: ""}${c.path.trim('/').lowercase()}"
     }
 }
 

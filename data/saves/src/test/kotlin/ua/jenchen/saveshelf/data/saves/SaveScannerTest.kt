@@ -132,6 +132,21 @@ class SaveScannerTest {
     }
 
     @Test
+    fun `psp saves on an sd card folder with trailing spaces`() = runTest {
+        fs.addFile("volumes/7DFF-AB72/Games /PSP /PSP/SAVEDATA/UCES01264PROFILE/DATA.BIN", "p")
+            .addFile("volumes/7DFF-AB72/Games /PSP /PSP/SAVEDATA/UCES01264INSTALL/DATA.BIN", "i")
+        val sd = SaveSource(
+            5, "ppsspp",
+            SaveCandidate("Games /PSP /PSP/SAVEDATA", kind = SaveKind.FOLDER, volume = "7DFF-AB72"),
+            AccessMethod.ALL_FILES,
+        )
+        val index = FakeIndex(mutableListOf(sd))
+        val report = scanner(index).scan()
+        assertEquals(2, report.sources.single().found)
+        assertEquals(setOf("psp:UCES01264"), index.units.values.map { it.gameKey }.toSet())
+    }
+
+    @Test
     fun `unchanged fingerprint reuses hash without reading the file`() = runTest {
         fs.addFile("RetroArch/saves/A (USA).srm", "a1", lastModified = 5)
         val index = FakeIndex(mutableListOf(raSource))

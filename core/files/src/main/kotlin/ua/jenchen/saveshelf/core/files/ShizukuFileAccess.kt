@@ -15,7 +15,7 @@ class ShizukuFileAccess @Inject constructor() : FileAccess {
 
     override suspend fun availability(): Availability = Availability.Unsupported(REASON)
 
-    override suspend fun resolve(root: StorageRoot, relativePath: String): Resolution = Resolution.Unsupported(REASON)
+    override suspend fun resolve(root: StorageRoot, relativePath: String, volume: String?): Resolution = Resolution.Unsupported(REASON)
 
     override suspend fun list(dir: FileRef): List<FileEntry> = emptyList()
 

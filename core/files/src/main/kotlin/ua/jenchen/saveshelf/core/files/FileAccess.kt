@@ -45,8 +45,11 @@ interface FileAccess {
 
     suspend fun availability(): Availability
 
-    /** [relativePath] is relative to the primary shared storage root (see [StorageRoot]). */
-    suspend fun resolve(root: StorageRoot, relativePath: String): Resolution
+    /**
+     * [relativePath] is relative to the root of [volume] — a storage volume UUID such as an SD card's
+     * "7DFF-AB72", or null for the primary shared storage (see [StorageRoot]).
+     */
+    suspend fun resolve(root: StorageRoot, relativePath: String, volume: String? = null): Resolution
 
     suspend fun list(dir: FileRef): List<FileEntry>
 

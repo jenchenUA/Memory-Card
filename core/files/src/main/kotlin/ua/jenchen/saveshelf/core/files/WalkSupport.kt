@@ -21,5 +21,6 @@ internal fun FileAccess.walkByListing(dir: FileRef, maxDepth: Int): Flow<FileEnt
     }
 }
 
+/** Separators only: spaces are kept, folder names like "Games " (trailing space) are real on SD cards. */
 internal fun String.normalizedRelativePath(): String =
-    trim().replace('\\', '/').trim('/').replace(Regex("/+"), "/")
+    replace('\\', '/').trim('/').replace(Regex("/+"), "/")

@@ -1,6 +1,7 @@
 package ua.jenchen.saveshelf.feature.setup
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -29,8 +30,15 @@ class SetupRowTest {
 
     @Test
     fun `no working method means not trackable, and SAF denial offers a grant`() {
-        val row = SetupRow(c, mapOf(r(AccessMethod.SAF, ProbeOutcome.PERMISSION_DENIED), r(AccessMethod.ALL_FILES, ProbeOutcome.NOT_FOUND)))
+        val row = SetupRow(c, mapOf(r(AccessMethod.SAF, ProbeOutcome.PERMISSION_DENIED), r(AccessMethod.ALL_FILES, ProbeOutcome.PERMISSION_DENIED)))
         assertNull(row.method)
         assertTrue(row.needsSafGrant)
+    }
+
+    @Test
+    fun `no grant offered when all files saw that the folder is missing`() {
+        val row = SetupRow(c, mapOf(r(AccessMethod.SAF, ProbeOutcome.PERMISSION_DENIED), r(AccessMethod.ALL_FILES, ProbeOutcome.NOT_FOUND)))
+        assertNull(row.method)
+        assertFalse(row.needsSafGrant)
     }
 }

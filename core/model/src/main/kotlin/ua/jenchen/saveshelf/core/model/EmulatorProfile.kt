@@ -20,6 +20,11 @@ data class SaveCandidate(
     val console: ConsoleId? = null,
     /** Overrides [EmulatorProfile.gameId] for this location (Dolphin GC uses .gci names, Wii uses title folders). */
     val gameId: GameIdStrategy? = null,
+    /**
+     * Storage volume UUID (e.g. "7DFF-AB72" for an SD card); null = primary shared storage.
+     * [path] is then relative to that volume's root. Only user-added folders set it.
+     */
+    val volume: String? = null,
 )
 
 /** A key inside an emulator config file that points to a save directory. */

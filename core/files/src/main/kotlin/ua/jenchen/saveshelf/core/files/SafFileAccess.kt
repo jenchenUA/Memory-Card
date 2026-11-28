@@ -19,6 +19,9 @@ import java.io.InputStream
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** Where a picked tree lives: [volume] = storage UUID (SD card), null = primary storage. */
+data class TreeLocation(val volume: String?, val path: String)
+
 /** Grants of folder trees via the system picker (ACTION_OPEN_DOCUMENT_TREE). */
 interface SafTreeGrants {
     /** URI to pass to `ActivityResultContracts.OpenDocumentTree` so the picker opens at [relativePath]. */
@@ -30,8 +33,11 @@ interface SafTreeGrants {
     /** Relative paths (on primary storage) of all trees we hold a persisted grant for. */
     suspend fun grantedPaths(): List<String>
 
-    /** "content://…/tree/primary%3APSP%2FSAVEDATA" → "PSP/SAVEDATA"; null for SD cards and other providers. */
-    fun relativePathOf(treeUri: String): String?
+    /**
+     * "…/tree/primary%3APSP%2FSAVEDATA" → (null, "PSP/SAVEDATA"); "…/tree/7DFF-AB72%3AGames" → ("7DFF-AB72", "Games").
+     * Null for other document providers (Drive, Downloads…).
+     */
+    fun locationOf(treeUri: String): TreeLocation?
 }
 
 /**
@@ -61,23 +67,23 @@ class SafFileAccess @Inject constructor(
     }
 
     override suspend fun grantedPaths(): List<String> = withContext(io) {
-        grantedTrees().map { it.second.removePrefix(PRIMARY) }
+        grantedTrees().filter { it.second.startsWith(PRIMARY) }.map { it.second.removePrefix(PRIMARY) }
     }
 
-    override fun relativePathOf(treeUri: String): String? {
+    override fun locationOf(treeUri: String): TreeLocation? {
         val uri = Uri.parse(treeUri)
         if (uri.authority != EXTERNAL_STORAGE_AUTHORITY) return null
         val docId = runCatching { DocumentsContract.getTreeDocumentId(uri) }.getOrNull() ?: return null
-        return docId.takeIf { it.startsWith(PRIMARY) }?.removePrefix(PRIMARY)?.trim('/')
+        return parseDocId(docId)
     }
 
-    override suspend fun resolve(root: StorageRoot, relativePath: String): Resolution = withContext(io) {
+    override suspend fun resolve(root: StorageRoot, relativePath: String, volume: String?): Resolution = withContext(io) {
         if (root == StorageRoot.APP_SPECIFIC_EXTERNAL && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             return@withContext Resolution.Unsupported(
                 "Android 11+ не дозволяє обрати Android/data у системному picker",
             )
         }
-        val targetDocId = PRIMARY + relativePath.normalizedRelativePath()
+        val targetDocId = docIdOf(volume, relativePath)
         val tree = grantedTrees().firstOrNull { (_, treeDocId) -> covers(treeDocId, targetDocId) }
             ?: return@withContext Resolution.NoPermission("Немає SAF-доступу до теки, що містить $relativePath")
         val docUri = DocumentsContract.buildDocumentUriUsingTree(tree.first, targetDocId)
@@ -130,23 +136,32 @@ class SafFileAccess @Inject constructor(
         resolver.openInputStream(Uri.parse(file.id)) ?: throw FileNotFoundException(file.id)
     }
 
-    /** (treeUri, treeDocumentId) of persisted read grants on primary external storage. */
+    /** (treeUri, treeDocumentId) of persisted read grants on external storage volumes (primary and SD cards). */
     private fun grantedTrees(): List<Pair<Uri, String>> =
         resolver.persistedUriPermissions
             .filter { it.isReadPermission && it.uri.authority == EXTERNAL_STORAGE_AUTHORITY }
             .mapNotNull { perm ->
                 runCatching { perm.uri to DocumentsContract.getTreeDocumentId(perm.uri) }.getOrNull()
             }
-            .filter { it.second.startsWith(PRIMARY) }
 
     companion object {
         const val EXTERNAL_STORAGE_AUTHORITY = "com.android.externalstorage.documents"
         const val PRIMARY = "primary:"
 
+        /** ExternalStorageProvider document id: "primary:PSP/SAVEDATA" or "7DFF-AB72:Games /PSP ". */
+        fun docIdOf(volume: String?, relativePath: String): String =
+            (volume?.let { "$it:" } ?: PRIMARY) + relativePath.normalizedRelativePath()
+
+        fun parseDocId(docId: String): TreeLocation? {
+            val colon = docId.indexOf(':').takeIf { it > 0 } ?: return null
+            val volume = docId.substring(0, colon).takeUnless { it == PRIMARY.dropLast(1) }
+            return TreeLocation(volume, docId.substring(colon + 1).normalizedRelativePath())
+        }
+
         /** True when the tree with id [treeDocId] contains (or is) the document [targetDocId]. */
         fun covers(treeDocId: String, targetDocId: String): Boolean =
             treeDocId == targetDocId ||
-                treeDocId == PRIMARY ||
+                (treeDocId.endsWith(":") && targetDocId.startsWith(treeDocId)) ||
                 targetDocId.startsWith("$treeDocId/")
     }
 }

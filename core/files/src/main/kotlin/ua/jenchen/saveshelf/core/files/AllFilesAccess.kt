@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.os.storage.StorageManager
 import android.provider.Settings
 import androidx.core.content.ContextCompat
 import ua.jenchen.saveshelf.core.model.AccessMethod
@@ -73,14 +74,25 @@ class AllFilesAccess @Inject constructor(
             null
         }
 
-    override suspend fun resolve(root: StorageRoot, relativePath: String): Resolution = withContext(io) {
+    /** Root directory of a storage volume by UUID; null volume = primary shared storage. */
+    private fun volumeRoot(volume: String?): File? {
+        if (volume == null) return storageRoot
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val sm = context.getSystemService(StorageManager::class.java)
+            sm.storageVolumes.firstOrNull { it.uuid.equals(volume, ignoreCase = true) }?.directory?.let { return it }
+        }
+        return File("/storage/$volume").takeIf { it.isDirectory }
+    }
+
+    override suspend fun resolve(root: StorageRoot, relativePath: String, volume: String?): Resolution = withContext(io) {
         when (val a = availability()) {
             is Availability.Unsupported -> return@withContext Resolution.Unsupported(a.reason)
             is Availability.NeedsPermission -> return@withContext Resolution.NoPermission(a.hint)
             Availability.Available -> Unit
         }
         // We deliberately try APP_SPECIFIC_EXTERNAL too: the spike's job is to measure what really works.
-        val file = File(storageRoot, relativePath.normalizedRelativePath())
+        val base = volumeRoot(volume) ?: return@withContext Resolution.NotFound
+        val file = File(base, relativePath.normalizedRelativePath())
         try {
             when {
                 !file.exists() -> {
@@ -88,7 +100,7 @@ class AllFilesAccess @Inject constructor(
                     // so "missing" must not be reported as "hidden" blindly — look at what we can see.
                     val androidData = File(storageRoot, "Android/data")
                     val visibleOtherPackages = androidData.list()?.count { it != context.packageName } ?: 0
-                    if (isHiddenAppData(relativePath, visibleOtherPackages)) {
+                    if (volume == null && isHiddenAppData(relativePath, visibleOtherPackages)) {
                         Resolution.NoPermission("Не видно: Android/data інших застосунків закрита на цьому пристрої")
                     } else {
                         Resolution.NotFound

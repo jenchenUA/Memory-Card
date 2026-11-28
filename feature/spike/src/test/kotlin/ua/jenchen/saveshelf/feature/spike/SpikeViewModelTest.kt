@@ -65,7 +65,7 @@ class SpikeViewModelTest {
         override fun initialUriFor(relativePath: String) = throw NotImplementedError()
         override suspend fun persist(treeUri: String): FileRef { persisted += treeUri; return FileRef(AccessMethod.SAF, "PSP") }
         override suspend fun grantedPaths() = listOf("PSP")
-        override fun relativePathOf(treeUri: String) = "PSP"
+        override fun locationOf(treeUri: String) = ua.jenchen.saveshelf.core.files.TreeLocation(null, "PSP")
     }
 
     private val exporter = object : ReportExporter {

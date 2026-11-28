@@ -50,9 +50,10 @@ class FakeFileAccess(
 
     override suspend fun availability(): Availability = availability
 
-    override suspend fun resolve(root: StorageRoot, relativePath: String): Resolution {
+    /** Files of a non-primary volume live under "volumes/<uuid>/" in this fake. */
+    override suspend fun resolve(root: StorageRoot, relativePath: String, volume: String?): Resolution {
         if (root in unsupportedRoots) return Resolution.Unsupported("fake: unsupported root $root")
-        val p = norm(relativePath)
+        val p = norm(if (volume == null) relativePath else "volumes/$volume/$relativePath")
         if (deniedPrefixes.any { p == it || p.startsWith("$it/") }) return Resolution.NoPermission("fake: denied")
         val node = nodes[p] ?: return Resolution.NotFound
         return Resolution.Found(FileRef(method, p), node.isDirectory)

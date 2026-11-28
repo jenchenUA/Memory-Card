@@ -52,6 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ua.jenchen.saveshelf.core.files.Availability
 import ua.jenchen.saveshelf.core.model.AccessMethod
 import ua.jenchen.saveshelf.core.model.ProbeOutcome
+import ua.jenchen.saveshelf.core.model.SaveCandidate
 import ua.jenchen.saveshelf.core.model.SaveKind
 
 @Composable
@@ -205,7 +206,7 @@ private fun EmulatorSetupCard(
                 ) {
                     Checkbox(checked = row.selected, onCheckedChange = { onToggle(id, row.candidate) }, enabled = row.method != null)
                     Column(Modifier.weight(1f)) {
-                        Text("/" + row.candidate.path, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
+                        Text(row.candidate.displayPath(), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
                         val status = when {
                             row.method != null && row.savesFound > 0 ->
                                 stringResource(R.string.setup_found, row.savesFound) + " · " + stringResource(R.string.setup_via, row.method!!.label())
@@ -235,7 +236,8 @@ private fun EmulatorSetupCard(
 private fun reason(row: SetupRow): String {
     val outcomes = row.results.values.map { it.outcome }.toSet()
     return when {
-        ProbeOutcome.NOT_FOUND in outcomes && outcomes.none { it == ProbeOutcome.PERMISSION_DENIED } -> " · теки немає"
+        row.results[AccessMethod.ALL_FILES]?.outcome == ProbeOutcome.NOT_FOUND ||
+            (ProbeOutcome.NOT_FOUND in outcomes && outcomes.none { it == ProbeOutcome.PERMISSION_DENIED }) -> " · теки немає"
         row.needsSafGrant -> " · потрібен доступ"
         else -> ""
     }
@@ -246,3 +248,6 @@ private fun AccessMethod.label() = when (this) {
     AccessMethod.ALL_FILES -> "All files"
     AccessMethod.SHIZUKU -> "Shizuku"
 }
+
+/** "/PSP/SAVEDATA" on internal storage, "SD 7DFF-AB72: /Games /PSP /PSP/SAVEDATA" on a card. */
+internal fun SaveCandidate.displayPath(): String = (volume?.let { "SD $it: " } ?: "") + "/" + path

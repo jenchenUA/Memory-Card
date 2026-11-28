@@ -44,7 +44,7 @@ class SaveCandidateProbe(private val limits: ProbeLimits) {
             outcome = outcome, error = error, durationMs = clock() - start,
         )
         return try {
-            when (val r = access.resolve(candidate.root, candidate.path)) {
+            when (val r = access.resolve(candidate.root, candidate.path, candidate.volume)) {
                 Resolution.NotFound -> result(ProbeOutcome.NOT_FOUND)
                 is Resolution.NoPermission -> result(ProbeOutcome.PERMISSION_DENIED, r.reason)
                 is Resolution.Unsupported -> result(ProbeOutcome.UNSUPPORTED, r.reason)
