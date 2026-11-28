@@ -2,6 +2,18 @@ package ua.jenchen.saveshelf.feature.library
 
 import ua.jenchen.saveshelf.core.model.LibraryEntry
 import android.app.Activity
+import android.content.Context
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Checkbox
+import androidx.compose.runtime.MutableState
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.edit
+import ua.jenchen.saveshelf.feature.library.browser.SaveInfo
+import ua.jenchen.saveshelf.feature.library.display.BrowserLayout
+import ua.jenchen.saveshelf.feature.library.display.CompanionScreen
+import ua.jenchen.saveshelf.feature.library.display.rememberCompanionDisplay
+import ua.jenchen.saveshelf.feature.library.media.MediaIcon
+import ua.jenchen.saveshelf.feature.library.media.media
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.darkColorScheme
@@ -158,7 +170,13 @@ fun LibraryScreen(state: LibraryUiState, snackbar: SnackbarHostState, actions: L
     var opened by remember { mutableStateOf<LibraryEntry?>(null) }
     val connected = state.drive is DriveConnection.Connected
     val configuration = LocalConfiguration.current
-    val wide = configuration.screenWidthDp > configuration.screenHeightDp
+    val companionDisplay = rememberCompanionDisplay()
+    var secondScreen by rememberSecondScreenSetting()
+    var companionRefused by remember(companionDisplay?.displayId) { mutableStateOf(false) }
+    val useCompanion = secondScreen && companionDisplay != null && !companionRefused
+    val layout = BrowserLayout.of(configuration.screenWidthDp, configuration.screenHeightDp, useCompanion)
+    val selectedEntry = state.shelves.asSequence().flatMap { s -> s.games.asSequence().flatMap { it.entries } }
+        .let { all -> all.firstOrNull { it.unit.saveId == selectedId } ?: all.firstOrNull() }
     MemoryCardTheme {
         MemoryCardBackground(Modifier.fillMaxSize()) {
             Scaffold(
@@ -190,6 +208,13 @@ fun LibraryScreen(state: LibraryUiState, snackbar: SnackbarHostState, actions: L
                                     DropdownMenuItem(text = { Text(stringResource(R.string.library_sources)) }, onClick = { menu = false; actions.openSources() })
                                     DropdownMenuItem(text = { Text(stringResource(R.string.library_art_settings)) }, onClick = { menu = false; actions.openArtSettings() })
                                     DropdownMenuItem(text = { Text(stringResource(R.string.library_diagnostics)) }, onClick = { menu = false; actions.openDiagnostics() })
+                                    if (companionDisplay != null) {
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.library_second_screen)) },
+                                            trailingIcon = { Checkbox(checked = secondScreen, onCheckedChange = null) },
+                                            onClick = { menu = false; secondScreen = !secondScreen },
+                                        )
+                                    }
                                     if (connected) {
                                         DropdownMenuItem(text = { Text(stringResource(R.string.library_drive_disconnect)) }, onClick = { menu = false; actions.disconnectDrive() })
                                     }
@@ -198,7 +223,7 @@ fun LibraryScreen(state: LibraryUiState, snackbar: SnackbarHostState, actions: L
                         },
                     )
                 },
-                bottomBar = { if (connected && !wide) SyncBar(state, actions) },
+                bottomBar = { if (connected && layout == BrowserLayout.STACKED) SyncBar(state, actions) },
                 snackbarHost = { SnackbarHost(snackbar) },
             ) { padding ->
                 Column(Modifier.padding(padding).fillMaxSize()) {
@@ -211,7 +236,7 @@ fun LibraryScreen(state: LibraryUiState, snackbar: SnackbarHostState, actions: L
                             if (entry.unit.status == SyncStatus.CONFLICT) actions.openConflict(entry.unit.saveId) else opened = entry
                         },
                         modifier = Modifier.fillMaxSize(),
-                        wide = wide,
+                        layout = layout,
                         side = { if (connected) SyncButtons(state, actions, vertical = true) },
                         headerItems = buildList {
                             if (!connected && state.loaded) add { ConnectDriveCard(enabled = !state.busy, onConnect = actions.connectDrive) }
@@ -223,6 +248,54 @@ fun LibraryScreen(state: LibraryUiState, snackbar: SnackbarHostState, actions: L
             }
         }
         opened?.let { SaveSheet(it, onDismiss = { opened = null }) }
+        if (useCompanion) {
+            CompanionScreen(companionDisplay, onUnavailable = { companionRefused = true }) {
+                CompanionPanel(selectedEntry, state, actions)
+            }
+        }
+    }
+}
+
+/** Whether the library may use a second screen (on by default); kept across launches. */
+@Composable
+private fun rememberSecondScreenSetting(): MutableState<Boolean> {
+    val context = LocalContext.current
+    val prefs = remember(context) { context.getSharedPreferences("memorycard_ui", Context.MODE_PRIVATE) }
+    val value = remember { mutableStateOf(prefs.getBoolean("second_screen", true)) }
+    LaunchedEffect(value.value) { prefs.edit { putBoolean("second_screen", value.value) } }
+    return value
+}
+
+/**
+ * The second screen (AYN Thor's bottom one): the selected save large, its details and the sync
+ * buttons, like a handheld's lower screen. The grid on the main screen keeps the gamepad.
+ */
+@Composable
+private fun CompanionPanel(entry: LibraryEntry?, state: LibraryUiState, actions: LibraryActions) {
+    val connected = state.drive is DriveConnection.Connected
+    MemoryCardTheme {
+        MemoryCardBackground(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(
+                    Modifier.weight(1f).fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (entry != null) {
+                        val kind = entry.game.console.media()
+                        val (w, h) = if (kind.aspect >= 1f) 180.dp to (180.dp / kind.aspect) else (190.dp * kind.aspect) to 190.dp
+                        MediaIcon(kind, entry.game.title, entry.game.gameKey, Modifier.size(w, h), artUrl = entry.game.artUrl)
+                    }
+                    SaveInfo(entry, Modifier.weight(1f), stacked = true)
+                }
+                if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = CardPalette.Glow, trackColor = Color.Transparent)
+                if (connected) {
+                    SyncButtons(state, actions, vertical = false)
+                } else if (state.loaded) {
+                    ConnectDriveCard(enabled = !state.busy, onConnect = actions.connectDrive)
+                }
+            }
+        }
     }
 }
 

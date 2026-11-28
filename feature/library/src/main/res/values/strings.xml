@@ -30,6 +30,7 @@
     <string name="library_running_pull">Забираю…</string>
     <string name="library_running_resolve">Вирішую конфлікт…</string>
     <string name="library_art_settings">Обкладинки (SteamGridDB)</string>
+    <string name="library_second_screen">Другий екран</string>
     <string name="art_title">Обкладинки</string>
     <string name="art_no_key">Додай свій API-ключ SteamGridDB, щоб обкладинки шукались за назвою гри. Без ключа — лише обкладинки libretro для RetroArch, знайдені за назвою файлу ROM.</string>
     <string name="art_has_key">Ключ SteamGridDB збережено. Можна ввести новий або видалити.</string>
