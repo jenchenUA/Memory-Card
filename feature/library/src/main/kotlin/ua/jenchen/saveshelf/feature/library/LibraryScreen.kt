@@ -2,6 +2,7 @@ package ua.jenchen.saveshelf.feature.library
 
 import ua.jenchen.saveshelf.core.model.LibraryEntry
 import android.app.Activity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
@@ -115,17 +116,18 @@ fun LibraryRoute(
     var artDialog by remember { mutableStateOf(false) }
     var backupDialog by remember { mutableStateOf(false) }
     val uriHandler = LocalUriHandler.current
-    val undoLabel = stringResource(R.string.delete_cancel)
+    val undoLabel = stringResource(R.string.delete_undo)
+    val context = LocalContext.current
     val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
         viewModel.onConsentResult(result.resultCode == Activity.RESULT_OK, result.data)
     }
     LaunchedEffect(viewModel) {
         viewModel.events.collect { e ->
             when (e) {
-                is LibraryEvent.Message -> snackbar.showSnackbar(e.text)
+                is LibraryEvent.Message -> snackbar.showSnackbar(e.text.resolve(context))
                 is LibraryEvent.LaunchConsent -> consent.launch(IntentSenderRequest.Builder(e.pendingIntent.intentSender).build())
                 is LibraryEvent.Deleted -> {
-                    val result = snackbar.showSnackbar(e.text, actionLabel = undoLabel, duration = SnackbarDuration.Long)
+                    val result = snackbar.showSnackbar(e.text.resolve(context), actionLabel = undoLabel, duration = SnackbarDuration.Long)
                     if (result == SnackbarResult.ActionPerformed) viewModel.undo(e.deletion)
                 }
             }
@@ -227,7 +229,11 @@ fun LibraryScreen(state: LibraryUiState, snackbar: SnackbarHostState, actions: L
                                 Text(stringResource(R.string.library_title), letterSpacing = 1.sp)
                                 if (state.loaded) {
                                     Text(
-                                        stringResource(R.string.library_summary, state.gameCount, state.saveCount),
+                                        stringResource(
+                                            R.string.library_summary,
+                                            pluralStringResource(R.plurals.games, state.gameCount, state.gameCount),
+                                            pluralStringResource(R.plurals.saves, state.saveCount, state.saveCount),
+                                        ),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = CardPalette.TextDim,
                                     )
@@ -396,9 +402,13 @@ private fun SaveSheet(
             val u = entry.unit
             listOfNotNull(
                 "${entry.game.console.displayName()} · ${u.emulatorId}" + (entry.game.region?.let { " · $it" } ?: ""),
-                u.slotLabel?.let { "Слот: $it" },
-                "Файл: ${u.relativePath}",
-                "${formatBytes(u.sizeBytes)}${if (u.isFolder) " · файлів: ${u.fileCount}" else ""} · змінено ${formatTime(u.lastModified)}",
+                u.slotLabel?.let { stringResource(R.string.sheet_slot, it) },
+                stringResource(R.string.sheet_file, u.relativePath),
+                if (u.isFolder) {
+                    stringResource(R.string.sheet_size_files, formatBytes(u.sizeBytes), u.fileCount, formatTime(u.lastModified))
+                } else {
+                    stringResource(R.string.sheet_size, formatBytes(u.sizeBytes), formatTime(u.lastModified))
+                },
                 "SHA-256: ${u.localHash.take(16)}…",
             ).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = CardPalette.TextDim) }
             Spacer(Modifier.height(12.dp))

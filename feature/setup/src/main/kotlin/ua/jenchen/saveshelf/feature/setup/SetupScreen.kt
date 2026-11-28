@@ -60,6 +60,7 @@ fun SetupRoute(onDone: () -> Unit, viewModel: SetupViewModel = hiltViewModel()) 
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var customFor by remember { mutableStateOf<String?>(null) }
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     val treePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         uri?.let { viewModel.onTreeGranted(it.toString()) }
@@ -80,7 +81,7 @@ fun SetupRoute(onDone: () -> Unit, viewModel: SetupViewModel = hiltViewModel()) 
         viewModel.events.collect { e ->
             when (e) {
                 SetupEvent.Done -> onDone()
-                is SetupEvent.Message -> snackbar.showSnackbar(e.text)
+                is SetupEvent.Message -> snackbar.showSnackbar(context.getString(e.id, *e.args.toTypedArray()))
             }
         }
     }
@@ -211,7 +212,7 @@ private fun EmulatorSetupCard(
                             row.method != null && row.savesFound > 0 ->
                                 stringResource(R.string.setup_found, row.savesFound) + " · " + stringResource(R.string.setup_via, row.method!!.label())
                             row.method != null -> stringResource(R.string.setup_empty)
-                            else -> stringResource(R.string.setup_unreachable) + reason(row)
+                            else -> stringResource(R.string.setup_unreachable) + reason(row)?.let { " · " + stringResource(it) }.orEmpty()
                         }
                         Text(
                             "${row.candidate.kind.name.lowercase()} · $status",
@@ -233,13 +234,13 @@ private fun EmulatorSetupCard(
     }
 }
 
-private fun reason(row: SetupRow): String {
+private fun reason(row: SetupRow): Int? {
     val outcomes = row.results.values.map { it.outcome }.toSet()
     return when {
         row.results[AccessMethod.ALL_FILES]?.outcome == ProbeOutcome.NOT_FOUND ||
-            (ProbeOutcome.NOT_FOUND in outcomes && outcomes.none { it == ProbeOutcome.PERMISSION_DENIED }) -> " · теки немає"
-        row.needsSafGrant -> " · потрібен доступ"
-        else -> ""
+            (ProbeOutcome.NOT_FOUND in outcomes && outcomes.none { it == ProbeOutcome.PERMISSION_DENIED }) -> R.string.setup_reason_missing
+        row.needsSafGrant -> R.string.setup_reason_needs_access
+        else -> null
     }
 }
 

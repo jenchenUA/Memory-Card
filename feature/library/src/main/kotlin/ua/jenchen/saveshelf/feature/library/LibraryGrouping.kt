@@ -50,5 +50,5 @@ fun ConsoleId.displayName(): String = when (this) {
     ConsoleId.PS2 -> "PlayStation 2"
     ConsoleId.PSP -> "PSP"
     ConsoleId.DREAMCAST -> "Dreamcast"
-    ConsoleId.UNKNOWN -> "Інше"
+    ConsoleId.UNKNOWN -> if (java.util.Locale.getDefault().language == "uk") "Інше" else "Other"
 }

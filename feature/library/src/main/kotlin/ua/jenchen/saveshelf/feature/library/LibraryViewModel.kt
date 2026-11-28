@@ -66,11 +66,11 @@ data class LibraryUiState(
 }
 
 sealed interface LibraryEvent {
-    data class Message(val text: String) : LibraryEvent
+    data class Message(val text: UiText) : LibraryEvent
     data class LaunchConsent(val pendingIntent: PendingIntent) : LibraryEvent
 
-    /** A done deletion; the snackbar offers "Скасувати". */
-    data class Deleted(val text: String, val deletion: Deletion) : LibraryEvent
+    /** A done deletion; the snackbar offers "Undo". */
+    data class Deleted(val text: UiText, val deletion: Deletion) : LibraryEvent
 }
 
 @HiltViewModel
@@ -95,7 +95,7 @@ class LibraryViewModel @Inject constructor(
         backupSettings.set(policy)
         backups.pruneAll()
         _backupUsage.value = backups.usage()
-        message("Збережено: до ${policy.keepCount} копій, ${policy.maxAgeDays} дн.")
+        message(text(R.string.msg_backups_saved, policy.keepCount, policy.maxAgeDays))
     }
 
     val hasSteamGridDbKey: StateFlow<Boolean> = artSettings.hasKey
@@ -123,7 +123,7 @@ class LibraryViewModel @Inject constructor(
             if (auth.connection.value is DriveConnection.Connected) {
                 sync.check()
             } else {
-                library.scan().errors.forEach { message("${it.emulatorId} /${it.path}: ${it.error}") }
+                library.scan().errors.forEach { message(UiText.Raw("${it.emulatorId} /${it.path}: ${it.error}")) }
             }
         } finally {
             findArt()
@@ -135,7 +135,7 @@ class LibraryViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching { art.resolveMissing() }.onFailure {
                 Log.w("MemoryCard", "Box art lookup failed", it)
-                if (it is SteamGridDbAuthException) message("SteamGridDB не прийняв API-ключ — перевірте його в меню «Обкладинки»")
+                if (it is SteamGridDbAuthException) message(text(R.string.msg_sgdb_key_rejected_menu))
             }
         }
     }
@@ -144,12 +144,12 @@ class LibraryViewModel @Inject constructor(
     fun saveSteamGridDbKey(key: String) = launchSafely {
         val trimmed = key.trim()
         if (!steamGridDb.isValid(trimmed)) {
-            message("SteamGridDB не прийняв цей ключ")
+            message(text(R.string.covers_error_key))
             return@launchSafely
         }
         artSettings.setSteamGridDbKey(trimmed)
         art.forgetAll()
-        message("Ключ збережено — шукаю обкладинки")
+        message(text(R.string.msg_key_saved))
         findArt()
     }
 
@@ -169,7 +169,7 @@ class LibraryViewModel @Inject constructor(
     /** The consent screen closed. On failure Google puts the reason into [data]; show it. */
     fun onConsentResult(ok: Boolean, data: Intent?) = launchSafely {
         if (!ok && data == null) {
-            message("Підключення скасовано")
+            message(text(R.string.msg_connect_cancelled))
             return@launchSafely
         }
         auth.completeConsent(data)
@@ -178,12 +178,12 @@ class LibraryViewModel @Inject constructor(
 
     fun disconnectDrive() {
         auth.disconnect()
-        message("Google Drive відключено. Дані в хмарі не видалено.")
+        message(text(R.string.msg_drive_disconnected))
     }
 
-    fun push() = launchSafely { report("Відправлено", sync.push()) }
+    fun push() = launchSafely { report(R.string.msg_pushed, sync.push()) }
 
-    fun pull() = launchSafely { report("Отримано", sync.pull()) }
+    fun pull() = launchSafely { report(R.string.msg_pulled, sync.pull()) }
 
     fun openConflict(saveId: String) {
         val item = state.value.sync.plan.firstOrNull { it.saveId == saveId && it.action is SyncAction.Conflict } ?: return
@@ -201,9 +201,9 @@ class LibraryViewModel @Inject constructor(
             val result = sync.resolve(details.saveId, choice)
             message(
                 when (result.outcome) {
-                    Outcome.RESOLVED -> "Конфлікт «${details.title}» вирішено"
-                    Outcome.SKIPPED_BUSY -> "Файл зараз змінюється — закрийте емулятор і спробуйте ще раз"
-                    else -> "Не вдалося вирішити: ${result.message ?: result.outcome}"
+                    Outcome.RESOLVED -> text(R.string.msg_conflict_resolved, details.title)
+                    Outcome.SKIPPED_BUSY -> text(R.string.msg_conflict_busy)
+                    else -> text(R.string.msg_conflict_failed, result.message ?: result.outcome.name)
                 },
             )
         }
@@ -211,43 +211,43 @@ class LibraryViewModel @Inject constructor(
 
     fun delete(saveId: String, title: String, mode: DeleteMode) = launchSafely {
         val deletion = sync.delete(saveId, mode)
-        val where = when (mode) {
-            DeleteMode.DEVICE -> "з цього пристрою"
-            DeleteMode.CLOUD -> "з хмари"
-            DeleteMode.EVERYWHERE -> "скрізь"
+        val done = when (mode) {
+            DeleteMode.DEVICE -> R.string.msg_deleted_device
+            DeleteMode.CLOUD -> R.string.msg_deleted_cloud
+            DeleteMode.EVERYWHERE -> R.string.msg_deleted_everywhere
         }
-        _events.send(LibraryEvent.Deleted("«$title» видалено $where", deletion))
+        _events.send(LibraryEvent.Deleted(text(done, title), deletion))
     }
 
     fun undo(deletion: Deletion) = launchSafely {
         sync.undo(deletion)
-        message("Видалення скасовано")
+        message(text(R.string.msg_undo_done))
     }
 
     fun resumeSync(saveId: String) = launchSafely {
         sync.resumeSync(saveId)
-        message("Збереження знову синхронізується — натисніть «Відправити»")
+        message(text(R.string.msg_resumed))
     }
 
     fun unhideAll() = launchSafely {
         sync.unhideAll()
-        message("«Забрати» поверне приховані збереження")
+        message(text(R.string.msg_unhidden))
     }
 
-    private suspend fun report(verb: String, r: SyncReport) {
+    private suspend fun report(@androidx.annotation.StringRes verb: Int, r: SyncReport) {
         val done = r.count(Outcome.UPLOADED) + r.count(Outcome.DOWNLOADED)
         val parts = buildList {
-            add("$verb: $done")
-            r.count(Outcome.DELETED).takeIf { it > 0 }?.let { add("видалено скрізь: $it") }
-            r.count(Outcome.SKIPPED_CONFLICT).takeIf { it > 0 }?.let { add("конфліктів: $it") }
-            r.count(Outcome.SKIPPED_BUSY).takeIf { it > 0 }?.let { add("зайняті емулятором: $it") }
-            r.count(Outcome.FAILED).takeIf { it > 0 }?.let { add("помилок: $it") }
+            add(text(verb, done))
+            r.count(Outcome.DELETED).takeIf { it > 0 }?.let { add(text(R.string.msg_report_deleted, it)) }
+            r.count(Outcome.SKIPPED_CONFLICT).takeIf { it > 0 }?.let { add(text(R.string.msg_report_conflicts, it)) }
+            r.count(Outcome.SKIPPED_BUSY).takeIf { it > 0 }?.let { add(text(R.string.msg_report_busy, it)) }
+            r.count(Outcome.FAILED).takeIf { it > 0 }?.let { add(text(R.string.msg_report_failed, it)) }
         }
-        message(parts.joinToString(" · "))
-        r.results.firstOrNull { it.outcome == Outcome.FAILED }?.message?.let { message(it) }
+        message(UiText.Joined(parts))
+        r.results.firstOrNull { it.outcome == Outcome.FAILED }?.message?.let { message(UiText.Raw(it)) }
     }
 
-    private fun message(text: String) {
+    private fun message(text: UiText) {
         viewModelScope.launch { _events.send(LibraryEvent.Message(text)) }
     }
 
@@ -258,10 +258,10 @@ class LibraryViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: DriveAuthException) {
-                message(e.message ?: "Потрібно знову підключити Google Drive")
+                message(text(R.string.msg_reconnect_drive))
                 auth.disconnect() // shows the "connect" card again
             } catch (e: Exception) {
-                message(e.message ?: e::class.simpleName.orEmpty())
+                message(UiText.Raw(e.message ?: e::class.simpleName.orEmpty()))
             }
         }
     }

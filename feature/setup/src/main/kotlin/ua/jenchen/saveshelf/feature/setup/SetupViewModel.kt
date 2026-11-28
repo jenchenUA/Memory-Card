@@ -71,7 +71,8 @@ data class SetupUiState(
 
 sealed interface SetupEvent {
     data object Done : SetupEvent
-    data class Message(val text: String) : SetupEvent
+    /** A string resource with its arguments, resolved in the UI's language. */
+    data class Message(@androidx.annotation.StringRes val id: Int, val args: List<Any> = emptyList()) : SetupEvent
 }
 
 /** First-run wizard (design §4.4): pick which emulator folders to track. */
@@ -160,7 +161,7 @@ class SetupViewModel @Inject constructor(
 
     fun onTreeGranted(treeUri: String) {
         viewModelScope.launch {
-            runCatching { safGrants.persist(treeUri) }.onFailure { _events.send(SetupEvent.Message("Не вдалося зберегти доступ: ${it.message}")) }
+            runCatching { safGrants.persist(treeUri) }.onFailure { _events.send(SetupEvent.Message(R.string.setup_msg_grant_failed, listOf(it.message.orEmpty()))) }
             reload()
         }
     }
@@ -173,7 +174,7 @@ class SetupViewModel @Inject constructor(
     fun onCustomFolderPicked(emulatorId: String, treeUri: String) {
         val location = safGrants.locationOf(treeUri)
         if (location == null) {
-            viewModelScope.launch { _events.send(SetupEvent.Message("Обери теку у внутрішній пам'яті або на SD-карті")) }
+            viewModelScope.launch { _events.send(SetupEvent.Message(R.string.setup_msg_pick_storage)) }
             return
         }
         viewModelScope.launch {
@@ -212,10 +213,10 @@ class SetupViewModel @Inject constructor(
             })
         }
         val message = when {
-            row.method == null -> "Теку додано, але прочитати її не вдалося"
-            else -> "Додано /${candidate.path}: збережень ${row.savesFound}"
+            row.method == null -> SetupEvent.Message(R.string.setup_msg_added_unreadable)
+            else -> SetupEvent.Message(R.string.setup_msg_added, listOf(candidate.path, row.savesFound))
         }
-        _events.send(SetupEvent.Message(message))
+        _events.send(message)
     }
 
     /**
@@ -244,7 +245,7 @@ class SetupViewModel @Inject constructor(
                     root = rootOf(found),
                     origin = CandidateOrigin.USER,
                     verification = VerificationStatus.UNVERIFIED,
-                    note = "Додано вручну",
+                    note = "Added manually",
                 )
             }
         }
@@ -257,7 +258,7 @@ class SetupViewModel @Inject constructor(
         kind = kind,
         verification = VerificationStatus.UNVERIFIED,
         origin = CandidateOrigin.USER,
-        note = "Додано вручну",
+        note = "Added manually",
         volume = volume,
     )
 
@@ -272,7 +273,7 @@ class SetupViewModel @Inject constructor(
             _state.update { it.copy(saving = true) }
             runCatching { library.applySelection(selections) }
                 .onSuccess { _events.send(SetupEvent.Done) }
-                .onFailure { _events.send(SetupEvent.Message("Не вдалося зберегти: ${it.message}")) }
+                .onFailure { _events.send(SetupEvent.Message(R.string.setup_msg_save_failed, listOf(it.message.orEmpty()))) }
             _state.update { it.copy(saving = false) }
         }
     }

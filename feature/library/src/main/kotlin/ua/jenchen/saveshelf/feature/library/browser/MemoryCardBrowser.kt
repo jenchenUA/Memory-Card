@@ -65,6 +65,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,6 +74,7 @@ import androidx.compose.ui.unit.sp
 import ua.jenchen.saveshelf.core.model.LibraryEntry
 import ua.jenchen.saveshelf.core.model.SyncStatus
 import ua.jenchen.saveshelf.feature.library.ConsoleShelf
+import ua.jenchen.saveshelf.feature.library.R
 import ua.jenchen.saveshelf.feature.library.display.BrowserLayout
 import ua.jenchen.saveshelf.feature.library.displayName
 import ua.jenchen.saveshelf.feature.library.formatBytes
@@ -396,17 +398,22 @@ private fun BoxScope.StatusBadge(entry: LibraryEntry, modifier: Modifier) {
     ) { Text(symbol, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
 }
 
-private fun statusText(e: LibraryEntry): String = when {
-    !e.unit.presentLocally -> "файл зник"
-    else -> when (e.unit.status) {
-        SyncStatus.SYNCED -> "синхронізовано"
-        SyncStatus.LOCAL_AHEAD -> "є зміни для відправлення"
-        SyncStatus.REMOTE_AHEAD -> "у хмарі новіша версія"
-        SyncStatus.CONFLICT -> "конфлікт — натисни ще раз, щоб вибрати версію"
-        SyncStatus.CLOUD_ONLY -> "лише в хмарі"
-        SyncStatus.LOCAL_ONLY -> "лише на цьому пристрої"
-        SyncStatus.UNSYNCED -> "не синхронізується — видалено з хмари"
+@Composable
+private fun statusText(e: LibraryEntry): String {
+    val id = if (!e.unit.presentLocally) {
+        R.string.status_missing
+    } else {
+        when (e.unit.status) {
+            SyncStatus.SYNCED -> R.string.status_synced
+            SyncStatus.LOCAL_AHEAD -> R.string.status_local_ahead
+            SyncStatus.REMOTE_AHEAD -> R.string.status_remote_ahead
+            SyncStatus.CONFLICT -> R.string.status_conflict
+            SyncStatus.CLOUD_ONLY -> R.string.status_cloud_only
+            SyncStatus.LOCAL_ONLY -> R.string.status_local_only
+            SyncStatus.UNSYNCED -> R.string.status_unsynced
+        }
     }
+    return stringResource(id)
 }
 
 /** Deep-blue backdrop with two slowly drifting light clouds and a faint star field. */

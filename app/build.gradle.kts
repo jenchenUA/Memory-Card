@@ -9,6 +9,11 @@ plugins {
 android {
     namespace = "ua.jenchen.saveshelf"
 
+    // English (default) and Ukrainian only, so library strings never show in a third language.
+    androidResources {
+        localeFilters += listOf("en", "uk")
+    }
+
     defaultConfig {
         applicationId = "ua.jenchen.saveshelf"
         // CI passes these from the git tag (v1.2.3 → 1.2.3 / 10203), see .github/workflows/release.yml.

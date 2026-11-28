@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Теки збережень</string>
+    <string name="setup_intro">Обери, які теки емуляторів Memory Card має відстежувати. Записує в них лише «Забрати» — і завжди з резервною копією; нічого не видаляє.</string>
+    <string name="setup_refresh">Оновити</string>
+    <string name="setup_save">Зберегти й сканувати (%1$d)</string>
+    <string name="setup_all_files_needed">Для тек в Android/data (Dolphin тощо) потрібен «Доступ до всіх файлів».</string>
+    <string name="setup_grant">Надати</string>
+    <string name="setup_no_emulators">Не знайдено жодного підтримуваного емулятора. Встанови RetroArch, PPSSPP, Dolphin… і натисни «Оновити».</string>
+    <string name="setup_found">Знайдено: %1$d</string>
+    <string name="setup_empty">Тека є, збережень поки немає</string>
+    <string name="setup_unreachable">Недоступно</string>
+    <string name="setup_grant_folder">Надати доступ до теки</string>
+    <string name="setup_add_folder">Додати теку вручну</string>
+    <string name="setup_kind_title">Що лежить у /%1$s?</string>
+    <string name="setup_kind_battery">Файли збережень (.srm, .sav…)</string>
+    <string name="setup_kind_memory_card">Карти пам\'яті (.mcd, .gci, .ps2…)</string>
+    <string name="setup_kind_folder">Теки ігор (PSP SAVEDATA, Wii title…)</string>
+    <string name="setup_kind_state">Save states</string>
+    <string name="setup_cancel">Скасувати</string>
+    <string name="setup_states_hint">Save states залежать від версії емулятора — за замовчуванням не відстежуємо.</string>
+    <string name="setup_via">через %1$s</string>
+    <string name="setup_reason_missing">теки немає</string>
+    <string name="setup_reason_needs_access">потрібен доступ</string>
+    <string name="setup_msg_grant_failed">Не вдалося зберегти доступ: %1$s</string>
+    <string name="setup_msg_pick_storage">Обери теку у внутрішній пам\'яті або на SD-карті</string>
+    <string name="setup_msg_added_unreadable">Теку додано, але прочитати її не вдалося</string>
+    <string name="setup_msg_added">Додано /%1$s: збережень %2$d</string>
+    <string name="setup_msg_save_failed">Не вдалося зберегти: %1$s</string>
+</resources>
