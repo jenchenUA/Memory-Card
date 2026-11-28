@@ -39,7 +39,7 @@ class OkHttpTransport(private val client: OkHttpClient, private val io: Coroutin
                 HttpResponse(r.code, r.headers.toMap(), r.body.bytes())
             }
         } catch (e: IOException) {
-            throw IOException("Немає зв'язку з Google Drive: ${e.message}", e)
+            throw IOException("No connection to Google Drive: ${e.message}", e)
         }
     }
 }

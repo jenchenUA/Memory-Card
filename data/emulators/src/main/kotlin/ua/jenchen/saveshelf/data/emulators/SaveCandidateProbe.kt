@@ -49,7 +49,7 @@ class SaveCandidateProbe(private val limits: ProbeLimits) {
                 is Resolution.NoPermission -> result(ProbeOutcome.PERMISSION_DENIED, r.reason)
                 is Resolution.Unsupported -> result(ProbeOutcome.UNSUPPORTED, r.reason)
                 is Resolution.Found -> {
-                    if (!r.isDirectory) return result(ProbeOutcome.ERROR, "Очікувалась тека, а знайдено файл")
+                    if (!r.isDirectory) return result(ProbeOutcome.ERROR, "Expected a folder, found a file")
                     val count = withTimeout(limits.timeoutMs) { count(access, r.ref, candidate, gameId) }
                     ProbeResult(
                         emulatorId = emulatorId, candidate = candidate, method = access.method,
@@ -60,7 +60,7 @@ class SaveCandidateProbe(private val limits: ProbeLimits) {
                 }
             }
         } catch (e: TimeoutCancellationException) {
-            result(ProbeOutcome.ERROR, "Таймаут ${limits.timeoutMs} мс")
+            result(ProbeOutcome.ERROR, "Timeout ${limits.timeoutMs} ms")
         } catch (e: CancellationException) {
             throw e
         } catch (e: SecurityException) {

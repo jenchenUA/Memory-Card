@@ -111,7 +111,7 @@ class DriveCloudProvider(
             jsonBody(metadata),
             extraHeaders = mapOf("X-Upload-Content-Type" to "application/octet-stream", "X-Upload-Content-Length" to bytes.size.toString()),
         )
-        val location = session.header("Location") ?: throw IOException("Drive не повернув адресу завантаження")
+        val location = session.header("Location") ?: throw IOException("Drive returned no upload address")
         val done = call("PUT", location.toHttpUrl(), Body(bytes, "application/octet-stream"))
         json.decodeFromString<DriveFile>(done.text()).id.let { fileIds[version.versionId] = it }
     }
@@ -119,7 +119,7 @@ class DriveCloudProvider(
     override suspend fun download(saveId: String, versionId: String): InputStream {
         val id = fileIds[versionId]
             ?: listFiles("trashed = false and appProperties has { key='$P_VERSION_ID' and value='$versionId' }").firstOrNull()?.id
-            ?: throw IOException("Версії $versionId немає в Drive")
+            ?: throw IOException("Version $versionId is not in Drive")
         val response = call("GET", api("drive/v3/files/$id").addQueryParameter("alt", "media").build())
         return ByteArrayInputStream(response.body)
     }
@@ -223,7 +223,7 @@ class DriveCloudProvider(
                 tokens.invalidate(token)
                 return@repeat
             }
-            if (response.code == 401) throw DriveAuthException("Google Drive відхилив доступ — увійдіть знову")
+            if (response.code == 401) throw DriveAuthException("Google Drive refused access, sign in again")
             if (!response.isSuccessful) throw IOException(describeError(response))
             return response
         }
@@ -236,10 +236,10 @@ class DriveCloudProvider(
         val reasons = error?.errors.orEmpty().map { it.reason } + listOfNotNull(error?.status)
         return when {
             "accessNotConfigured" in reasons || "SERVICE_DISABLED" in reasons ->
-                "Google Drive API не увімкнено в проєкті Google Cloud (APIs & Services → Library → Google Drive API → Enable)"
-            "storageQuotaExceeded" in reasons -> "У Google Drive закінчилося місце"
+                "Google Drive API is not enabled in the Google Cloud project (APIs & Services → Library → Google Drive API → Enable)"
+            "storageQuotaExceeded" in reasons -> "Google Drive is out of space"
             response.code == 429 || "rateLimitExceeded" in reasons || "userRateLimitExceeded" in reasons ->
-                "Google Drive тимчасово обмежив запити — спробуйте за хвилину"
+                "Google Drive is rate limiting requests, try again in a minute"
             else -> "Google Drive ${response.code}: ${error?.message ?: response.text().take(200)}"
         }
     }

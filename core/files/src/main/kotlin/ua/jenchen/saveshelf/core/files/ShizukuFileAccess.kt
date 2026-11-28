@@ -31,6 +31,6 @@ class ShizukuFileAccess @Inject constructor() : FileAccess {
     override suspend fun delete(ref: FileRef): Unit = throw UnsupportedOperationException(REASON)
 
     private companion object {
-        const val REASON = "Shizuku-режим буде у Фазі 3"
+        const val REASON = "Shizuku mode comes in phase 3"
     }
 }

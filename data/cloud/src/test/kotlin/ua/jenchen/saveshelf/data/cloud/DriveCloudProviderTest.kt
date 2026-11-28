@@ -106,7 +106,7 @@ class DriveCloudProviderTest {
             HttpResponse(403, emptyMap(), """{"error":{"code":403,"message":"Google Drive API has not been used in project 1 before or it is disabled.","errors":[{"reason":"accessNotConfigured"}],"status":"PERMISSION_DENIED"}}""".toByteArray())
         }
         val e = runCatching { DriveCloudProvider(disabled, tokens, "https://drive.test").listChanges(null) }.exceptionOrNull()!!
-        assertTrue(e.message!!, e.message!!.startsWith("Google Drive API не увімкнено"))
+        assertTrue(e.message!!, e.message!!.startsWith("Google Drive API is not enabled"))
     }
 
     @Test

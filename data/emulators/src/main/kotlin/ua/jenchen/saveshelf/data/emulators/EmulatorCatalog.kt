@@ -30,9 +30,9 @@ object EmulatorCatalogParser {
         val file = try {
             json.decodeFromString(EmulatorCatalogFile.serializer(), text)
         } catch (e: SerializationException) {
-            throw InvalidCatalogException("Каталог емуляторів пошкоджено: ${e.message}", e)
+            throw InvalidCatalogException("Emulator catalog is damaged: ${e.message}", e)
         } catch (e: IllegalArgumentException) {
-            throw InvalidCatalogException("Каталог емуляторів пошкоджено: ${e.message}", e)
+            throw InvalidCatalogException("Emulator catalog is damaged: ${e.message}", e)
         }
         validate(file)
         return file
@@ -40,20 +40,20 @@ object EmulatorCatalogParser {
 
     fun validate(file: EmulatorCatalogFile) {
         val problems = buildList {
-            if (file.schemaVersion > SUPPORTED_SCHEMA) add("schemaVersion ${file.schemaVersion} новіша за підтримувану $SUPPORTED_SCHEMA")
-            file.profiles.groupBy { it.id }.filterValues { it.size > 1 }.keys.forEach { add("дубль id '$it'") }
+            if (file.schemaVersion > SUPPORTED_SCHEMA) add("schemaVersion ${file.schemaVersion} is newer than supported $SUPPORTED_SCHEMA")
+            file.profiles.groupBy { it.id }.filterValues { it.size > 1 }.keys.forEach { add("duplicate id '$it'") }
             file.profiles.flatMap { p -> p.packages.map { it to p.id } }
                 .groupBy({ it.first }, { it.second }).filterValues { it.size > 1 }
-                .forEach { (pkg, ids) -> add("пакет $pkg у кількох профілях: $ids") }
+                .forEach { (pkg, ids) -> add("package $pkg in several profiles: $ids") }
             file.profiles.forEach { p ->
-                if (p.id.isBlank()) add("порожній id")
-                if (p.packages.isEmpty()) add("'${p.id}': немає packages")
-                if (p.saveCandidates.isEmpty()) add("'${p.id}': немає saveCandidates")
-                p.saveCandidates.filter { it.path.startsWith("/") }.forEach { add("'${p.id}': шлях має бути відносним: ${it.path}") }
-                p.gameId.pattern?.let { runCatching { Regex(it) }.onFailure { e -> add("'${p.id}': некоректний regex: ${e.message}") } }
+                if (p.id.isBlank()) add("empty id")
+                if (p.packages.isEmpty()) add("'${p.id}': no packages")
+                if (p.saveCandidates.isEmpty()) add("'${p.id}': no saveCandidates")
+                p.saveCandidates.filter { it.path.startsWith("/") }.forEach { add("'${p.id}': path must be relative: ${it.path}") }
+                p.gameId.pattern?.let { runCatching { Regex(it) }.onFailure { e -> add("'${p.id}': invalid regex: ${e.message}") } }
             }
         }
-        if (problems.isNotEmpty()) throw InvalidCatalogException("Каталог емуляторів невалідний: " + problems.joinToString("; "))
+        if (problems.isNotEmpty()) throw InvalidCatalogException("Emulator catalog is invalid: " + problems.joinToString("; "))
     }
 }
 

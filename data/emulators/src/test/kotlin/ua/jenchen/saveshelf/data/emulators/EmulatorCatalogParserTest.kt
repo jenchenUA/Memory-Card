@@ -24,7 +24,7 @@ class EmulatorCatalogParserTest {
             {"id":"a","displayName":"A","packages":["p.a"],"consoles":["psp"],"saveCandidates":[{"path":"x","kind":"folder"}]},
             {"id":"a","displayName":"B","packages":["p.b"],"consoles":["psp"],"saveCandidates":[{"path":"y","kind":"folder"}]}
         ]}"""
-        expectInvalid(text, "дубль id")
+        expectInvalid(text, "duplicate id")
     }
 
     @Test
@@ -32,13 +32,13 @@ class EmulatorCatalogParserTest {
         val text = """{"schemaVersion":1,"profiles":[
             {"id":"a","displayName":"A","packages":[],"consoles":["psp"],"saveCandidates":[{"path":"/sdcard/x","kind":"folder"}]}
         ]}"""
-        expectInvalid(text, "немає packages")
-        expectInvalid(text, "відносним")
+        expectInvalid(text, "no packages")
+        expectInvalid(text, "must be relative")
     }
 
     @Test
     fun `broken json gives readable error`() {
-        expectInvalid("{ not json", "пошкоджено")
+        expectInvalid("{ not json", "damaged")
     }
 
     @Test

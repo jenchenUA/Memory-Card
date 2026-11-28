@@ -35,7 +35,7 @@ class ConfigCandidateResolver @Inject constructor() {
                     needs = if (root == StorageRoot.SHARED_STORAGE) AccessRequirement.SAF else AccessRequirement.SHIZUKU,
                     verification = VerificationStatus.UNVERIFIED,
                     origin = CandidateOrigin.CONFIG,
-                    note = "${key.key} з ${hint.path}",
+                    note = "${key.key} from ${hint.path}",
                 )
             }
             ConfigRead(hint.path, candidates)

@@ -126,7 +126,7 @@ class SyncEngine(
         return items
     }
 
-    /** "⬆ Відправити" (design §8): uploads local changes; records saves that already match. */
+    /** "Push" (design §8): uploads local changes; records saves that already match. */
     suspend fun push(): SyncReport {
         val items = plan()
         val busy = busyAmong(items.filter { it.action is SyncAction.Upload })
@@ -136,14 +136,14 @@ class SyncEngine(
     private suspend fun pushItem(item: SyncItem, busy: Set<String>): ItemResult? =
         when (val a = item.action) {
             is SyncAction.Upload ->
-                if (item.saveId in busy) ItemResult(item.saveId, Outcome.SKIPPED_BUSY, "Файл змінюється — спробуйте пізніше")
+                if (item.saveId in busy) ItemResult(item.saveId, Outcome.SKIPPED_BUSY, "The file is changing, try again later")
                 else attempt(item) { upload(item.unit!!, item.remote, a.parents, stableChecked = true) }
             is SyncAction.InSync -> attempt(item) { markSynced(item.saveId, a.head) }
             is SyncAction.Conflict -> ItemResult(item.saveId, Outcome.SKIPPED_CONFLICT)
             else -> null
         }
 
-    /** "⬇ Забрати" (design §8): applies cloud changes with a backup; records saves that already match. */
+    /** "Pull" (design §8): applies cloud changes with a backup; records saves that already match. */
     suspend fun pull(): SyncReport {
         val items = plan()
         val busy = busyAmong(items.filter { it.action is SyncAction.Download && it.unit?.presentLocally == true })
@@ -163,7 +163,7 @@ class SyncEngine(
             }
         } else when (val a = item.action) {
             is SyncAction.Download ->
-                if (item.saveId in busy) ItemResult(item.saveId, Outcome.SKIPPED_BUSY, "Файл змінюється — спробуйте пізніше")
+                if (item.saveId in busy) ItemResult(item.saveId, Outcome.SKIPPED_BUSY, "The file is changing, try again later")
                 else attempt(item) { download(item, a.head, stableChecked = true) }
             is SyncAction.InSync -> attempt(item) { markSynced(item.saveId, a.head) }
             is SyncAction.Conflict -> ItemResult(item.saveId, Outcome.SKIPPED_CONFLICT)
@@ -183,13 +183,13 @@ class SyncEngine(
 
     /** Resolves a conflict on one save so the cloud ends up with a single head. */
     suspend fun resolve(saveId: String, choice: ConflictChoice): ItemResult {
-        val item = plan().firstOrNull { it.saveId == saveId } ?: return ItemResult(saveId, Outcome.FAILED, "Збереження не знайдено")
+        val item = plan().firstOrNull { it.saveId == saveId } ?: return ItemResult(saveId, Outcome.FAILED, "Save not found")
         val heads = VersionGraph(item.remote?.versions.orEmpty()).heads
         val result = attempt(item) {
             when (choice) {
-                ConflictChoice.KeepLocal -> upload(item.unit ?: error("Немає локального збереження"), item.remote, heads, force = true)
+                ConflictChoice.KeepLocal -> upload(item.unit ?: error("No local save"), item.remote, heads, force = true)
                 is ConflictChoice.KeepCloud -> {
-                    val chosen = heads.firstOrNull { it.versionId == choice.versionId } ?: error("Версії немає серед голів")
+                    val chosen = heads.firstOrNull { it.versionId == choice.versionId } ?: error("The version is not among the heads")
                     val applied = download(item, chosen)
                     if (applied.outcome != Outcome.DOWNLOADED || heads.size == 1) {
                         applied
@@ -214,9 +214,9 @@ class SyncEngine(
             cloud.listChanges(null).saves.firstOrNull { it.meta.saveId == saveId && !it.meta.tombstone }
         }
         when (mode) {
-            DeleteMode.DEVICE -> unit ?: error("Цього збереження немає на пристрої")
-            DeleteMode.CLOUD -> remote ?: error("Цього збереження немає в хмарі")
-            DeleteMode.EVERYWHERE -> if (unit == null && remote == null) error("Збереження не знайдено")
+            DeleteMode.DEVICE -> unit ?: error("This save is not on this device")
+            DeleteMode.CLOUD -> remote ?: error("This save is not in the cloud")
+            DeleteMode.EVERYWHERE -> if (unit == null && remote == null) error("Save not found")
         }
         val game = unit?.let { index.game(it.gameKey) }
         // The tombstone first: it is the reversible part, and it stops other devices syncing at once.
@@ -247,13 +247,13 @@ class SyncEngine(
         }
         index.insertUnit(unit, deletion.game ?: Game(unit.gameKey, ConsoleId.UNKNOWN, unit.gameKey))
         deletion.backup?.let { backup ->
-            val place = locate(unit, create = true) ?: error("Теку джерела не знайдено")
+            val place = locate(unit, create = true) ?: error("Source folder not found")
             packager.unpack(place.access, place.parent, place.name, backups.read(backup))
         }
         index.unhide(unit.saveId)
     }
 
-    /** "Синхронізувати знову" for an [SyncStatus.UNSYNCED] save: lifts its tombstone, or starts a new history. */
+    /** "Sync again" for an [SyncStatus.UNSYNCED] save: lifts its tombstone, or starts a new history. */
     suspend fun resumeSync(saveId: String) {
         val cloudSave = cloud.listChanges(null).saves.firstOrNull { it.meta.saveId == saveId }
         if (cloudSave != null) {
@@ -343,10 +343,10 @@ class SyncEngine(
         force: Boolean = false,
         stableChecked: Boolean = false,
     ): ItemResult {
-        val place = locate(unit, create = false) ?: return ItemResult(unit.saveId, Outcome.SKIPPED_NO_TARGET, "Теку джерела не знайдено")
-        val existing = place.existing ?: return ItemResult(unit.saveId, Outcome.FAILED, "Файл зник")
+        val place = locate(unit, create = false) ?: return ItemResult(unit.saveId, Outcome.SKIPPED_NO_TARGET, "Source folder not found")
+        val existing = place.existing ?: return ItemResult(unit.saveId, Outcome.FAILED, "The file is gone")
         if (!stableChecked && !stability.isStable(place.access, place.parent, place.name, unit.isFolder)) {
-            return ItemResult(unit.saveId, Outcome.SKIPPED_BUSY, "Файл змінюється — спробуйте пізніше")
+            return ItemResult(unit.saveId, Outcome.SKIPPED_BUSY, "The file is changing, try again later")
         }
         val packed = packager.pack(place.access, existing, unit.isFolder)
         var parents = parents
@@ -392,20 +392,20 @@ class SyncEngine(
     }
 
     private suspend fun download(item: SyncItem, head: VersionMeta, stableChecked: Boolean = false): ItemResult {
-        val meta = item.remote?.meta ?: error("Немає метаданих у хмарі")
-        val unit = item.unit ?: newUnitFor(meta) ?: return ItemResult(item.saveId, Outcome.SKIPPED_NO_TARGET, "Немає теки для ${meta.emulatorId}")
-        val place = locate(unit, create = true) ?: return ItemResult(item.saveId, Outcome.SKIPPED_NO_TARGET, "Теку джерела не знайдено")
+        val meta = item.remote?.meta ?: error("No metadata in the cloud")
+        val unit = item.unit ?: newUnitFor(meta) ?: return ItemResult(item.saveId, Outcome.SKIPPED_NO_TARGET, "No folder for ${meta.emulatorId}")
+        val place = locate(unit, create = true) ?: return ItemResult(item.saveId, Outcome.SKIPPED_NO_TARGET, "Source folder not found")
 
         // Verify before touching anything local.
         val bytes = cloud.download(meta.saveId, head.versionId).use { it.readBytes() }
         val incoming = PackedSave(bytes, head.contentHash, meta.isFolder)
         if (incoming.blobSha256 != head.blobSha256 || packager.contentHashOf(bytes, meta.isFolder) != head.contentHash) {
-            throw IOException("Завантажені дані пошкоджені — локальний файл не змінено")
+            throw IOException("Downloaded data is damaged; the local file was not changed")
         }
 
         place.existing?.let { existing ->
             if (!stableChecked && !stability.isStable(place.access, place.parent, place.name, meta.isFolder)) {
-                return ItemResult(item.saveId, Outcome.SKIPPED_BUSY, "Файл змінюється — спробуйте пізніше")
+                return ItemResult(item.saveId, Outcome.SKIPPED_BUSY, "The file is changing, try again later")
             }
             backups.backup(unit.saveId, packager.pack(place.access, existing, meta.isFolder))
         }

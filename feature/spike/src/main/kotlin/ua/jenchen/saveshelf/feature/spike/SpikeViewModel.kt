@@ -91,7 +91,7 @@ class SpikeViewModel @Inject constructor(
     fun onTreeGranted(treeUri: String) {
         viewModelScope.launch {
             runCatching { safGrants.persist(treeUri) }
-                .onFailure { _events.send(SpikeEvent.Message("Не вдалося зберегти доступ: ${it.message}")) }
+                .onFailure { _events.send(SpikeEvent.Message("Could not keep access: ${it.message}")) }
             rescan()
         }
     }
@@ -116,7 +116,7 @@ class SpikeViewModel @Inject constructor(
             val report = buildReport()
             runCatching { exporter.export(report) }
                 .onSuccess { _events.send(SpikeEvent.ShareReport(it)) }
-                .onFailure { _events.send(SpikeEvent.Message("Експорт не вдався: ${it.message}")) }
+                .onFailure { _events.send(SpikeEvent.Message("Export failed: ${it.message}")) }
         }
     }
 

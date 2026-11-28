@@ -325,7 +325,7 @@ private fun ResultChip(method: AccessMethod, result: ProbeResult?) {
 private fun ProbeResult.shortLabel(): String = when (outcome) {
     ProbeOutcome.OK -> "✓ $filesMatched${if (truncated) "+" else ""} · ${ReportFormatter.formatBytes(totalBytes)}"
     ProbeOutcome.EMPTY -> "✓ 0"
-    ProbeOutcome.NOT_FOUND -> "— нема"
+    ProbeOutcome.NOT_FOUND -> "— none"
     ProbeOutcome.PERMISSION_DENIED -> "🔒"
     ProbeOutcome.UNSUPPORTED -> "🚫"
     ProbeOutcome.ERROR -> "✗ ${error.orEmpty().take(40)}"

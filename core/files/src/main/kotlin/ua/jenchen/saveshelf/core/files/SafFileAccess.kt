@@ -85,12 +85,12 @@ class SafFileAccess @Inject constructor(
     override suspend fun resolve(root: StorageRoot, relativePath: String, volume: String?): Resolution = withContext(io) {
         if (root == StorageRoot.APP_SPECIFIC_EXTERNAL && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             return@withContext Resolution.Unsupported(
-                "Android 11+ не дозволяє обрати Android/data у системному picker",
+                "Android 11+ does not allow picking Android/data in the system picker",
             )
         }
         val targetDocId = docIdOf(volume, relativePath)
         val tree = grantedTrees().firstOrNull { (_, treeDocId) -> covers(treeDocId, targetDocId) }
-            ?: return@withContext Resolution.NoPermission("Немає SAF-доступу до теки, що містить $relativePath")
+            ?: return@withContext Resolution.NoPermission("No SAF access to a folder containing $relativePath")
         val docUri = DocumentsContract.buildDocumentUriUsingTree(tree.first, targetDocId)
         try {
             resolver.query(docUri, arrayOf(Document.COLUMN_MIME_TYPE), null, null, null)?.use { c ->
@@ -146,9 +146,9 @@ class SafFileAccess @Inject constructor(
     override suspend fun createDir(dir: FileRef, name: String): FileRef = create(dir, name, Document.MIME_TYPE_DIR)
 
     private suspend fun create(dir: FileRef, name: String, mime: String): FileRef = withContext(io) {
-        if (child(dir, name) != null) throw IOException("$name вже існує")
+        if (child(dir, name) != null) throw IOException("$name already exists")
         val uri = DocumentsContract.createDocument(resolver, Uri.parse(dir.id), mime, name)
-            ?: throw IOException("Не вдалося створити $name (немає дозволу на запис?)")
+            ?: throw IOException("Could not create $name (no write permission?)")
         FileRef(method, uri.toString())
     }
 
@@ -163,7 +163,7 @@ class SafFileAccess @Inject constructor(
     }
 
     override suspend fun delete(ref: FileRef): Unit = withContext(io) {
-        if (!DocumentsContract.deleteDocument(resolver, Uri.parse(ref.id))) throw IOException("Не вдалося видалити ${ref.id}")
+        if (!DocumentsContract.deleteDocument(resolver, Uri.parse(ref.id))) throw IOException("Could not delete ${ref.id}")
     }
 
     /** (treeUri, treeDocumentId) of persisted read grants on external storage volumes (primary and SD cards). */

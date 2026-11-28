@@ -62,7 +62,7 @@ class GoogleDriveAuth(private val context: Context) : DriveTokenProvider {
             throw DriveAuthException(describe(e))
         }
         return if (result.hasResolution()) {
-            AuthorizeOutcome.NeedsConsent(result.pendingIntent ?: error("Google не повернув екран згоди"))
+            AuthorizeOutcome.NeedsConsent(result.pendingIntent ?: error("Google returned no consent screen"))
         } else {
             remember(result)
             AuthorizeOutcome.Authorized(result.accountEmail())
@@ -88,11 +88,11 @@ class GoogleDriveAuth(private val context: Context) : DriveTokenProvider {
 
     override suspend fun token(): String = mutex.withLock {
         cachedToken?.let { return it }
-        if (_connection.value is DriveConnection.Disconnected) throw DriveAuthException("Google Drive не підключено")
+        if (_connection.value is DriveConnection.Disconnected) throw DriveAuthException("Google Drive is not connected")
         val result = client.authorize(request).await()
-        if (result.hasResolution()) throw DriveAuthException("Потрібно знову підключити Google Drive")
+        if (result.hasResolution()) throw DriveAuthException("Google Drive needs to be connected again")
         remember(result)
-        cachedToken ?: throw DriveAuthException("Google не видав токен доступу")
+        cachedToken ?: throw DriveAuthException("Google issued no access token")
     }
 
     override suspend fun invalidate(token: String) = mutex.withLock {
@@ -112,9 +112,9 @@ class GoogleDriveAuth(private val context: Context) : DriveTokenProvider {
         // Play services reports an unregistered package/SHA-1 either as DEVELOPER_ERROR or as
         // INTERNAL_ERROR with status UNREGISTERED_ON_API_CONSOLE.
         e.statusCode == CommonStatusCodes.DEVELOPER_ERROR || e.message.orEmpty().contains("UNREGISTERED_ON_API_CONSOLE") ->
-            "Google не впізнав застосунок (DEVELOPER_ERROR): перевірте Android OAuth client — пакет і SHA-1 — у Google Cloud"
-        e.statusCode == CommonStatusCodes.CANCELED || e.statusCode == 16 /* cancelled by the user */ -> "Підключення скасовано"
-        e.statusCode == CommonStatusCodes.NETWORK_ERROR -> "Немає зв'язку з Google"
+            "Google did not recognise the app (DEVELOPER_ERROR): check the Android OAuth client (package and SHA-1) in Google Cloud"
+        e.statusCode == CommonStatusCodes.CANCELED || e.statusCode == 16 /* cancelled by the user */ -> "Connection cancelled"
+        e.statusCode == CommonStatusCodes.NETWORK_ERROR -> "No connection to Google"
         else -> "Google: ${CommonStatusCodes.getStatusCodeString(e.statusCode)} ${e.message.orEmpty()}".trim()
     }
 

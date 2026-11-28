@@ -52,7 +52,7 @@ class FileBackupStore(
         val file = File(dir, "${createdAt}_${packed.contentHash}.$ext")
         val tmp = File(dir, file.name + ".tmp")
         tmp.writeBytes(packed.bytes)
-        check(tmp.renameTo(file)) { "Не вдалося зберегти резервну копію ${file.path}" }
+        check(tmp.renameTo(file)) { "Could not store backup ${file.path}" }
         prune(saveId)
         Backup(saveId, createdAt, packed.contentHash, packed.isFolder, packed.bytes.size.toLong())
     }

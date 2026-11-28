@@ -19,32 +19,32 @@ object ReportFormatter {
 
     fun toMarkdown(report: SpikeReport): String = buildString {
         val d = report.device
-        appendLine("# Memory Card — звіт spike доступу до збережень")
+        appendLine("# Memory Card: save access spike report")
         appendLine()
-        appendLine("- **Пристрій:** ${d.manufacturer} ${d.model}")
+        appendLine("- **Device:** ${d.manufacturer} ${d.model}")
         appendLine("- **Android:** ${d.androidRelease} (API ${d.sdkInt})")
-        appendLine("- **Збірка:** ${report.build.versionName} (${report.build.flavor})")
-        appendLine("- **Згенеровано:** ${report.generatedAt}")
+        appendLine("- **Build:** ${report.build.versionName} (${report.build.flavor})")
+        appendLine("- **Generated:** ${report.generatedAt}")
         appendLine()
-        appendLine("## Способи доступу")
+        appendLine("## Access methods")
         appendLine()
-        appendLine("| Метод | Стан | Деталі |")
+        appendLine("| Method | State | Details |")
         appendLine("|---|---|---|")
         report.accesses.forEach { appendLine("| ${it.method.label()} | ${it.state} | ${it.detail.cell()} |") }
         appendLine()
-        appendLine("## Встановлені емулятори")
+        appendLine("## Installed emulators")
         appendLine()
         if (report.installed.isEmpty()) {
-            appendLine("_Жодного емулятора з каталогу не знайдено._")
+            appendLine("_No emulator from the catalog was found._")
         } else {
-            appendLine("| Емулятор | Пакет | Версія |")
+            appendLine("| Emulator | Package | Version |")
             appendLine("|---|---|---|")
             report.installed.forEach { appendLine("| ${it.displayName} | `${it.packageName}` | ${it.versionName.cell()} (${it.versionCode}) |") }
         }
         appendLine()
-        appendLine("## Результати")
+        appendLine("## Results")
         appendLine()
-        appendLine("| Емулятор | Версія | Шлях | Root | Джерело | Перевірено | Метод | Результат | Файлів | Розмір |")
+        appendLine("| Emulator | Version | Path | Root | Source | Checked | Method | Result | Files | Size |")
         appendLine("|---|---|---|---|---|---|---|---|---|---|")
         val versions = report.installed.associate { it.emulatorId to it.versionName }
         report.results.forEach { r ->
@@ -55,7 +55,7 @@ object ReportFormatter {
             )
         }
         appendLine()
-        appendLine("<sub>Файлів для kind=FOLDER — кількість тек ігор. «+» — обхід обрізано лімітом.</sub>")
+        appendLine("<sub>Files for kind=FOLDER is the number of game folders. "+" means the walk hit its limit.</sub>")
     }
 
     fun formatBytes(bytes: Long): String = when {
@@ -68,11 +68,11 @@ object ReportFormatter {
     private fun ProbeResult.outcomeCell(): String {
         val icon = when (outcome) {
             ProbeOutcome.OK -> "✅ OK"
-            ProbeOutcome.EMPTY -> "⚪ порожньо"
-            ProbeOutcome.NOT_FOUND -> "➖ нема"
-            ProbeOutcome.PERMISSION_DENIED -> "🔒 немає доступу"
-            ProbeOutcome.UNSUPPORTED -> "🚫 не підтримується"
-            ProbeOutcome.ERROR -> "❌ помилка"
+            ProbeOutcome.EMPTY -> "⚪ empty"
+            ProbeOutcome.NOT_FOUND -> "➖ none"
+            ProbeOutcome.PERMISSION_DENIED -> "🔒 no access"
+            ProbeOutcome.UNSUPPORTED -> "🚫 unsupported"
+            ProbeOutcome.ERROR -> "❌ error"
         }
         return if (error != null) "$icon: ${error.cell()}" else icon
     }

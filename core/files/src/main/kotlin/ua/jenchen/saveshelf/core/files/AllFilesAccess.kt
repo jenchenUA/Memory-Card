@@ -60,10 +60,10 @@ class AllFilesAccess @Inject constructor(
         }
 
     override suspend fun availability(): Availability = when {
-        !isDeclared -> Availability.Unsupported("Недоступно в цій збірці (flavor play)")
+        !isDeclared -> Availability.Unsupported("Not available in this build (play flavor)")
         isGranted() -> Availability.Available
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> Availability.NeedsPermission("Надайте «Доступ до всіх файлів»")
-        else -> Availability.NeedsPermission("Надайте дозвіл на читання сховища")
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> Availability.NeedsPermission("Grant \"All files access\"")
+        else -> Availability.NeedsPermission("Grant storage read permission")
     }
 
     /**
@@ -104,12 +104,12 @@ class AllFilesAccess @Inject constructor(
                     val androidData = File(storageRoot, "Android/data")
                     val visibleOtherPackages = androidData.list()?.count { it != context.packageName } ?: 0
                     if (volume == null && isHiddenAppData(relativePath, visibleOtherPackages)) {
-                        Resolution.NoPermission("Не видно: Android/data інших застосунків закрита на цьому пристрої")
+                        Resolution.NoPermission("Not visible: other apps' Android/data is closed on this device")
                     } else {
                         Resolution.NotFound
                     }
                 }
-                !file.canRead() -> Resolution.NoPermission("Немає права читання")
+                !file.canRead() -> Resolution.NoPermission("No read permission")
                 else -> Resolution.Found(FileRef(method, file.absolutePath), file.isDirectory)
             }
         } catch (e: SecurityException) {
@@ -145,13 +145,13 @@ class AllFilesAccess @Inject constructor(
 
     override suspend fun createFile(dir: FileRef, name: String): FileRef = withContext(io) {
         val f = File(dir.id, name)
-        if (!f.createNewFile()) throw IOException("Не вдалося створити ${f.path}")
+        if (!f.createNewFile()) throw IOException("Could not create ${f.path}")
         FileRef(method, f.absolutePath)
     }
 
     override suspend fun createDir(dir: FileRef, name: String): FileRef = withContext(io) {
         val f = File(dir.id, name)
-        if (!f.mkdir()) throw IOException("Не вдалося створити теку ${f.path}")
+        if (!f.mkdir()) throw IOException("Could not create folder ${f.path}")
         FileRef(method, f.absolutePath)
     }
 
@@ -160,12 +160,12 @@ class AllFilesAccess @Inject constructor(
     override suspend fun rename(ref: FileRef, newName: String): FileRef = withContext(io) {
         val from = File(ref.id)
         val to = File(from.parentFile, newName)
-        if (to.exists() || !from.renameTo(to)) throw IOException("Не вдалося перейменувати ${from.path} → $newName")
+        if (to.exists() || !from.renameTo(to)) throw IOException("Could not rename ${from.path} → $newName")
         FileRef(method, to.absolutePath)
     }
 
     override suspend fun delete(ref: FileRef): Unit = withContext(io) {
         val f = File(ref.id)
-        if (f.exists() && !f.deleteRecursively()) throw IOException("Не вдалося видалити ${f.path}")
+        if (f.exists() && !f.deleteRecursively()) throw IOException("Could not delete ${f.path}")
     }
 }

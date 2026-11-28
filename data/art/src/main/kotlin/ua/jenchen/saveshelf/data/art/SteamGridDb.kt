@@ -9,7 +9,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
 
-class SteamGridDbAuthException : IOException("SteamGridDB не прийняв API-ключ")
+class SteamGridDbAuthException : IOException("SteamGridDB rejected the API key")
 
 /** HTTP GET returning (status, body); the only network seam, so parsing is unit-testable. */
 fun interface HttpGet {

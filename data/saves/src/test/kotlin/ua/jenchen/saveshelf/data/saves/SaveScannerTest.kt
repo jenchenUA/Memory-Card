@@ -190,6 +190,6 @@ class SaveScannerTest {
         val report = scanner(index).scan()
         assertEquals(1, report.sources.first { it.sourceId == 1L }.found)
         assertTrue(report.sources.first { it.sourceId == 9L }.error!!.contains("SAF"))
-        assertEquals("Теку не знайдено", report.sources.first { it.sourceId == 2L }.error)
+        assertEquals("Folder not found", report.sources.first { it.sourceId == 2L }.error)
     }
 }

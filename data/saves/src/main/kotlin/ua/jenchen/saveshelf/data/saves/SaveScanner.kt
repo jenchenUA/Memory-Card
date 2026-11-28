@@ -85,10 +85,10 @@ class SaveScanner(
         val c = source.candidate
         val base = SourceScanResult(source.id, source.emulatorId, c.path)
         val access = accesses.firstOrNull { it.method == source.method }
-            ?: return base.copy(error = "Спосіб доступу ${source.method} недоступний")
+            ?: return base.copy(error = "Access method ${source.method} is not available")
         val root = when (val r = access.resolve(c.root, c.path, c.volume)) {
-            is Resolution.Found -> if (r.isDirectory) r.ref else return base.copy(error = "Очікувалась тека")
-            Resolution.NotFound -> return base.copy(error = "Теку не знайдено")
+            is Resolution.Found -> if (r.isDirectory) r.ref else return base.copy(error = "Expected a folder")
+            Resolution.NotFound -> return base.copy(error = "Folder not found")
             is Resolution.NoPermission -> return base.copy(error = r.reason)
             is Resolution.Unsupported -> return base.copy(error = r.reason)
         }

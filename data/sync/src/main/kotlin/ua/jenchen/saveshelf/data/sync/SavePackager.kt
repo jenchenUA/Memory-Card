@@ -73,7 +73,7 @@ class SavePackager(private val folderDepth: Int = 8) {
                 if (entry.isDirectory) continue
                 val path = entry.name.replace('\\', '/')
                 if (path.startsWith("/") || path.split('/').any { it == ".." || it.isEmpty() }) {
-                    throw IOException("Небезпечний шлях у архіві: ${entry.name}")
+                    throw IOException("Unsafe path in archive: ${entry.name}")
                 }
                 result[path] = zip.readBytes()
             }
