@@ -52,6 +52,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -100,6 +102,15 @@ fun LibraryRoute(
         ),
     )
     state.conflict?.let { ConflictDialog(it, onChoice = viewModel::resolve, onDismiss = viewModel::dismissConflict) }
+
+    // Android freezes a backgrounded app, which stalls a running sync when the screen turns off.
+    // Until sync runs as background work (stage 7), keep the screen on while it runs.
+    val view = LocalView.current
+    val syncing = state.sync.running != null
+    DisposableEffect(syncing) {
+        view.keepScreenOn = syncing
+        onDispose { view.keepScreenOn = false }
+    }
 }
 
 class LibraryActions(
