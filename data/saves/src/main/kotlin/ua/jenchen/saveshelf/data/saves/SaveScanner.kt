@@ -202,7 +202,12 @@ class SaveScanner(
             game
         }
         // Saves of one game from different releases (USA + Europe): the game has no single region.
-        if (old != null && old.region != merged.region) merged = merged.copy(region = null)
+        // An unknown region on either side (e.g. a game first created from cloud metadata) is not a conflict.
+        merged = when {
+            old?.region != null && merged.region != null && old.region != merged.region -> merged.copy(region = null)
+            merged.region == null -> merged.copy(region = old?.region)
+            else -> merged
+        }
         if (merged != old) index.upsertGame(merged)
     }
 }

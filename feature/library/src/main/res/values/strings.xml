@@ -23,6 +23,7 @@
     <string name="library_drive_account">Google Drive: %1$s</string>
     <string name="library_drive_account_unknown">Google Drive підключено</string>
     <string name="library_cloud_only">У хмарі є ще збережень: %1$d — «Забрати» додасть їх на цей пристрій</string>
+    <string name="library_cloud_elsewhere">Ще %1$d збережень у хмарі від емуляторів, яких тут немає або не вибрано тек: %2$s</string>
     <string name="library_conflicts">Конфліктів: %1$d — торкнись ⚠, щоб вибрати версію</string>
     <string name="library_running_check">Перевіряю…</string>
     <string name="library_running_push">Відправляю…</string>

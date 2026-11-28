@@ -23,7 +23,14 @@ import java.io.IOException
 import java.time.Clock
 
 /** One save and what syncing it would do. [unit] is null for a save that exists only in the cloud. */
-data class SyncItem(val saveId: String, val unit: SaveUnit?, val remote: RemoteSave?, val action: SyncAction) {
+data class SyncItem(
+    val saveId: String,
+    val unit: SaveUnit?,
+    val remote: RemoteSave?,
+    val action: SyncAction,
+    /** For a cloud-only save: whether this device tracks a folder of that emulator and kind to put it in. */
+    val hasTarget: Boolean = true,
+) {
     val status: SyncStatus
         get() = when (action) {
             is SyncAction.InSync -> SyncStatus.SYNCED
@@ -75,8 +82,13 @@ class SyncEngine(
         adoptCloudIds(remote)
         val units = index.units()
         val items = units.map { unit -> itemFor(unit, remote[unit.saveId]) } +
-            remote.values.filter { r -> units.none { it.saveId == r.meta.saveId } }
-                .map { r -> SyncItem(r.meta.saveId, null, r, SyncDecider.decide(null, null, r.versions)) }
+            remote.values.filter { r -> units.none { it.saveId == r.meta.saveId } }.let { cloudOnly ->
+                val sources = index.enabledSources()
+                cloudOnly.map { r ->
+                    val target = sources.any { it.emulatorId == r.meta.emulatorId && it.candidate.kind == r.meta.kind }
+                    SyncItem(r.meta.saveId, null, r, SyncDecider.decide(null, null, r.versions), hasTarget = target)
+                }
+            }
         items.filter { it.unit != null && it.status != it.unit.status }
             .forEach { index.updateSync(it.saveId, it.unit!!.lastSyncedVersionId, it.status) }
         return items

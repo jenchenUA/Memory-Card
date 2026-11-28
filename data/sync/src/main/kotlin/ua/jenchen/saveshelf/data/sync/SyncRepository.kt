@@ -19,7 +19,11 @@ data class SyncState(
     val plan: List<SyncItem> = emptyList(),
     val lastReport: SyncReport? = null,
 ) {
-    val cloudOnly: List<SyncItem> get() = plan.filter { it.unit == null && it.action is SyncAction.Download }
+    /** Cloud saves that "Pull" will bring to this device. */
+    val cloudOnly: List<SyncItem> get() = plan.filter { it.unit == null && it.action is SyncAction.Download && it.hasTarget }
+
+    /** Cloud saves of emulators (or kinds) this device does not track; Pull leaves them alone. */
+    val cloudOnlyElsewhere: List<SyncItem> get() = plan.filter { it.unit == null && it.action is SyncAction.Download && !it.hasTarget }
     val conflicts: List<SyncItem> get() = plan.filter { it.action is SyncAction.Conflict }
 }
 
@@ -54,6 +58,8 @@ class SyncRepository @Inject constructor(
         try {
             library.scan()
             val report = action()
+            // Rescan after transfers so downloaded files show real sizes, regions and titles.
+            if (op != SyncOp.CHECK) library.scan()
             val plan = engine.plan()
             _state.update { it.copy(plan = plan, lastReport = report ?: it.lastReport) }
             report

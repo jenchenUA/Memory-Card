@@ -122,6 +122,16 @@ class SaveScannerTest {
     }
 
     @Test
+    fun `game first known from the cloud without a region gets it from the scanned file`() = runTest {
+        fs.addFile("RetroArch/saves/Metroid (USA).srm", "u")
+        val index = FakeIndex(mutableListOf(raSource))
+        // As SyncEngine creates it for a downloaded save: from cloud metadata, no region.
+        index.games["unknown:metroid"] = Game("unknown:metroid", ConsoleId.UNKNOWN, "Metroid")
+        scanner(index).scan()
+        assertEquals("USA", index.games.getValue("unknown:metroid").region)
+    }
+
+    @Test
     fun `saves of one game from different regions leave the game without a region`() = runTest {
         fs.addFile("RetroArch/saves/Metroid (USA).srm", "u").addFile("RetroArch/saves/Metroid (Europe).srm", "e")
         val index = FakeIndex(mutableListOf(raSource))

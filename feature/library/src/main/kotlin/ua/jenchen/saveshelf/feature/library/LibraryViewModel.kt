@@ -148,10 +148,10 @@ class LibraryViewModel @Inject constructor(
             add("$verb: $done")
             r.count(Outcome.SKIPPED_CONFLICT).takeIf { it > 0 }?.let { add("конфліктів: $it") }
             r.count(Outcome.SKIPPED_BUSY).takeIf { it > 0 }?.let { add("зайняті емулятором: $it") }
-            (r.count(Outcome.FAILED) + r.count(Outcome.SKIPPED_NO_TARGET)).takeIf { it > 0 }?.let { add("помилок: $it") }
+            r.count(Outcome.FAILED).takeIf { it > 0 }?.let { add("помилок: $it") }
         }
         message(parts.joinToString(" · "))
-        r.results.firstOrNull { it.outcome == Outcome.FAILED || it.outcome == Outcome.SKIPPED_NO_TARGET }?.message?.let { message(it) }
+        r.results.firstOrNull { it.outcome == Outcome.FAILED }?.message?.let { message(it) }
     }
 
     private fun message(text: String) {

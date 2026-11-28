@@ -221,6 +221,14 @@ private fun SyncSummary(state: LibraryUiState) {
         state.sync.cloudOnly.size.takeIf { it > 0 }?.let {
             Text(stringResource(R.string.library_cloud_only, it), style = MaterialTheme.typography.labelMedium)
         }
+        state.sync.cloudOnlyElsewhere.takeIf { it.isNotEmpty() }?.let { items ->
+            val emulators = items.mapNotNull { it.remote?.meta?.emulatorId }.distinct().joinToString(", ")
+            Text(
+                stringResource(R.string.library_cloud_elsewhere, items.size, emulators),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         state.sync.conflicts.size.takeIf { it > 0 }?.let {
             Text(stringResource(R.string.library_conflicts, it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
         }
