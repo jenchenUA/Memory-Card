@@ -17,8 +17,10 @@ class RoomSaveIndex @Inject constructor(
     override suspend fun unitsOf(sourceId: Long): List<SaveUnit> = units.bySource(sourceId).map { it.toModel() }
     override suspend fun game(gameKey: String): Game? = games.get(gameKey)?.toModel()
     override suspend fun upsertGame(game: Game) {
-        // Keep the art path written by the art module (stage 5).
-        games.upsert(game.toEntity(artPath = games.get(game.gameKey)?.artPath))
+        // Keep the art found by the art module — unless the title changed (e.g. a real name read
+        // from the save replaced a file name): then look for art again.
+        val existing = games.get(game.gameKey)
+        games.upsert(game.toEntity(artPath = existing?.artPath?.takeIf { existing.title == game.title }))
     }
     override suspend fun upsertUnit(unit: SaveUnit) = units.upsert(unit.toEntity())
     override suspend fun markMissing(saveIds: List<String>) = units.markMissing(saveIds)

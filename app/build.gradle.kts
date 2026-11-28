@@ -79,6 +79,7 @@ dependencies {
     implementation(projects.data.saves)
     implementation(projects.data.sync)
     implementation(projects.data.cloud)
+    implementation(projects.data.art)
     implementation(projects.feature.spike)
     implementation(projects.feature.setup)
     implementation(projects.feature.library)

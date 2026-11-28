@@ -2,6 +2,7 @@ package ua.jenchen.saveshelf.feature.library
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -18,6 +19,7 @@ import kotlinx.coroutines.launch
 import ua.jenchen.saveshelf.core.sync.SyncAction
 import ua.jenchen.saveshelf.core.sync.VersionGraph
 import ua.jenchen.saveshelf.core.sync.VersionMeta
+import ua.jenchen.saveshelf.data.art.ArtResolver
 import ua.jenchen.saveshelf.data.cloud.AuthorizeOutcome
 import ua.jenchen.saveshelf.data.cloud.DriveAuthException
 import ua.jenchen.saveshelf.data.cloud.DriveConnection
@@ -64,6 +66,7 @@ class LibraryViewModel @Inject constructor(
     private val library: SaveLibrary,
     private val sync: SyncRepository,
     private val auth: GoogleDriveAuth,
+    private val art: ArtResolver,
 ) : ViewModel() {
 
     private val conflict = MutableStateFlow<ConflictDetails?>(null)
@@ -83,12 +86,23 @@ class LibraryViewModel @Inject constructor(
 
     init { refresh() }
 
-    /** Rescan; when Drive is connected also refresh the sync badges. */
+    /** Rescan; when Drive is connected also refresh the sync badges. Then look for missing box art. */
     fun refresh() = launchSafely {
-        if (auth.connection.value is DriveConnection.Connected) {
-            sync.check()
-        } else {
-            library.scan().errors.forEach { message("${it.emulatorId} /${it.path}: ${it.error}") }
+        try {
+            if (auth.connection.value is DriveConnection.Connected) {
+                sync.check()
+            } else {
+                library.scan().errors.forEach { message("${it.emulatorId} /${it.path}: ${it.error}") }
+            }
+        } finally {
+            findArt()
+        }
+    }
+
+    /** Box art is a nicety: failures (offline, GitHub rate limit) are silent and retried next time. */
+    private fun findArt() {
+        viewModelScope.launch {
+            runCatching { art.resolveMissing() }.onFailure { Log.w("MemoryCard", "Box art lookup failed", it) }
         }
     }
 

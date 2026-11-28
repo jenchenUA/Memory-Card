@@ -263,6 +263,7 @@ private fun SaveTile(
                 kind = kind,
                 title = entry.game.title,
                 seed = entry.game.gameKey,
+                artUrl = entry.game.artUrl,
                 modifier = Modifier
                     .size(w, h)
                     .graphicsLayer {

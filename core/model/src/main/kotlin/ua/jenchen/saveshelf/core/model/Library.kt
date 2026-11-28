@@ -26,6 +26,8 @@ data class Game(
     val region: String? = null,
     /** Serial / title ID when known (ULUS10041, GMSE, R3ME…). */
     val titleId: String? = null,
+    /** Box art URL (libretro-thumbnails), when one was found. */
+    val artUrl: String? = null,
 )
 
 data class SaveUnit(

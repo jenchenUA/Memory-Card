@@ -38,6 +38,13 @@ interface GameDao {
 
     @Query("SELECT * FROM games WHERE gameKey = :gameKey")
     suspend fun get(gameKey: String): GameEntity?
+
+    @Query("SELECT * FROM games")
+    suspend fun all(): List<GameEntity>
+
+    /** Box art URL, or "none:<epoch day>" after a miss (see ArtResolver). */
+    @Query("UPDATE games SET artPath = :artPath WHERE gameKey = :gameKey")
+    suspend fun setArt(gameKey: String, artPath: String?)
 }
 
 data class LibraryRow(

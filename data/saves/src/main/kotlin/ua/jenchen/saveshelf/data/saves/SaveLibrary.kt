@@ -115,6 +115,6 @@ fun SaveUnit.toEntity() = SaveUnitEntity(
     fileCount, localHash, presentLocally, lastSyncedVersionId, status, scannedAt,
 )
 
-fun GameEntity.toModel() = Game(gameKey, console, title, region, titleId)
+fun GameEntity.toModel() = Game(gameKey, console, title, region, titleId, artPath?.takeUnless { it.startsWith("none:") })
 
 fun Game.toEntity(artPath: String? = null) = GameEntity(gameKey, console, title, region, titleId, artPath)
