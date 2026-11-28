@@ -45,6 +45,15 @@
     <string name="save_resume_sync">Синхронізувати знову</string>
     <string name="library_hidden">Приховано на цьому пристрої: %1$d</string>
     <string name="library_unhide">Повернути</string>
+    <string name="library_backups">Резервні копії</string>
+    <string name="library_privacy">Політика конфіденційності</string>
+    <string name="backups_title">Резервні копії</string>
+    <string name="backups_text">Перед кожною заміною чи видаленням файл копіюється в пам\'ять застосунку. Найновіша копія кожного збереження лишається завжди.</string>
+    <string name="backups_keep">Копій на збереження</string>
+    <string name="backups_days">Зберігати</string>
+    <string name="backups_days_value">%1$d дн.</string>
+    <string name="backups_usage">Зараз копій: %1$d (%2$s)</string>
+    <string name="backups_save">Зберегти</string>
     <string name="art_title">Обкладинки</string>
     <string name="art_no_key">Додай свій API-ключ SteamGridDB, щоб обкладинки шукались за назвою гри. Без ключа — лише обкладинки libretro для RetroArch, знайдені за назвою файлу ROM.</string>
     <string name="art_has_key">Ключ SteamGridDB збережено. Можна ввести новий або видалити.</string>

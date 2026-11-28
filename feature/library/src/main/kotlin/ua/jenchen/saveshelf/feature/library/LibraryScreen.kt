@@ -2,6 +2,7 @@ package ua.jenchen.saveshelf.feature.library
 
 import ua.jenchen.saveshelf.core.model.LibraryEntry
 import android.app.Activity
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarResult
@@ -107,6 +108,8 @@ fun LibraryRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var artDialog by remember { mutableStateOf(false) }
+    var backupDialog by remember { mutableStateOf(false) }
+    val uriHandler = LocalUriHandler.current
     val undoLabel = stringResource(R.string.delete_cancel)
     val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
         viewModel.onConsentResult(result.resultCode == Activity.RESULT_OK, result.data)
@@ -136,21 +139,32 @@ fun LibraryRoute(
             pull = viewModel::pull,
             openConflict = viewModel::openConflict,
             openArtSettings = { artDialog = true },
+            openBackups = { viewModel.loadBackupUsage(); backupDialog = true },
+            openPrivacy = { uriHandler.openUri(PRIVACY_URL) },
             delete = viewModel::delete,
             resumeSync = viewModel::resumeSync,
             unhideAll = viewModel::unhideAll,
         ),
     )
+    if (backupDialog) {
+        val policy by viewModel.backupPolicy.collectAsStateWithLifecycle()
+        val usage by viewModel.backupUsage.collectAsStateWithLifecycle()
+        MemoryCardTheme {
+            BackupDialog(policy, usage, onSave = { backupDialog = false; viewModel.setBackupPolicy(it) }, onDismiss = { backupDialog = false })
+        }
+    }
     if (artDialog) {
         val hasKey by viewModel.hasSteamGridDbKey.collectAsStateWithLifecycle()
-        ArtSettingsDialog(
-            hasKey = hasKey,
-            onSave = { artDialog = false; viewModel.saveSteamGridDbKey(it) },
-            onRemove = { artDialog = false; viewModel.removeSteamGridDbKey() },
-            onDismiss = { artDialog = false },
-        )
+        MemoryCardTheme {
+            ArtSettingsDialog(
+                hasKey = hasKey,
+                onSave = { artDialog = false; viewModel.saveSteamGridDbKey(it) },
+                onRemove = { artDialog = false; viewModel.removeSteamGridDbKey() },
+                onDismiss = { artDialog = false },
+            )
+        }
     }
-    state.conflict?.let { ConflictDialog(it, onChoice = viewModel::resolve, onDismiss = viewModel::dismissConflict) }
+    state.conflict?.let { MemoryCardTheme { ConflictDialog(it, onChoice = viewModel::resolve, onDismiss = viewModel::dismissConflict) } }
 
     // Android freezes a backgrounded app, which stalls a running sync when the screen turns off.
     // Until sync runs as background work (stage 7), keep the screen on while it runs.
@@ -162,6 +176,8 @@ fun LibraryRoute(
     }
 }
 
+private const val PRIVACY_URL = "https://github.com/jenchenUA/Memory-Card/blob/main/PRIVACY.md"
+
 class LibraryActions(
     val refresh: () -> Unit,
     val openSources: () -> Unit,
@@ -172,6 +188,8 @@ class LibraryActions(
     val pull: () -> Unit,
     val openConflict: (String) -> Unit,
     val openArtSettings: () -> Unit,
+    val openBackups: () -> Unit,
+    val openPrivacy: () -> Unit,
     val delete: (saveId: String, title: String, DeleteMode) -> Unit,
     val resumeSync: (saveId: String) -> Unit,
     val unhideAll: () -> Unit,
@@ -222,6 +240,7 @@ fun LibraryScreen(state: LibraryUiState, snackbar: SnackbarHostState, actions: L
                                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                                     DropdownMenuItem(text = { Text(stringResource(R.string.library_sources)) }, onClick = { menu = false; actions.openSources() })
                                     DropdownMenuItem(text = { Text(stringResource(R.string.library_art_settings)) }, onClick = { menu = false; actions.openArtSettings() })
+                                    DropdownMenuItem(text = { Text(stringResource(R.string.library_backups)) }, onClick = { menu = false; actions.openBackups() })
                                     DropdownMenuItem(text = { Text(stringResource(R.string.library_diagnostics)) }, onClick = { menu = false; actions.openDiagnostics() })
                                     if (companionDisplay != null) {
                                         DropdownMenuItem(
@@ -230,6 +249,7 @@ fun LibraryScreen(state: LibraryUiState, snackbar: SnackbarHostState, actions: L
                                             onClick = { menu = false; secondScreen = !secondScreen },
                                         )
                                     }
+                                    DropdownMenuItem(text = { Text(stringResource(R.string.library_privacy)) }, onClick = { menu = false; actions.openPrivacy() })
                                     if (connected) {
                                         DropdownMenuItem(text = { Text(stringResource(R.string.library_drive_disconnect)) }, onClick = { menu = false; actions.disconnectDrive() })
                                     }

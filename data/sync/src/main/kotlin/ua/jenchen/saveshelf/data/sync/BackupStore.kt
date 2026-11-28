@@ -7,6 +7,13 @@ import java.time.Clock
 
 data class Backup(val saveId: String, val createdAt: Long, val contentHash: String, val isFolder: Boolean, val sizeBytes: Long)
 
+/** How many backups to keep per save and for how long (the newest one is always kept). */
+data class BackupPolicy(val keepCount: Int = 5, val maxAgeDays: Int = 30) {
+    val maxAgeMs: Long get() = maxAgeDays * 24L * 60 * 60 * 1000
+}
+
+data class BackupUsage(val count: Int, val bytes: Long)
+
 /** Copies of local saves taken before anything overwrites them (design §7 safeguards). */
 interface BackupStore {
     /** Stores [packed] unless the newest backup of [saveId] already has the same content. */
@@ -16,18 +23,24 @@ interface BackupStore {
     suspend fun list(saveId: String): List<Backup>
 
     suspend fun read(backup: Backup): PackedSave
+
+    /** All backups on this device. */
+    suspend fun usage(): BackupUsage
+
+    /** Applies the current policy to every save now (after the user changed it). */
+    suspend fun pruneAll()
 }
 
 /**
  * Backups as plain files in the app's private storage: `<root>/<saveId>/<createdAt>_<hash>.<bin|zip>`.
- * Keeps the newest [keepCount] per save, and drops older ones past [maxAgeMs] — but never the newest.
+ * Keeps the newest [BackupPolicy.keepCount] per save and drops older ones past [BackupPolicy.maxAgeMs]
+ * — but never the newest, which may be the only copy of a deleted save.
  */
 class FileBackupStore(
     private val root: File,
     private val clock: Clock,
     private val io: CoroutineDispatcher,
-    private val keepCount: Int = 5,
-    private val maxAgeMs: Long = 30L * 24 * 60 * 60 * 1000,
+    private val policy: () -> BackupPolicy = { BackupPolicy() },
 ) : BackupStore {
 
     override suspend fun backup(saveId: String, packed: PackedSave): Backup = withContext(io) {
@@ -50,11 +63,26 @@ class FileBackupStore(
         PackedSave(fileOf(backup).readBytes(), backup.contentHash, backup.isFolder)
     }
 
-    private fun prune(saveId: String) {
+    override suspend fun usage(): BackupUsage = withContext(io) {
+        val all = root.listFiles().orEmpty().filter { it.isDirectory }.flatMap { dir -> dir.listFiles().orEmpty().filter { NAME.matches(it.name) } }
+        BackupUsage(all.size, all.sumOf { it.length() })
+    }
+
+    override suspend fun pruneAll() = withContext(io) {
+        root.listFiles().orEmpty().filter { it.isDirectory }.forEach { dir -> pruneDir(dir.name) }
+    }
+
+    private fun prune(saveId: String) = pruneDir(safe(saveId))
+
+    private fun pruneDir(dirName: String) {
         val now = clock.millis()
-        entries(saveId).drop(1).forEachIndexed { i, b ->
-            if (i + 1 >= keepCount || now - b.createdAt > maxAgeMs) fileOf(b).delete()
-        }
+        val p = policy()
+        File(root, dirName).listFiles().orEmpty().mapNotNull { f -> NAME.matchEntire(f.name)?.let { f to it.groupValues[1].toLong() } }
+            .sortedByDescending { it.second }
+            .drop(1)
+            .forEachIndexed { i, (file, createdAt) ->
+                if (i + 1 >= p.keepCount || now - createdAt > p.maxAgeMs) file.delete()
+            }
     }
 
     private fun entries(saveId: String): List<Backup> =

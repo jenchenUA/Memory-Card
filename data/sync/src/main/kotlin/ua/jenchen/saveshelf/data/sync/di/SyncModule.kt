@@ -14,6 +14,7 @@ import ua.jenchen.saveshelf.core.files.IoDispatcher
 import ua.jenchen.saveshelf.core.sync.CloudProvider
 import ua.jenchen.saveshelf.data.saves.IdGenerator
 import ua.jenchen.saveshelf.data.sync.SyncEngine
+import ua.jenchen.saveshelf.data.sync.BackupSettings
 import ua.jenchen.saveshelf.data.sync.BackupStore
 import ua.jenchen.saveshelf.data.sync.DeviceIdentity
 import ua.jenchen.saveshelf.data.sync.FileBackupStore
@@ -37,8 +38,12 @@ abstract class SyncModule {
     companion object {
         @Provides
         @Singleton
-        fun backupStore(@ApplicationContext context: Context, clock: Clock, @IoDispatcher io: CoroutineDispatcher): BackupStore =
-            FileBackupStore(File(context.filesDir, "backups"), clock, io)
+        fun backupStore(
+            @ApplicationContext context: Context,
+            clock: Clock,
+            @IoDispatcher io: CoroutineDispatcher,
+            settings: BackupSettings,
+        ): BackupStore = FileBackupStore(File(context.filesDir, "backups"), clock, io) { settings.policy.value }
 
         /**
          * "AYN Odin3 · 1a2b3c4d": readable in the conflict dialog, unique per installation (a random

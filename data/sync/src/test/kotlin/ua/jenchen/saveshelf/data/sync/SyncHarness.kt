@@ -33,6 +33,8 @@ class MemoryBackups : BackupStore {
         Backup(saveId, all.size.toLong(), packed.contentHash, packed.isFolder, packed.bytes.size.toLong()).also { all += it to packed }
     override suspend fun list(saveId: String) = all.map { it.first }.filter { it.saveId == saveId }.reversed()
     override suspend fun read(backup: Backup) = all.first { it.first == backup }.second
+    override suspend fun usage() = BackupUsage(all.size, all.sumOf { it.second.bytes.size.toLong() })
+    override suspend fun pruneAll() = Unit
 }
 
 /**

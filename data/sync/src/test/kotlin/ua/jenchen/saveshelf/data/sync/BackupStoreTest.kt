@@ -21,7 +21,9 @@ class BackupStoreTest {
         override fun withZone(zone: java.time.ZoneId?) = this
         override fun instant(): Instant = Instant.ofEpochMilli(now)
     }
-    private fun store() = FileBackupStore(tmp.root, clock, Dispatchers.Unconfined, keepCount = 3, maxAgeMs = 10_000)
+    private var policy = BackupPolicy(keepCount = 3, maxAgeDays = 1)
+    private val day = 24L * 60 * 60 * 1000
+    private fun store() = FileBackupStore(tmp.root, clock, Dispatchers.Unconfined) { policy }
     private fun packed(s: String) = PackedSave(s.toByteArray(), ContentHasher.sha256(s.toByteArray()), isFolder = false)
 
     @Test
@@ -48,11 +50,25 @@ class BackupStoreTest {
         listOf("a", "b", "c", "d").forEach { store.backup("s1", packed(it)); now += 1 }
         assertEquals(listOf("d", "c", "b").map { packed(it).contentHash }, store.list("s1").map { it.contentHash })
 
-        now += 60_000
+        now += 2 * day
         store.backup("s2", packed("only"))
-        now += 60_000
+        now += 2 * day
         store.backup("s1", packed("e"))
         assertEquals(listOf(packed("e").contentHash), store.list("s1").map { it.contentHash })
         assertEquals(1, store.list("s2").size)
+    }
+
+    @Test
+    fun `a stricter policy applies to every save at once`() = runTest {
+        val store = store()
+        listOf("a", "b", "c").forEach { store.backup("s1", packed(it)); now += 1 }
+        listOf("x", "y").forEach { store.backup("s2", packed(it)); now += 1 }
+        assertEquals(5, store.usage().count)
+
+        policy = BackupPolicy(keepCount = 1, maxAgeDays = 30)
+        store.pruneAll()
+        assertEquals(listOf(packed("c").contentHash), store.list("s1").map { it.contentHash })
+        assertEquals(listOf(packed("y").contentHash), store.list("s2").map { it.contentHash })
+        assertEquals(2, store.usage().count)
     }
 }

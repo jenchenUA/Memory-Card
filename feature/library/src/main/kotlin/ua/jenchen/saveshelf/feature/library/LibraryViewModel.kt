@@ -29,6 +29,10 @@ import ua.jenchen.saveshelf.data.cloud.DriveConnection
 import ua.jenchen.saveshelf.data.cloud.GoogleDriveAuth
 import ua.jenchen.saveshelf.data.saves.SaveLibrary
 import ua.jenchen.saveshelf.data.saves.ScanReport
+import ua.jenchen.saveshelf.data.sync.BackupPolicy
+import ua.jenchen.saveshelf.data.sync.BackupSettings
+import ua.jenchen.saveshelf.data.sync.BackupStore
+import ua.jenchen.saveshelf.data.sync.BackupUsage
 import ua.jenchen.saveshelf.data.sync.ConflictChoice
 import ua.jenchen.saveshelf.data.sync.DeleteMode
 import ua.jenchen.saveshelf.data.sync.Deletion
@@ -77,7 +81,22 @@ class LibraryViewModel @Inject constructor(
     private val art: ArtResolver,
     private val artSettings: ArtSettings,
     private val steamGridDb: SteamGridDb,
+    private val backupSettings: BackupSettings,
+    private val backups: BackupStore,
 ) : ViewModel() {
+
+    val backupPolicy: StateFlow<BackupPolicy> = backupSettings.policy
+    private val _backupUsage = MutableStateFlow<BackupUsage?>(null)
+    val backupUsage: StateFlow<BackupUsage?> = _backupUsage
+
+    fun loadBackupUsage() = launchSafely { _backupUsage.value = backups.usage() }
+
+    fun setBackupPolicy(policy: BackupPolicy) = launchSafely {
+        backupSettings.set(policy)
+        backups.pruneAll()
+        _backupUsage.value = backups.usage()
+        message("Збережено: до ${policy.keepCount} копій, ${policy.maxAgeDays} дн.")
+    }
 
     val hasSteamGridDbKey: StateFlow<Boolean> = artSettings.hasKey
 
