@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Carpetas de partidas</string>
+    <string name="setup_intro">Elige qué carpetas de emuladores debe seguir Memory Card. Solo «Descargar» escribe en ellas, siempre después de una copia de seguridad; nunca se elimina nada.</string>
+    <string name="setup_refresh">Actualizar</string>
+    <string name="setup_save">Guardar y escanear (%1$d)</string>
+    <string name="setup_all_files_needed">Las carpetas de Android/data (Dolphin y otros) necesitan «Acceso a todos los archivos».</string>
+    <string name="setup_grant">Permitir</string>
+    <string name="setup_no_emulators">No se encontró ningún emulador compatible. Instala RetroArch, PPSSPP, Dolphin… y toca «Actualizar».</string>
+    <string name="setup_found">Encontradas: %1$d</string>
+    <string name="setup_empty">La carpeta existe, pero aún no tiene partidas</string>
+    <string name="setup_unreachable">No accesible</string>
+    <string name="setup_grant_folder">Permitir acceso a la carpeta</string>
+    <string name="setup_add_folder">Añadir una carpeta manualmente</string>
+    <string name="setup_kind_title">¿Qué hay en /%1$s?</string>
+    <string name="setup_kind_battery">Archivos de guardado (.srm, .sav…)</string>
+    <string name="setup_kind_memory_card">Tarjetas de memoria (.mcd, .gci, .ps2…)</string>
+    <string name="setup_kind_folder">Carpetas de juegos (PSP SAVEDATA, títulos de Wii…)</string>
+    <string name="setup_cancel">Cancelar</string>
+    <string name="setup_states_hint">Los save states dependen de la versión del emulador, así que no se siguen por defecto.</string>
+    <string name="setup_via">mediante %1$s</string>
+    <string name="setup_reason_missing">sin carpeta</string>
+    <string name="setup_reason_needs_access">necesita acceso</string>
+    <string name="setup_msg_grant_failed">No se pudo conservar el acceso: %1$s</string>
+    <string name="setup_msg_pick_storage">Elige una carpeta del almacenamiento interno o de la tarjeta SD</string>
+    <string name="setup_msg_added_unreadable">La carpeta se añadió, pero no se pudo leer</string>
+    <string name="setup_msg_added">/%1$s añadida: %2$d partidas</string>
+    <string name="setup_msg_save_failed">No se pudo guardar: %1$s</string>
+</resources>

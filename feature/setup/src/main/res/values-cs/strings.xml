@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Složky s uloženými hrami</string>
+    <string name="setup_intro">Vyberte, které složky emulátorů má Memory Card sledovat. Zapisuje do nich jen „Stáhnout“, vždy po záloze; nic se nemaže.</string>
+    <string name="setup_refresh">Obnovit</string>
+    <string name="setup_save">Uložit a skenovat (%1$d)</string>
+    <string name="setup_all_files_needed">Složky v Android/data (Dolphin a další) potřebují „Přístup ke všem souborům“.</string>
+    <string name="setup_grant">Povolit</string>
+    <string name="setup_no_emulators">Nebyl nalezen žádný podporovaný emulátor. Nainstalujte RetroArch, PPSSPP, Dolphin… a klepněte na „Obnovit“.</string>
+    <string name="setup_found">Nalezeno: %1$d</string>
+    <string name="setup_empty">Složka existuje, ale zatím v ní nejsou uložené hry</string>
+    <string name="setup_unreachable">Nedostupné</string>
+    <string name="setup_grant_folder">Povolit přístup ke složce</string>
+    <string name="setup_add_folder">Přidat složku ručně</string>
+    <string name="setup_kind_title">Co je v /%1$s?</string>
+    <string name="setup_kind_battery">Soubory uložených her (.srm, .sav…)</string>
+    <string name="setup_kind_memory_card">Paměťové karty (.mcd, .gci, .ps2…)</string>
+    <string name="setup_kind_folder">Složky her (PSP SAVEDATA, tituly Wii…)</string>
+    <string name="setup_cancel">Zrušit</string>
+    <string name="setup_states_hint">Save states závisí na verzi emulátoru, proto se ve výchozím nastavení nesledují.</string>
+    <string name="setup_via">přes %1$s</string>
+    <string name="setup_reason_missing">složka chybí</string>
+    <string name="setup_reason_needs_access">je potřeba přístup</string>
+    <string name="setup_msg_grant_failed">Přístup se nepodařilo zachovat: %1$s</string>
+    <string name="setup_msg_pick_storage">Vyberte složku ve vnitřním úložišti nebo na SD kartě</string>
+    <string name="setup_msg_added_unreadable">Složka byla přidána, ale nepodařilo se ji přečíst</string>
+    <string name="setup_msg_added">Přidáno /%1$s: uložených her %2$d</string>
+    <string name="setup_msg_save_failed">Uložení se nezdařilo: %1$s</string>
+</resources>

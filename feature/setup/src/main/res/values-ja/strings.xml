@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">セーブフォルダ</string>
+    <string name="setup_intro">Memory Card が追跡するエミュレータのフォルダを選んでください。書き込むのは「ダウンロード」のときだけで、必ず事前にバックアップします。何も削除しません。</string>
+    <string name="setup_refresh">更新</string>
+    <string name="setup_save">保存してスキャン（%1$d）</string>
+    <string name="setup_all_files_needed">Android/data 内のフォルダ（Dolphin など）には「すべてのファイルへのアクセス」が必要です。</string>
+    <string name="setup_grant">許可</string>
+    <string name="setup_no_emulators">対応するエミュレータが見つかりません。RetroArch、PPSSPP、Dolphin… をインストールして「更新」をタップしてください。</string>
+    <string name="setup_found">検出：%1$d</string>
+    <string name="setup_empty">フォルダはありますが、まだセーブがありません</string>
+    <string name="setup_unreachable">アクセスできません</string>
+    <string name="setup_grant_folder">フォルダへのアクセスを許可</string>
+    <string name="setup_add_folder">フォルダを手動で追加</string>
+    <string name="setup_kind_title">/%1$s には何がありますか？</string>
+    <string name="setup_kind_battery">セーブファイル（.srm、.sav…）</string>
+    <string name="setup_kind_memory_card">メモリーカード（.mcd、.gci、.ps2…）</string>
+    <string name="setup_kind_folder">ゲームフォルダ（PSP SAVEDATA、Wii タイトル…）</string>
+    <string name="setup_cancel">キャンセル</string>
+    <string name="setup_states_hint">ステートセーブはエミュレータのバージョンに依存するため、既定では追跡しません。</string>
+    <string name="setup_via">%1$s 経由</string>
+    <string name="setup_reason_missing">フォルダなし</string>
+    <string name="setup_reason_needs_access">アクセスが必要</string>
+    <string name="setup_msg_grant_failed">アクセス権を保存できませんでした：%1$s</string>
+    <string name="setup_msg_pick_storage">内部ストレージまたは SD カードのフォルダを選んでください</string>
+    <string name="setup_msg_added_unreadable">フォルダを追加しましたが、読み取れませんでした</string>
+    <string name="setup_msg_added">/%1$s を追加：セーブ %2$d 件</string>
+    <string name="setup_msg_save_failed">保存できませんでした：%1$s</string>
+</resources>

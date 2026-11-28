@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Папкі захаванняў</string>
+    <string name="setup_intro">Выберыце, якія папкі эмулятараў Memory Card мае адсочваць. Запісвае ў іх толькі «Забраць» — і заўсёды з рэзервовай копіяй; нічога не выдаляе.</string>
+    <string name="setup_refresh">Абнавіць</string>
+    <string name="setup_save">Захаваць і сканаваць (%1$d)</string>
+    <string name="setup_all_files_needed">Для папак у Android/data (Dolphin і інш.) патрэбны «Доступ да ўсіх файлаў».</string>
+    <string name="setup_grant">Дазволіць</string>
+    <string name="setup_no_emulators">Не знойдзена ніводнага падтрымліванага эмулятара. Усталюйце RetroArch, PPSSPP, Dolphin… і націсніце «Абнавіць».</string>
+    <string name="setup_found">Знойдзена: %1$d</string>
+    <string name="setup_empty">Папка ёсць, захаванняў пакуль няма</string>
+    <string name="setup_unreachable">Недаступна</string>
+    <string name="setup_grant_folder">Дазволіць доступ да папкі</string>
+    <string name="setup_add_folder">Дадаць папку ўручную</string>
+    <string name="setup_kind_title">Што ляжыць у /%1$s?</string>
+    <string name="setup_kind_battery">Файлы захаванняў (.srm, .sav…)</string>
+    <string name="setup_kind_memory_card">Карты памяці (.mcd, .gci, .ps2…)</string>
+    <string name="setup_kind_folder">Папкі гульняў (PSP SAVEDATA, Wii title…)</string>
+    <string name="setup_cancel">Скасаваць</string>
+    <string name="setup_states_hint">Save states залежаць ад версіі эмулятара — па змаўчанні не адсочваем.</string>
+    <string name="setup_via">праз %1$s</string>
+    <string name="setup_reason_missing">папкі няма</string>
+    <string name="setup_reason_needs_access">патрэбны доступ</string>
+    <string name="setup_msg_grant_failed">Не ўдалося захаваць доступ: %1$s</string>
+    <string name="setup_msg_pick_storage">Выберыце папку ва ўнутранай памяці або на SD-карце</string>
+    <string name="setup_msg_added_unreadable">Папку дададзена, але прачытаць яе не ўдалося</string>
+    <string name="setup_msg_added">Дададзена /%1$s: захаванняў %2$d</string>
+    <string name="setup_msg_save_failed">Не ўдалося захаваць: %1$s</string>
+</resources>

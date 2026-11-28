@@ -9,9 +9,9 @@ plugins {
 android {
     namespace = "ua.jenchen.saveshelf"
 
-    // English (default) and Ukrainian only, so library strings never show in a third language.
+    // Only the languages the app is translated into, so library strings never mix in a third one.
     androidResources {
-        localeFilters += listOf("en", "uk")
+        localeFilters += listOf("en", "uk", "de", "fr", "es", "pt", "it", "pl", "cs", "ro", "be", "ja", "zh")
     }
 
     defaultConfig {

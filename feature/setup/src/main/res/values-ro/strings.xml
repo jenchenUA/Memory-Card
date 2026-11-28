@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Dosare cu salvări</string>
+    <string name="setup_intro">Alege ce dosare ale emulatoarelor să urmărească Memory Card. Doar „Descarcă” scrie în ele, mereu după o copie de rezervă; nu se șterge nimic.</string>
+    <string name="setup_refresh">Reîmprospătează</string>
+    <string name="setup_save">Salvează și scanează (%1$d)</string>
+    <string name="setup_all_files_needed">Dosarele din Android/data (Dolphin și altele) au nevoie de „Acces la toate fișierele”.</string>
+    <string name="setup_grant">Permite</string>
+    <string name="setup_no_emulators">Nu s-a găsit niciun emulator acceptat. Instalează RetroArch, PPSSPP, Dolphin… și atinge „Reîmprospătează”.</string>
+    <string name="setup_found">Găsite: %1$d</string>
+    <string name="setup_empty">Dosarul există, dar nu are încă salvări</string>
+    <string name="setup_unreachable">Inaccesibil</string>
+    <string name="setup_grant_folder">Permite accesul la dosar</string>
+    <string name="setup_add_folder">Adaugă manual un dosar</string>
+    <string name="setup_kind_title">Ce se află în /%1$s?</string>
+    <string name="setup_kind_battery">Fișiere de salvare (.srm, .sav…)</string>
+    <string name="setup_kind_memory_card">Carduri de memorie (.mcd, .gci, .ps2…)</string>
+    <string name="setup_kind_folder">Dosare de jocuri (PSP SAVEDATA, titluri Wii…)</string>
+    <string name="setup_cancel">Anulează</string>
+    <string name="setup_states_hint">Save states depind de versiunea emulatorului, așa că nu sunt urmărite implicit.</string>
+    <string name="setup_via">prin %1$s</string>
+    <string name="setup_reason_missing">nu există dosar</string>
+    <string name="setup_reason_needs_access">necesită acces</string>
+    <string name="setup_msg_grant_failed">Accesul nu a putut fi păstrat: %1$s</string>
+    <string name="setup_msg_pick_storage">Alege un dosar din memoria internă sau de pe cardul SD</string>
+    <string name="setup_msg_added_unreadable">Dosarul a fost adăugat, dar nu a putut fi citit</string>
+    <string name="setup_msg_added">Adăugat /%1$s: %2$d salvări</string>
+    <string name="setup_msg_save_failed">Salvarea a eșuat: %1$s</string>
+</resources>

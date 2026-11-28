@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Cartelle dei salvataggi</string>
+    <string name="setup_intro">Scegli quali cartelle degli emulatori deve seguire Memory Card. Solo “Scarica” vi scrive, sempre dopo un backup; non viene eliminato nulla.</string>
+    <string name="setup_refresh">Aggiorna</string>
+    <string name="setup_save">Salva e scansiona (%1$d)</string>
+    <string name="setup_all_files_needed">Le cartelle in Android/data (Dolphin e altri) richiedono “Accesso a tutti i file”.</string>
+    <string name="setup_grant">Consenti</string>
+    <string name="setup_no_emulators">Nessun emulatore supportato trovato. Installa RetroArch, PPSSPP, Dolphin… e tocca “Aggiorna”.</string>
+    <string name="setup_found">Trovati: %1$d</string>
+    <string name="setup_empty">La cartella esiste ma non ha ancora salvataggi</string>
+    <string name="setup_unreachable">Non raggiungibile</string>
+    <string name="setup_grant_folder">Consenti l\'accesso alla cartella</string>
+    <string name="setup_add_folder">Aggiungi una cartella a mano</string>
+    <string name="setup_kind_title">Cosa c\'è in /%1$s?</string>
+    <string name="setup_kind_battery">File di salvataggio (.srm, .sav…)</string>
+    <string name="setup_kind_memory_card">Memory card (.mcd, .gci, .ps2…)</string>
+    <string name="setup_kind_folder">Cartelle dei giochi (PSP SAVEDATA, titoli Wii…)</string>
+    <string name="setup_cancel">Annulla</string>
+    <string name="setup_states_hint">I save state dipendono dalla versione dell\'emulatore, quindi non vengono seguiti per impostazione predefinita.</string>
+    <string name="setup_via">tramite %1$s</string>
+    <string name="setup_reason_missing">nessuna cartella</string>
+    <string name="setup_reason_needs_access">serve l\'accesso</string>
+    <string name="setup_msg_grant_failed">Impossibile mantenere l\'accesso: %1$s</string>
+    <string name="setup_msg_pick_storage">Scegli una cartella nella memoria interna o sulla scheda SD</string>
+    <string name="setup_msg_added_unreadable">La cartella è stata aggiunta, ma non è stato possibile leggerla</string>
+    <string name="setup_msg_added">/%1$s aggiunta: %2$d salvataggi</string>
+    <string name="setup_msg_save_failed">Salvataggio non riuscito: %1$s</string>
+</resources>

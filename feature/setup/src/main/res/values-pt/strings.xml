@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Pastas de saves</string>
+    <string name="setup_intro">Escolha quais pastas de emuladores o Memory Card deve acompanhar. Só “Baixar” grava nelas, sempre depois de um backup; nada é excluído.</string>
+    <string name="setup_refresh">Atualizar</string>
+    <string name="setup_save">Salvar e analisar (%1$d)</string>
+    <string name="setup_all_files_needed">As pastas em Android/data (Dolphin e outros) precisam de “Acesso a todos os arquivos”.</string>
+    <string name="setup_grant">Permitir</string>
+    <string name="setup_no_emulators">Nenhum emulador compatível encontrado. Instale RetroArch, PPSSPP, Dolphin… e toque em “Atualizar”.</string>
+    <string name="setup_found">Encontrados: %1$d</string>
+    <string name="setup_empty">A pasta existe, mas ainda não tem saves</string>
+    <string name="setup_unreachable">Inacessível</string>
+    <string name="setup_grant_folder">Permitir acesso à pasta</string>
+    <string name="setup_add_folder">Adicionar uma pasta manualmente</string>
+    <string name="setup_kind_title">O que há em /%1$s?</string>
+    <string name="setup_kind_battery">Arquivos de save (.srm, .sav…)</string>
+    <string name="setup_kind_memory_card">Cartões de memória (.mcd, .gci, .ps2…)</string>
+    <string name="setup_kind_folder">Pastas de jogos (PSP SAVEDATA, títulos de Wii…)</string>
+    <string name="setup_cancel">Cancelar</string>
+    <string name="setup_states_hint">Save states dependem da versão do emulador, por isso não são acompanhados por padrão.</string>
+    <string name="setup_via">via %1$s</string>
+    <string name="setup_reason_missing">sem pasta</string>
+    <string name="setup_reason_needs_access">precisa de acesso</string>
+    <string name="setup_msg_grant_failed">Não foi possível manter o acesso: %1$s</string>
+    <string name="setup_msg_pick_storage">Escolha uma pasta no armazenamento interno ou no cartão SD</string>
+    <string name="setup_msg_added_unreadable">A pasta foi adicionada, mas não foi possível lê-la</string>
+    <string name="setup_msg_added">/%1$s adicionada: %2$d saves</string>
+    <string name="setup_msg_save_failed">Não foi possível salvar: %1$s</string>
+</resources>

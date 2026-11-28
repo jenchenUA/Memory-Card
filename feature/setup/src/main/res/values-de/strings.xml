@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Spielstand-Ordner</string>
+    <string name="setup_intro">Wähle, welche Emulator-Ordner Memory Card verfolgen soll. Nur „Herunterladen“ schreibt hinein, immer nach einer Sicherung; nichts wird gelöscht.</string>
+    <string name="setup_refresh">Aktualisieren</string>
+    <string name="setup_save">Speichern und scannen (%1$d)</string>
+    <string name="setup_all_files_needed">Ordner in Android/data (Dolphin u. a.) brauchen „Zugriff auf alle Dateien“.</string>
+    <string name="setup_grant">Erlauben</string>
+    <string name="setup_no_emulators">Kein unterstützter Emulator gefunden. Installiere RetroArch, PPSSPP, Dolphin… und tippe auf „Aktualisieren“.</string>
+    <string name="setup_found">Gefunden: %1$d</string>
+    <string name="setup_empty">Der Ordner existiert, hat aber noch keine Spielstände</string>
+    <string name="setup_unreachable">Nicht erreichbar</string>
+    <string name="setup_grant_folder">Ordnerzugriff erlauben</string>
+    <string name="setup_add_folder">Ordner manuell hinzufügen</string>
+    <string name="setup_kind_title">Was liegt in /%1$s?</string>
+    <string name="setup_kind_battery">Spielstand-Dateien (.srm, .sav…)</string>
+    <string name="setup_kind_memory_card">Memory Cards (.mcd, .gci, .ps2…)</string>
+    <string name="setup_kind_folder">Spielordner (PSP SAVEDATA, Wii-Titel…)</string>
+    <string name="setup_cancel">Abbrechen</string>
+    <string name="setup_states_hint">Save States hängen von der Emulator-Version ab und werden daher standardmäßig nicht verfolgt.</string>
+    <string name="setup_via">über %1$s</string>
+    <string name="setup_reason_missing">kein Ordner</string>
+    <string name="setup_reason_needs_access">Zugriff nötig</string>
+    <string name="setup_msg_grant_failed">Zugriff konnte nicht gespeichert werden: %1$s</string>
+    <string name="setup_msg_pick_storage">Wähle einen Ordner im internen Speicher oder auf der SD-Karte</string>
+    <string name="setup_msg_added_unreadable">Der Ordner wurde hinzugefügt, konnte aber nicht gelesen werden</string>
+    <string name="setup_msg_added">/%1$s hinzugefügt: %2$d Spielstände</string>
+    <string name="setup_msg_save_failed">Speichern fehlgeschlagen: %1$s</string>
+</resources>

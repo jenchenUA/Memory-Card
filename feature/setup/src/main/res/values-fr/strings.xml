@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Dossiers de sauvegardes</string>
+    <string name="setup_intro">Choisissez les dossiers d\'émulateurs que Memory Card doit suivre. Seul « Récupérer » y écrit, toujours après une copie de secours ; rien n\'est supprimé.</string>
+    <string name="setup_refresh">Actualiser</string>
+    <string name="setup_save">Enregistrer et analyser (%1$d)</string>
+    <string name="setup_all_files_needed">Les dossiers dans Android/data (Dolphin, etc.) nécessitent « Accès à tous les fichiers ».</string>
+    <string name="setup_grant">Autoriser</string>
+    <string name="setup_no_emulators">Aucun émulateur pris en charge trouvé. Installez RetroArch, PPSSPP, Dolphin… et touchez « Actualiser ».</string>
+    <string name="setup_found">Trouvées : %1$d</string>
+    <string name="setup_empty">Le dossier existe mais ne contient pas encore de sauvegardes</string>
+    <string name="setup_unreachable">Inaccessible</string>
+    <string name="setup_grant_folder">Autoriser l\'accès au dossier</string>
+    <string name="setup_add_folder">Ajouter un dossier manuellement</string>
+    <string name="setup_kind_title">Que contient /%1$s ?</string>
+    <string name="setup_kind_battery">Fichiers de sauvegarde (.srm, .sav…)</string>
+    <string name="setup_kind_memory_card">Cartes mémoire (.mcd, .gci, .ps2…)</string>
+    <string name="setup_kind_folder">Dossiers de jeux (PSP SAVEDATA, titres Wii…)</string>
+    <string name="setup_cancel">Annuler</string>
+    <string name="setup_states_hint">Les save states dépendent de la version de l\'émulateur ; ils ne sont donc pas suivis par défaut.</string>
+    <string name="setup_via">via %1$s</string>
+    <string name="setup_reason_missing">pas de dossier</string>
+    <string name="setup_reason_needs_access">accès requis</string>
+    <string name="setup_msg_grant_failed">Impossible de conserver l\'accès : %1$s</string>
+    <string name="setup_msg_pick_storage">Choisissez un dossier dans la mémoire interne ou sur la carte SD</string>
+    <string name="setup_msg_added_unreadable">Le dossier a été ajouté, mais il n\'a pas pu être lu</string>
+    <string name="setup_msg_added">/%1$s ajouté : %2$d sauvegardes</string>
+    <string name="setup_msg_save_failed">Échec de l\'enregistrement : %1$s</string>
+</resources>

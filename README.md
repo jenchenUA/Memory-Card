@@ -14,7 +14,7 @@ _Working name of the project: SaveShelf (repository history, `applicationId` `ua
 - **Covers.** From [SteamGridDB](https://www.steamgriddb.com) with your own free API key (the first-run wizard explains how to get one, with a QR code for your phone), or from libretro-thumbnails without a key.
 - **Handhelds first.** Full gamepad / D-pad control, layouts for wide, square and tall screens, and dual-screen support on the **AYN Thor**: the save grid on the top screen, the selected save and the sync buttons on the bottom one.
 - **Private.** The app only sees its own hidden folder in Drive (`drive.appdata` scope). No servers of ours, no ads, no analytics. See the [privacy policy](PRIVACY.md).
-- **English and Ukrainian.**
+- **13 languages:** English, Ukrainian, Belarusian, Chinese (Simplified), Czech, French, German, Italian, Japanese, Polish, Portuguese, Romanian, Spanish. Android 13+ lets you pick the app language separately in its settings.
 
 ## Supported emulators
 

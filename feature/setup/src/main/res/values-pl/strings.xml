@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Foldery zapisów</string>
+    <string name="setup_intro">Wybierz, które foldery emulatorów ma śledzić Memory Card. Zapisuje w nich tylko „Pobierz”, zawsze po wykonaniu kopii zapasowej; nic nie jest usuwane.</string>
+    <string name="setup_refresh">Odśwież</string>
+    <string name="setup_save">Zapisz i skanuj (%1$d)</string>
+    <string name="setup_all_files_needed">Foldery w Android/data (Dolphin i inne) wymagają „Dostępu do wszystkich plików”.</string>
+    <string name="setup_grant">Zezwól</string>
+    <string name="setup_no_emulators">Nie znaleziono obsługiwanego emulatora. Zainstaluj RetroArch, PPSSPP, Dolphin… i dotknij „Odśwież”.</string>
+    <string name="setup_found">Znaleziono: %1$d</string>
+    <string name="setup_empty">Folder istnieje, ale nie ma jeszcze zapisów</string>
+    <string name="setup_unreachable">Niedostępny</string>
+    <string name="setup_grant_folder">Zezwól na dostęp do folderu</string>
+    <string name="setup_add_folder">Dodaj folder ręcznie</string>
+    <string name="setup_kind_title">Co jest w /%1$s?</string>
+    <string name="setup_kind_battery">Pliki zapisów (.srm, .sav…)</string>
+    <string name="setup_kind_memory_card">Karty pamięci (.mcd, .gci, .ps2…)</string>
+    <string name="setup_kind_folder">Foldery gier (PSP SAVEDATA, tytuły Wii…)</string>
+    <string name="setup_cancel">Anuluj</string>
+    <string name="setup_states_hint">Save states zależą od wersji emulatora, więc domyślnie nie są śledzone.</string>
+    <string name="setup_via">przez %1$s</string>
+    <string name="setup_reason_missing">brak folderu</string>
+    <string name="setup_reason_needs_access">potrzebny dostęp</string>
+    <string name="setup_msg_grant_failed">Nie udało się zachować dostępu: %1$s</string>
+    <string name="setup_msg_pick_storage">Wybierz folder w pamięci wewnętrznej lub na karcie SD</string>
+    <string name="setup_msg_added_unreadable">Folder dodano, ale nie udało się go odczytać</string>
+    <string name="setup_msg_added">Dodano /%1$s: zapisów %2$d</string>
+    <string name="setup_msg_save_failed">Nie udało się zapisać: %1$s</string>
+</resources>
