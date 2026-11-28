@@ -54,7 +54,7 @@ APK також можна завантажити вручну зі сторін�
 19:87:58:7F:00:D2:2B:DD:17:23:B8:B7:6F:3E:BE:13:F2:5D:8C:CD:08:58:E4:E0:F1:F4:21:E5:91:94:F0:6A
 ```
 
-Релізи публікує GitHub Actions ([release.yml](.github/workflows/release.yml)) за тегом `vX.Y.Z`.
+[Політика конфіденційності](PRIVACY.md) · Релізи публікує GitHub Actions ([release.yml](.github/workflows/release.yml)) за тегом `vX.Y.Z`.
 
 ## Як пройти spike на пристрої
 
