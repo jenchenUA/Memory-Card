@@ -5,7 +5,7 @@
     <string name="spike_export">Export report</string>
     <string name="spike_share_chooser">Send the spike report</string>
     <string name="spike_device">Device</string>
-    <string name="spike_device_line">%1$s %2$s · Android %3$s (API %4$d)</string>
+    <string name="spike_device_line" translatable="false">%1$s %2$s · Android %3$s (API %4$d)</string>
     <string name="spike_build_line">Build %1$s · %2$s</string>
     <string name="spike_access_methods">Access methods</string>
     <string name="spike_access_available">Available</string>
@@ -15,7 +15,7 @@
     <string name="spike_installed_header">Installed emulators (%1$d)</string>
     <string name="spike_none_installed">No emulator from the catalog was found. Install at least one (RetroArch, PPSSPP…) and tap “Refresh”.</string>
     <string name="spike_not_installed_header">From the catalog, not installed (%1$d)</string>
-    <string name="spike_package_line">%1$s · v%2$s</string>
+    <string name="spike_package_line" translatable="false">%1$s · v%2$s</string>
     <string name="spike_config_read">Config read: %1$s</string>
     <string name="spike_grant_folder">Grant access to this folder</string>
     <string name="spike_verified">checked</string>
@@ -23,15 +23,13 @@
     <string name="spike_origin_config">from config</string>
     <string name="spike_origin_user">set manually</string>
     <string name="spike_root_shared">shared storage</string>
-    <string name="spike_root_app">Android/data</string>
+    <string name="spike_root_app" translatable="false">Android/data</string>
     <string name="spike_custom_header">Any folder</string>
     <string name="spike_custom_hint">Fallback: pick any folder and the app looks in it for files with known save extensions.</string>
     <string name="spike_custom_pick">Pick a folder</string>
     <string name="spike_custom_scanning">Scanning %1$s…</string>
     <string name="spike_custom_result">%1$s: found %2$d save files (%3$d entries looked at)</string>
     <string name="spike_custom_nothing">%1$s: no save files found (%2$d entries looked at)</string>
-    <string name="spike_scanning">Scanning…</string>
-    <string name="spike_files_count">%1$d · %2$s</string>
     <string name="spike_cd_expand">Expand</string>
     <string name="spike_cd_collapse">Collapse</string>
 </resources>

@@ -16,7 +16,7 @@
     <string name="setup_kind_battery">Save files (.srm, .sav…)</string>
     <string name="setup_kind_memory_card">Memory cards (.mcd, .gci, .ps2…)</string>
     <string name="setup_kind_folder">Game folders (PSP SAVEDATA, Wii title…)</string>
-    <string name="setup_kind_state">Save states</string>
+    <string name="setup_kind_state" translatable="false">Save states</string>
     <string name="setup_cancel">Cancel</string>
     <string name="setup_states_hint">Save states depend on the emulator version, so they are not tracked by default.</string>
     <string name="setup_via">via %1$s</string>

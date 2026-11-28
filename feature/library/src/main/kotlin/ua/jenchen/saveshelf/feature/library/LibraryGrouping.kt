@@ -33,6 +33,7 @@ object LibraryGrouping {
             .sortedBy { ORDER.indexOf(it.console).let { i -> if (i < 0) Int.MAX_VALUE else i } }
 }
 
+@androidx.compose.runtime.Composable
 fun ConsoleId.displayName(): String = when (this) {
     ConsoleId.NES -> "NES"
     ConsoleId.SNES -> "Super Nintendo"
@@ -50,5 +51,5 @@ fun ConsoleId.displayName(): String = when (this) {
     ConsoleId.PS2 -> "PlayStation 2"
     ConsoleId.PSP -> "PSP"
     ConsoleId.DREAMCAST -> "Dreamcast"
-    ConsoleId.UNKNOWN -> if (java.util.Locale.getDefault().language == "uk") "Інше" else "Other"
+    ConsoleId.UNKNOWN -> androidx.compose.ui.res.stringResource(R.string.console_other)
 }

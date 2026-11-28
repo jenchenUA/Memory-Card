@@ -5,7 +5,6 @@
     <string name="spike_export">Експортувати звіт</string>
     <string name="spike_share_chooser">Надіслати звіт spike</string>
     <string name="spike_device">Пристрій</string>
-    <string name="spike_device_line">%1$s %2$s · Android %3$s (API %4$d)</string>
     <string name="spike_build_line">Збірка %1$s · %2$s</string>
     <string name="spike_access_methods">Способи доступу</string>
     <string name="spike_access_available">Доступно</string>
@@ -15,7 +14,6 @@
     <string name="spike_installed_header">Встановлені емулятори (%1$d)</string>
     <string name="spike_none_installed">Не знайдено жодного емулятора з каталогу. Встанови хоча б один (RetroArch, PPSSPP…) і натисни «Оновити».</string>
     <string name="spike_not_installed_header">З каталогу, не встановлені (%1$d)</string>
-    <string name="spike_package_line">%1$s · v%2$s</string>
     <string name="spike_config_read">Прочитано конфіг: %1$s</string>
     <string name="spike_grant_folder">Надати доступ до цієї теки</string>
     <string name="spike_verified">перевірено</string>
@@ -23,15 +21,12 @@
     <string name="spike_origin_config">з конфігу</string>
     <string name="spike_origin_user">вказано вручну</string>
     <string name="spike_root_shared">загальна пам\'ять</string>
-    <string name="spike_root_app">Android/data</string>
     <string name="spike_custom_header">Довільна тека</string>
     <string name="spike_custom_hint">Запасний варіант: обери будь-яку теку, і застосунок пошукає в ній файли з відомими розширеннями збережень.</string>
     <string name="spike_custom_pick">Обрати теку</string>
     <string name="spike_custom_scanning">Сканую %1$s…</string>
     <string name="spike_custom_result">%1$s: знайдено %2$d файлів збережень (переглянуто %3$d записів)</string>
     <string name="spike_custom_nothing">%1$s: файлів збережень не знайдено (переглянуто %2$d записів)</string>
-    <string name="spike_scanning">Сканування…</string>
-    <string name="spike_files_count">%1$d · %2$s</string>
     <string name="spike_cd_expand">Розгорнути</string>
     <string name="spike_cd_collapse">Згорнути</string>
 </resources>

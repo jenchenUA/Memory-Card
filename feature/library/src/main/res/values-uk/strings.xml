@@ -1,20 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="library_title">Memory Card</string>
+    <string name="console_other">Інше</string>
     <string name="library_scan">Сканувати</string>
     <string name="library_more">Ще</string>
     <string name="library_sources">Теки збережень</string>
     <string name="library_diagnostics">Діагностика доступу</string>
-    <string name="library_summary">%1$s · %2$s</string>
-    <string name="library_last_scan">Останнє сканування: нових %1$d, змінено %2$d, зникло %3$d</string>
     <string name="library_empty">Збережень поки не знайдено. Перевір вибрані теки або пограй, щоб емулятор створив збереження.</string>
-    <string name="library_local_only">лише локально</string>
-    <string name="library_missing">файл зник</string>
-    <string name="library_status_synced">✓ синхронізовано</string>
-    <string name="library_status_local_ahead">⬆ є зміни</string>
-    <string name="library_status_remote_ahead">⬇ новіше в хмарі</string>
-    <string name="library_status_conflict">⚠ конфлікт</string>
-    <string name="library_status_cloud_only">☁ лише в хмарі</string>
     <string name="library_drive_connect_text">Підключи Google Drive, щоб синхронізувати збереження між пристроями. Memory Card бачить лише власну приховану теку в Drive.</string>
     <string name="library_drive_connect">Підключити</string>
     <string name="library_drive_disconnect">Відключити Google Drive</string>

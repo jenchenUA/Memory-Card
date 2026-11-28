@@ -1,20 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="library_title">Memory Card</string>
+    <string name="library_title" translatable="false">Memory Card</string>
+    <string name="console_other">Other</string>
     <string name="library_scan">Scan</string>
     <string name="library_more">More</string>
     <string name="library_sources">Save folders</string>
     <string name="library_diagnostics">Access diagnostics</string>
-    <string name="library_summary">%1$s · %2$s</string>
-    <string name="library_last_scan">Last scan: %1$d new, %2$d changed, %3$d gone</string>
+    <string name="library_summary" translatable="false">%1$s · %2$s</string>
     <string name="library_empty">No saves found yet. Check the chosen folders, or play a bit so the emulator creates a save.</string>
-    <string name="library_local_only">local only</string>
-    <string name="library_missing">file is gone</string>
-    <string name="library_status_synced">✓ synced</string>
-    <string name="library_status_local_ahead">⬆ has changes</string>
-    <string name="library_status_remote_ahead">⬇ newer in the cloud</string>
-    <string name="library_status_conflict">⚠ conflict</string>
-    <string name="library_status_cloud_only">☁ cloud only</string>
     <string name="library_drive_connect_text">Connect Google Drive to sync saves between your devices. Memory Card only sees its own hidden folder in Drive.</string>
     <string name="library_drive_connect">Connect</string>
     <string name="library_drive_disconnect">Disconnect Google Drive</string>
