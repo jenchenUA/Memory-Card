@@ -7,6 +7,8 @@ import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material3.AlertDialog
@@ -279,8 +281,22 @@ private fun ConflictDialog(details: ConflictDetails, onChoice: (ConflictChoice) 
                     Text(stringResource(R.string.conflict_keep_local))
                 }
                 details.heads.forEach { head ->
-                    OutlinedButton(onClick = { onChoice(ConflictChoice.KeepCloud(head.versionId)) }, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.conflict_keep_cloud, head.deviceId.ifEmpty { "?" }, formatTime(head.createdAt)))
+                    // Device labels can be long ("Google sdk_gphone64_arm64 · 9c4b2166"): two lines, room to grow.
+                    OutlinedButton(
+                        onClick = { onChoice(ConflictChoice.KeepCloud(head.versionId)) },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(stringResource(R.string.conflict_keep_cloud_title), style = MaterialTheme.typography.labelLarge)
+                            Text(
+                                "${head.deviceId.ifEmpty { "?" }} · ${formatTime(head.createdAt)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
                     }
                 }
             }

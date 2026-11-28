@@ -33,6 +33,6 @@
     <string name="conflict_text">Збереження змінилось і тут, і на іншому пристрої. Вибери, яку версію залишити. Інша не зникне: локальна потрапить у резервні копії, хмарна лишиться в історії.</string>
     <string name="conflict_local">Тут: %1$s · %2$s</string>
     <string name="conflict_keep_local">Залишити цю (з цього пристрою)</string>
-    <string name="conflict_keep_cloud">Взяти з %1$s · %2$s</string>
+    <string name="conflict_keep_cloud_title">Взяти з хмари</string>
     <string name="conflict_cancel">Пізніше</string>
 </resources>
