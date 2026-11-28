@@ -108,11 +108,13 @@ class GoogleDriveAuth(private val context: Context) : DriveTokenProvider {
         _connection.value = DriveConnection.Connected(account)
     }
 
-    private fun describe(e: ApiException): String = when (e.statusCode) {
-        CommonStatusCodes.DEVELOPER_ERROR ->
+    private fun describe(e: ApiException): String = when {
+        // Play services reports an unregistered package/SHA-1 either as DEVELOPER_ERROR or as
+        // INTERNAL_ERROR with status UNREGISTERED_ON_API_CONSOLE.
+        e.statusCode == CommonStatusCodes.DEVELOPER_ERROR || e.message.orEmpty().contains("UNREGISTERED_ON_API_CONSOLE") ->
             "Google не впізнав застосунок (DEVELOPER_ERROR): перевірте Android OAuth client — пакет і SHA-1 — у Google Cloud"
-        CommonStatusCodes.CANCELED, 16 /* CANCELED by user in Identity APIs */ -> "Підключення скасовано"
-        CommonStatusCodes.NETWORK_ERROR -> "Немає зв'язку з Google"
+        e.statusCode == CommonStatusCodes.CANCELED || e.statusCode == 16 /* cancelled by the user */ -> "Підключення скасовано"
+        e.statusCode == CommonStatusCodes.NETWORK_ERROR -> "Немає зв'язку з Google"
         else -> "Google: ${CommonStatusCodes.getStatusCodeString(e.statusCode)} ${e.message.orEmpty()}".trim()
     }
 
