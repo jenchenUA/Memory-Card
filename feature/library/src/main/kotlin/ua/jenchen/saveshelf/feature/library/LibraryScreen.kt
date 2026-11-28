@@ -2,6 +2,11 @@ package ua.jenchen.saveshelf.feature.library
 
 import ua.jenchen.saveshelf.core.model.LibraryEntry
 import android.app.Activity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.SnackbarDuration
@@ -371,8 +376,22 @@ private fun SaveSheet(
     onDismiss: () -> Unit,
 ) {
     var confirm by remember { mutableStateOf(false) }
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color(0xFF111A40)) {
-        Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    // Fully open and scrollable: on short landscape screens (Odin3, AYN Thor) the buttons would sit below the fold.
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = Color(0xFF111A40),
+        // No stock handle: the sheet wraps it in a focusable box, and A on it closes the sheet. A plain one is drawn below.
+        dragHandle = null,
+    ) {
+        Box(
+            Modifier.align(Alignment.CenterHorizontally).padding(vertical = 16.dp).size(width = 32.dp, height = 4.dp)
+                .background(CardPalette.TextDim.copy(alpha = 0.6f), RoundedCornerShape(2.dp)),
+        )
+        Column(
+            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
             Text(entry.game.title, style = MaterialTheme.typography.titleLarge, color = CardPalette.Text)
             val u = entry.unit
             listOfNotNull(
