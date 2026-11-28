@@ -19,13 +19,13 @@ object NintendoSaveMeta {
      */
     fun gciTitle(input: InputStream): String? = runCatching {
         input.use { s ->
-            val header = s.readNBytes(GCI_HEADER)
+            val header = s.readUpTo(GCI_HEADER)
             if (header.size < GCI_HEADER) return null
             val gameCode = String(header, 0, 4, Charsets.ISO_8859_1)
             val commentAddr = readIntBE(header, GCI_COMMENT_ADDR)
             if (commentAddr < 0 || commentAddr > MAX_COMMENT_OFFSET) return null
-            s.skipNBytes(commentAddr.toLong())
-            val name = s.readNBytes(32)
+            s.skipFully(commentAddr.toLong())
+            val name = s.readUpTo(32)
             decode(name, if (gameCode.getOrNull(3) == 'J') Charset.forName("Shift_JIS") else Charsets.ISO_8859_1)
         }
     }.getOrNull()

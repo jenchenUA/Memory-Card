@@ -3,6 +3,7 @@ package ua.jenchen.saveshelf.data.saves.hash
 import java.io.InputStream
 import java.io.OutputStream
 import java.time.LocalDateTime
+import java.time.ZoneId
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -20,7 +21,10 @@ object DeterministicZip {
         ZipOutputStream(out).use { zip ->
             zip.setLevel(9)
             entries.sortedBy { it.relativePath }.forEach { e ->
-                val ze = ZipEntry(e.relativePath.replace('\\', '/').trim('/')).apply { timeLocal = FIXED_TIME }
+                // ZipEntry.setTimeLocal is missing before Android 14 (crashed on the AYN Thor, Android 13).
+                // setTime stores the local wall-clock time, so this is 1980-01-01 00:00 in the zip on any device.
+                val ze = ZipEntry(e.relativePath.replace('\\', '/').trim('/'))
+                    .apply { time = FIXED_TIME.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli() }
                 zip.putNextEntry(ze)
                 e.open().use { it.copyTo(zip) }
                 zip.closeEntry()

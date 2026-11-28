@@ -20,6 +20,7 @@ import ua.jenchen.saveshelf.data.emulators.EmulatorCatalog
 import ua.jenchen.saveshelf.data.saves.hash.ContentHasher
 import ua.jenchen.saveshelf.data.saves.identify.GameIdentifier
 import ua.jenchen.saveshelf.data.saves.identify.NintendoSaveMeta
+import ua.jenchen.saveshelf.data.saves.identify.readUpTo
 import ua.jenchen.saveshelf.data.saves.identify.ParamSfo
 import java.time.Clock
 import javax.inject.Inject
@@ -163,10 +164,10 @@ class SaveScanner(
             ContentHasher.treeHash(files.map { ContentHasher.TreeFile(it.relativePath, it.sizeBytes, ContentHasher.sha256(access.openRead(it.ref))) })
         }
         val sfoTitle = files.firstOrNull { it.relativePath.equals("PARAM.SFO", ignoreCase = true) }
-            ?.let { sfo -> runCatching { access.openRead(sfo.ref).use { it.readNBytes(64 * 1024) } }.getOrNull() }
+            ?.let { sfo -> runCatching { access.openRead(sfo.ref).use { it.readUpTo(64 * 1024) } }.getOrNull() }
             ?.let(ParamSfo::title)
         val bannerTitle = files.firstOrNull { it.relativePath.equals("data/banner.bin", ignoreCase = true) }
-            ?.let { banner -> runCatching { access.openRead(banner.ref).use { it.readNBytes(0x60) } }.getOrNull() }
+            ?.let { banner -> runCatching { access.openRead(banner.ref).use { it.readUpTo(0x60) } }.getOrNull() }
             ?.let(NintendoSaveMeta::wiiBannerTitle)
         val id = GameIdentifier.identify(strategy, console, dir.relativePath, isFolder = true, metadataTitle = sfoTitle ?: bannerTitle)
         return build(source, id.game, id.slotLabel, dir.relativePath, isFolder = true, size, mtime, files.size, hash, previous, now)
