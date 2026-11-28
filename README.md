@@ -1,36 +1,60 @@
 # Memory Card
 
-_Робоча назва проєкту — SaveShelf (репозиторій, `applicationId` `ua.jenchen.saveshelf`, Kotlin-пакети)._
+**English** · [Українська](README.uk.md)
 
-Android-додаток для синхронізації збережень емуляторів між пристроями (Google Drive) з UI «полиці з картриджами».
+Memory Card syncs your emulator saves between Android devices through **your own Google Drive**, and shows them like a console memory card: every save is drawn as the physical media of its console (cartridge, game card, disc, UMD…), grouped by console, with real game covers.
 
-**Поточний стан: етап 4** — ручна синхронізація через Google Drive: кнопки «⬆ Відправити» / «⬇ Забрати», статус кожного збереження, вирішення конфліктів (залишити локальне або хмарне). Перед будь-яким перезаписом — резервна копія; синхронізація ніколи нічого не видаляє. SaveShelf бачить лише власну приховану теку в Drive (`drive.appdata`).
+_Working name of the project: SaveShelf (repository history, `applicationId` `ua.jenchen.saveshelf`, Kotlin packages)._
 
-## Модулі
+## Features
 
-| Модуль | Що всередині |
-|---|---|
-| `:app` | Application (Hilt), `MainActivity`, тема, flavors `play` / `sideload` |
-| `:core:model` | Чисті Kotlin-моделі: профілі емуляторів, кандидати шляхів, результати перевірок |
-| `:core:files` | `FileAccess` + реалізації: `SafFileAccess`, `AllFilesAccess`, `ShizukuFileAccess` (заглушка) |
-| `:core:testing` | `FakeFileAccess`, `FakeCloudProvider` для unit-тестів |
-| `:core:database` | Room: джерела, ігри, збереження, версії (схеми й міграції в `core/database/schemas`) |
-| `:core:sync` | Чистий Kotlin: інтерфейс `CloudProvider`, граф версій, `SyncDecider` (таблиця L/B/R) |
-| `:data:emulators` | Каталог `assets/emulator_profiles.json`, пошук встановлених емуляторів, читання `retroarch.cfg`, `SaveCandidateProbe`, `FolderScanner` |
-| `:data:saves` | Сканер збережень, визначення ігор (RetroArch / Dolphin / PPSSPP / PARAM.SFO), хеші |
-| `:data:cloud` | `DriveCloudProvider` (Drive REST v3, appDataFolder), авторизація через Google Identity `AuthorizationClient` |
-| `:data:sync` | `SyncEngine` (відправити / забрати / вирішити конфлікт), пакування в blob, резервні копії, перевірка стабільності файлу |
-| `:feature:setup` | Майстер вибору тек збережень |
-| `:feature:library` | Бібліотека: збереження, згруповані по консолях |
-| `:feature:spike` | Діагностика доступу (меню бібліотеки) і експорт звіту |
+- **Manual sync with two buttons.** "⬆ Upload" sends local changes, "⬇ Download" brings changes from the cloud. Every save shows its state: synced, has changes, newer in the cloud, conflict, cloud only.
+- **Safe by design.** Nothing is overwritten silently: conflicts are never resolved for you, every replaced or deleted file goes to a local backup first, downloads are hash-checked before they touch anything, and files are written to a temporary copy and renamed.
+- **Delete with care.** From this device only, from the cloud only, or everywhere, with **Undo**. Saves deleted from the cloud are removed from Drive for good after 30 days.
+- **Covers.** From [SteamGridDB](https://www.steamgriddb.com) with your own free API key (the first-run wizard explains how to get one, with a QR code for your phone), or from libretro-thumbnails without a key.
+- **Handhelds first.** Full gamepad / D-pad control, layouts for wide, square and tall screens, and dual-screen support on the **AYN Thor**: the save grid on the top screen, the selected save and the sync buttons on the bottom one.
+- **Private.** The app only sees its own hidden folder in Drive (`drive.appdata` scope). No servers of ours, no ads, no analytics. See the [privacy policy](PRIVACY.md).
+- **English and Ukrainian.**
 
-## Збірка
+## Supported emulators
 
-Потрібен JDK 17+ (підходить вбудований JBR з Android Studio) і Android SDK Platform 37.
+| Emulator | Consoles | What is synced |
+|---|---|---|
+| RetroArch | NES, SNES, Genesis, GB/GBC/GBA, N64, DS, PS1, PSP | battery saves (`.srm`, `.sav`) |
+| PPSSPP | PSP | `SAVEDATA` game folders |
+| Dolphin | GameCube, Wii | GameCube `.gci` saves, Wii title folders |
+| DuckStation | PS1 | memory cards |
+| NetherSX2 / AetherSX2 | PS2 | memory cards |
+| Citra / Lime3DS | 3DS | save folders |
+| melonDS | DS | battery saves |
 
-```bash
-./gradlew assemblePlayDebug
+Tested on AYN Odin3, AYN Thor and the Android emulator (Android 13 and newer). Save states are not synced by default: they depend on the emulator version.
+
+> On stock Android 11+ the `Android/data` folders of other apps are closed, so emulators that keep saves there (Dolphin on most phones) need "All files access" on handhelds that allow it, or Shizuku support (planned).
+
+## Install
+
+[**➕ Add to Obtainium**](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/jenchenUA/Memory-Card) or in Obtainium → Add App → `https://github.com/jenchenUA/Memory-Card`. Obtainium then installs updates for you.
+
+You can also download the APK from [Releases](https://github.com/jenchenUA/Memory-Card/releases). Signing certificate (SHA-256):
+
 ```
+19:87:58:7F:00:D2:2B:DD:17:23:B8:B7:6F:3E:BE:13:F2:5D:8C:CD:08:58:E4:E0:F1:F4:21:E5:91:94:F0:6A
+```
+
+> **Update every device before deleting saves from the cloud.** Versions before 0.8.0 don't know about cloud deletion and upload such saves again.
+
+## First run
+
+1. **Save folders.** Memory Card finds installed emulators and their save folders. Tick the ones to track; grant folder access (or "All files access") where it asks. Folders anywhere else, including the SD card, can be added manually.
+2. **Covers (optional).** Paste your SteamGridDB API key, or skip. You can add it later in ⋮ → "Covers (SteamGridDB)".
+3. **Google Drive.** Tap "Connect" and choose your Google account. Then use "⬆ Upload" on the device with your latest saves and "⬇ Download" on the others.
+
+The ⋮ menu also has backup settings (how many copies, for how long), the second-screen switch, access diagnostics and the privacy policy.
+
+## Building
+
+JDK 17+ (the JBR bundled with Android Studio works) and Android SDK Platform 37.
 
 ```bash
 ./gradlew assembleSideloadDebug
@@ -40,40 +64,35 @@ Android-додаток для синхронізації збережень ем
 ./gradlew test lint
 ```
 
-- **sideload** (за замовчуванням) — SAF + «Доступ до всіх файлів». Саме його публікуємо в GitHub Releases для [Obtainium](#встановлення-через-obtainium).
-- **play** — лише SAF, без `MANAGE_EXTERNAL_STORAGE`. Лишається в коді на майбутнє, не публікується (`applicationId` із суфіксом `.play`).
-- Debug-збірки мають суфікс `.debug` і ставляться поруч із релізом з Obtainium.
+- **sideload** (default): SAF and "All files access". This is the flavor published in GitHub Releases.
+- **play**: SAF only, without `MANAGE_EXTERNAL_STORAGE`. Kept for the future, not published (`applicationId` with a `.play` suffix).
+- Debug builds have a `.debug` suffix and install next to the release.
 
-## Встановлення через Obtainium
+To use Google Drive with your own builds, create a Google Cloud project with the Drive API enabled and an Android OAuth client for `ua.jenchen.saveshelf.debug` with the SHA-1 of your debug key.
 
-[**➕ Додати в Obtainium**](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/jenchenUA/Memory-Card) — або в Obtainium → Add App → `https://github.com/jenchenUA/Memory-Card`.
+## Modules
 
-APK також можна завантажити вручну зі сторінки [Releases](https://github.com/jenchenUA/Memory-Card/releases). Сертифікат підпису (SHA-256):
+| Module | Contents |
+|---|---|
+| `:app` | Application (Hilt), `MainActivity`, navigation, icon, flavors |
+| `:core:model` | Plain Kotlin models: emulator profiles, saves, sync status |
+| `:core:files` | `FileAccess` with SAF and All-files implementations (Shizuku stub), atomic replace |
+| `:core:database` | Room: sources, games, saves, versions, hidden saves (schemas and migrations in `core/database/schemas`) |
+| `:core:sync` | Plain Kotlin: `CloudProvider`, version graph, `SyncDecider` (the local/base/remote table) |
+| `:core:testing` | `FakeFileAccess`, `FakeCloudProvider` |
+| `:data:emulators` | Emulator catalog (`assets/emulator_profiles.json`), detection, config reading, folder probing |
+| `:data:saves` | Save scanner, game identification (RetroArch, Dolphin GCI/Wii banners, PPSSPP `PARAM.SFO`), hashes |
+| `:data:sync` | `SyncEngine` (upload, download, conflicts, deletion), packaging, backups, stability check, janitor |
+| `:data:cloud` | `DriveCloudProvider` (Drive REST v3, appDataFolder), Google authorization |
+| `:data:art` | Covers: SteamGridDB and libretro-thumbnails |
+| `:feature:setup` | Save folder wizard |
+| `:feature:library` | Memory card browser, sync, deletion, covers step, dual screen |
+| `:feature:spike` | Access diagnostics and report export |
 
-```
-19:87:58:7F:00:D2:2B:DD:17:23:B8:B7:6F:3E:BE:13:F2:5D:8C:CD:08:58:E4:E0:F1:F4:21:E5:91:94:F0:6A
-```
+## Releases
 
-[Політика конфіденційності](PRIVACY.md) · Релізи публікує GitHub Actions ([release.yml](.github/workflows/release.yml)) за тегом `vX.Y.Z`.
+GitHub Actions ([release.yml](.github/workflows/release.yml)) builds, signs and publishes `MemoryCard-<version>.apk` with its `.sha256` for every `vX.Y.Z` tag. `versionName` equals the tag; `versionCode = MAJOR*10000 + MINOR*100 + PATCH`. Tags with a suffix (`v0.9.0-beta.1`) become pre-releases.
 
-## Як пройти spike на пристрої
+## Status
 
-1. Встанови на телефон 1+ емулятор з каталогу (RetroArch, PPSSPP, DuckStation, Dolphin, NetherSX2, Citra/Lime3DS, melonDS) і пограй, щоб з'явилось хоча б одне збереження.
-2. Встанови **sideload**-збірку (вона перевіряє всі методи доступу):
-   ```bash
-   ./gradlew installSideloadDebug
-   ```
-3. Відкрий SaveShelf. Для кожного знайденого емулятора видно кандидати шляхів і результат кожного методу: ✓ N файлів / — нема / 🔒 немає доступу / 🚫 не підтримується.
-4. Натисни **«Надати»** біля «All files» → увімкни дозвіл → повернись.
-5. Для шляхів, де SAF показує 🔒, натисни **«Надати доступ до цієї теки»** — picker відкриється одразу в потрібному місці.
-6. Якщо збереження лежать деінде — **«Довільна тека» → «Обрати теку»**.
-7. Натисни **«Поділитися»** (іконка вгорі) → надішли `.md` і `.json` собі (Telegram / Drive). Назва файлу: `spike-report-<пристрій>-api<N>-<дата>`.
-8. Повтори на інших пристроях/версіях Android. Звіти клади в `docs/spike-reports/` — з них складемо матрицю «емулятор × Android × спосіб доступу» і оновимо `verification` у каталозі.
-
-> Щоб перевірити, як поводиться варіант для Google Play, постав також `installPlayDebug`: там «All files» буде «🚫 недоступно в цій збірці».
-
-## Відомі обмеження етапу 1
-
-- Shizuku / root не реалізовано (Фаза 3) — `Android/data/...` на Android 11+ буде «🚫 / 🔒».
-- Шляхи в каталозі здебільшого `unverified` — їх має підтвердити spike.
-- RetroArch з `savefile_directory = default` зберігає `.srm` поруч із ROM — такі теки треба вказати через «Довільну теку».
+Version 0.8 completes the first phase (MVP): local library, Google Drive sync, conflicts, backups, deletion, covers, handheld UI. Next: automatic sync in the background, a full conflict comparison screen, "keep both", version history; later Shizuku for `Android/data`, client-side encryption and other storage providers.
