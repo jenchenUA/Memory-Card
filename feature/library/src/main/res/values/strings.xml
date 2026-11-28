@@ -29,6 +29,7 @@
     <string name="library_running_push">Відправляю…</string>
     <string name="library_running_pull">Забираю…</string>
     <string name="library_running_resolve">Вирішую конфлікт…</string>
+    <string name="library_running_delete">Видаляю…</string>
     <string name="library_art_settings">Обкладинки (SteamGridDB)</string>
     <string name="library_second_screen">Другий екран</string>
     <string name="art_title">Обкладинки</string>

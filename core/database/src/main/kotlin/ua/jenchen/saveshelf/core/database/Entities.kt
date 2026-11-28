@@ -80,3 +80,10 @@ data class SaveVersionEntity(
     val deviceId: String,
     val createdAt: Long,
 )
+
+/** A save removed from this device only (design §11): Pull does not bring it back until un-hidden. */
+@Entity(tableName = "hidden_saves")
+data class HiddenSaveEntity(
+    @PrimaryKey val saveId: String,
+    val hiddenAt: Long,
+)

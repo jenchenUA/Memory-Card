@@ -53,6 +53,12 @@ class FakeCloudProvider : CloudProvider {
     override suspend fun download(saveId: String, versionId: String): InputStream =
         ByteArrayInputStream(blobs[saveId to versionId] ?: throw FileNotFoundException("$saveId/$versionId"))
 
+    /** Removes a save and its versions entirely, as the janitor or a wiped Drive would. */
+    fun forget(saveId: String) {
+        metas.remove(saveId); versions.remove(saveId); changedAt.remove(saveId)
+        blobs.keys.removeAll { it.first == saveId }
+    }
+
     fun saves(): List<RemoteSave> = metas.values.map { RemoteSave(it, versions[it.saveId].orEmpty().values.toList()) }
 
     fun allContentHashes(): Set<String> = versions.values.flatMap { it.values }.map { it.contentHash }.toSet()

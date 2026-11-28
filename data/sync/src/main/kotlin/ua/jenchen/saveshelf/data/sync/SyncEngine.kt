@@ -30,9 +30,13 @@ data class SyncItem(
     val action: SyncAction,
     /** For a cloud-only save: whether this device tracks a folder of that emulator and kind to put it in. */
     val hasTarget: Boolean = true,
+    /** Synced before, but the cloud copy is deleted: nothing is transferred until the user resumes syncing. */
+    val unsynced: Boolean = false,
+    /** The cloud tombstone behind [unsynced], when the cloud still has it. */
+    val tombstone: SaveMeta? = null,
 ) {
     val status: SyncStatus
-        get() = when (action) {
+        get() = if (unsynced) SyncStatus.UNSYNCED else when (action) {
             is SyncAction.InSync -> SyncStatus.SYNCED
             is SyncAction.Upload -> if (remote == null || remote.versions.isEmpty()) SyncStatus.LOCAL_ONLY else SyncStatus.LOCAL_AHEAD
             is SyncAction.Download -> if (unit == null || !unit.presentLocally) SyncStatus.CLOUD_ONLY else SyncStatus.REMOTE_AHEAD
@@ -41,7 +45,7 @@ data class SyncItem(
         }
 }
 
-enum class Outcome { UPLOADED, DOWNLOADED, MARKED_SYNCED, RESOLVED, SKIPPED_CONFLICT, SKIPPED_BUSY, SKIPPED_NO_TARGET, FAILED }
+enum class Outcome { UPLOADED, DOWNLOADED, MARKED_SYNCED, RESOLVED, DELETED, SKIPPED_CONFLICT, SKIPPED_BUSY, SKIPPED_NO_TARGET, FAILED }
 
 data class ItemResult(val saveId: String, val outcome: Outcome, val message: String? = null)
 
@@ -58,11 +62,36 @@ sealed interface ConflictChoice {
     data class KeepCloud(val versionId: String) : ConflictChoice
 }
 
+/** Design §11: where a save is deleted from. */
+enum class DeleteMode {
+    /** The local file goes to a backup and is removed; the cloud copy stays, Pull skips it here. */
+    DEVICE,
+
+    /** The cloud copy gets a tombstone; local files stay everywhere but are no longer synced. */
+    CLOUD,
+
+    /** Both: tombstone, local file to a backup; other devices remove their unchanged copies on Pull. */
+    EVERYWHERE,
+}
+
+/** What [SyncEngine.delete] did, so [SyncEngine.undo] can put everything back. */
+data class Deletion(
+    val saveId: String,
+    val mode: DeleteMode,
+    val unit: SaveUnit?,
+    val game: Game?,
+    /** Copy of the local file taken before it was removed; null if nothing was removed locally. */
+    val backup: Backup?,
+    /** Cloud labels before the tombstone; null if the cloud was not touched. */
+    val previousMeta: SaveMeta?,
+)
+
 /**
  * Executes [SyncDecider] decisions (design §7, §8). Push uploads local changes, pull applies cloud
  * changes; both skip conflicts, which only [resolve] handles. Safeguards: a backup before any local
  * overwrite, stability check before reading or writing, hash verification before replacing a file,
- * temp file + rename. Nothing here deletes a save.
+ * temp file + rename. Only [delete] (and Pull, for a save deleted everywhere) removes local files,
+ * always after a backup; cloud copies only get tombstones, which the janitor clears much later.
  */
 class SyncEngine(
     private val index: SyncIndex,
@@ -78,11 +107,14 @@ class SyncEngine(
 
     /** Current decision for every save, local and cloud-only; also stores the resulting badges. */
     suspend fun plan(): List<SyncItem> {
-        val remote = cloud.listChanges(null).saves.filterNot { it.meta.tombstone }.associateBy { it.meta.saveId }
+        val all = cloud.listChanges(null).saves
+        val remote = all.filterNot { it.meta.tombstone }.associateBy { it.meta.saveId }
+        val tombstones = all.filter { it.meta.tombstone }.associateBy { it.meta.saveId }
         adoptCloudIds(remote)
         val units = index.units()
-        val items = units.map { unit -> itemFor(unit, remote[unit.saveId]) } +
-            remote.values.filter { r -> units.none { it.saveId == r.meta.saveId } }.let { cloudOnly ->
+        val hidden = index.hiddenSaveIds()
+        val items = units.map { unit -> itemFor(unit, remote[unit.saveId], tombstones[unit.saveId]?.meta) } +
+            remote.values.filter { r -> r.meta.saveId !in hidden && units.none { it.saveId == r.meta.saveId } }.let { cloudOnly ->
                 val sources = index.enabledSources()
                 cloudOnly.map { r ->
                     val target = sources.any { it.emulatorId == r.meta.emulatorId && it.candidate.kind == r.meta.kind }
@@ -119,7 +151,17 @@ class SyncEngine(
     }
 
     private suspend fun pullItem(item: SyncItem, busy: Set<String>): ItemResult? =
-        when (val a = item.action) {
+        if (item.unsynced) {
+            if (item.tombstone?.deleteEverywhere != true) {
+                null
+            } else try {
+                removeDeletedEverywhere(item.unit!!)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                ItemResult(item.saveId, Outcome.FAILED, e.message ?: e::class.simpleName)
+            }
+        } else when (val a = item.action) {
             is SyncAction.Download ->
                 if (item.saveId in busy) ItemResult(item.saveId, Outcome.SKIPPED_BUSY, "Файл змінюється — спробуйте пізніше")
                 else attempt(item) { download(item, a.head, stableChecked = true) }
@@ -161,9 +203,94 @@ class SyncEngine(
         return if (result.outcome == Outcome.UPLOADED || result.outcome == Outcome.DOWNLOADED) result.copy(outcome = Outcome.RESOLVED) else result
     }
 
+    // --- deleting (design §11) ---
+
+    /** Deletes [saveId] from this device, the cloud, or both. Undo with [undo]. */
+    suspend fun delete(saveId: String, mode: DeleteMode): Deletion {
+        val unit = index.units().firstOrNull { it.saveId == saveId }
+        val remote = if (mode == DeleteMode.DEVICE) {
+            null
+        } else {
+            cloud.listChanges(null).saves.firstOrNull { it.meta.saveId == saveId && !it.meta.tombstone }
+        }
+        when (mode) {
+            DeleteMode.DEVICE -> unit ?: error("Цього збереження немає на пристрої")
+            DeleteMode.CLOUD -> remote ?: error("Цього збереження немає в хмарі")
+            DeleteMode.EVERYWHERE -> if (unit == null && remote == null) error("Збереження не знайдено")
+        }
+        val game = unit?.let { index.game(it.gameKey) }
+        // The tombstone first: it is the reversible part, and it stops other devices syncing at once.
+        remote?.let {
+            cloud.putMeta(it.meta.copy(tombstone = true, deletedAt = clock.millis(), deleteEverywhere = mode == DeleteMode.EVERYWHERE))
+        }
+        var backup: Backup? = null
+        if (unit != null) {
+            if (mode == DeleteMode.CLOUD) {
+                index.updateSync(saveId, unit.lastSyncedVersionId, SyncStatus.UNSYNCED)
+            } else {
+                backup = removeLocal(unit)
+                if (mode == DeleteMode.DEVICE) index.hide(saveId, clock.millis())
+            }
+        }
+        return Deletion(saveId, mode, unit, game, backup, remote?.meta)
+    }
+
+    /** Puts back what [delete] did: the cloud labels, and the local file from its backup. */
+    suspend fun undo(deletion: Deletion) {
+        deletion.previousMeta?.let { cloud.putMeta(it) }
+        val unit = deletion.unit ?: return
+        if (deletion.mode == DeleteMode.CLOUD) {
+            index.updateSync(unit.saveId, unit.lastSyncedVersionId, unit.status)
+            return
+        }
+        index.insertUnit(unit, deletion.game ?: Game(unit.gameKey, ConsoleId.UNKNOWN, unit.gameKey))
+        deletion.backup?.let { backup ->
+            val place = locate(unit, create = true) ?: error("Теку джерела не знайдено")
+            packager.unpack(place.access, place.parent, place.name, backups.read(backup))
+        }
+        index.unhide(unit.saveId)
+    }
+
+    /** "Синхронізувати знову" for an [SyncStatus.UNSYNCED] save: lifts its tombstone, or starts a new history. */
+    suspend fun resumeSync(saveId: String) {
+        val cloudSave = cloud.listChanges(null).saves.firstOrNull { it.meta.saveId == saveId }
+        if (cloudSave != null) {
+            cloud.putMeta(cloudSave.meta.copy(tombstone = false, deletedAt = null, deleteEverywhere = false))
+        } else {
+            index.updateSync(saveId, null, SyncStatus.LOCAL_ONLY)
+        }
+    }
+
+    /** Saves removed from this device only; [unhideAll] lets the next Pull bring them back. */
+    suspend fun hiddenCount(): Int = index.hiddenSaveIds().size
+
+    suspend fun unhideAll() = index.unhideAll()
+
+    /** Backs the local file up, deletes it and forgets the unit. Null backup: the file was already gone. */
+    private suspend fun removeLocal(unit: SaveUnit): Backup? {
+        val place = locate(unit, create = false)
+        val backup = place?.existing?.let { existing ->
+            backups.backup(unit.saveId, packager.pack(place.access, existing, unit.isFolder)).also { place.access.delete(existing) }
+        }
+        index.removeUnit(unit.saveId)
+        return backup
+    }
+
+    /** Pull on another device after "delete everywhere": only a copy nobody changed since the last sync goes. */
+    private suspend fun removeDeletedEverywhere(unit: SaveUnit): ItemResult? {
+        val synced = unit.lastSyncedVersionId?.let { index.version(it) }?.contentHash
+        if (!unit.presentLocally || synced == null || unit.localHash != synced) return null
+        removeLocal(unit)
+        return ItemResult(unit.saveId, Outcome.DELETED)
+    }
+
     // --- planning ---
 
-    private suspend fun itemFor(unit: SaveUnit, remote: RemoteSave?): SyncItem {
+    private suspend fun itemFor(unit: SaveUnit, remote: RemoteSave?, tombstone: SaveMeta?): SyncItem {
+        // Synced before and gone from the cloud (tombstone, janitor, a wiped Drive): never upload by itself.
+        if (remote == null && (tombstone != null || unit.lastSyncedVersionId != null || unit.status == SyncStatus.UNSYNCED)) {
+            return SyncItem(unit.saveId, unit, null, SyncAction.Nothing, unsynced = true, tombstone = tombstone)
+        }
         val versions = remote?.versions.orEmpty()
         val base = unit.lastSyncedVersionId?.let { id -> index.version(id) ?: versions.firstOrNull { it.versionId == id } }
             ?.let { SyncBase(it.versionId, it.contentHash) }
@@ -183,6 +310,7 @@ class SyncEngine(
             val key = matchKey(unit.emulatorId, unit.gameKey, unit.kind, unit.slotLabel)
             val match = remote.values.firstOrNull { it.meta.matchKey == key && it.meta.saveId !in taken } ?: continue
             index.reassignSaveId(unit.saveId, match.meta.saveId)
+            index.unhide(match.meta.saveId) // played again after "delete from this device": sync it again
             taken -= unit.saveId
             taken += match.meta.saveId
         }

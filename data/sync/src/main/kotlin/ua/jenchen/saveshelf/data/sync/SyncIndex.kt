@@ -28,6 +28,18 @@ interface SyncIndex {
 
     /** A save downloaded to this device for the first time. */
     suspend fun insertUnit(unit: SaveUnit, game: Game)
+
+    /** Forgets a save whose local file was deleted (its seen cloud versions stay recorded). */
+    suspend fun removeUnit(saveId: String)
+
+    /** Saves removed from this device only: Pull leaves their cloud copies alone. */
+    suspend fun hiddenSaveIds(): Set<String>
+
+    suspend fun hide(saveId: String, at: Long)
+
+    suspend fun unhide(saveId: String)
+
+    suspend fun unhideAll()
 }
 
 /** Stable id of this installation, recorded in every uploaded version (design §5 SaveVersion.deviceId). */

@@ -386,6 +386,7 @@ private fun BoxScope.StatusBadge(entry: LibraryEntry, modifier: Modifier) {
             SyncStatus.REMOTE_AHEAD -> "↓" to Color(0xFFF2B33D)
             SyncStatus.CONFLICT -> "!" to Color(0xFFFF5C5C)
             SyncStatus.CLOUD_ONLY -> "☁" to Color(0xFF8FB4FF)
+            SyncStatus.UNSYNCED -> "⊘" to Color(0xFF7C86A8)
             SyncStatus.LOCAL_ONLY -> return
         }
     }
@@ -404,6 +405,7 @@ private fun statusText(e: LibraryEntry): String = when {
         SyncStatus.CONFLICT -> "конфлікт — натисни ще раз, щоб вибрати версію"
         SyncStatus.CLOUD_ONLY -> "лише в хмарі"
         SyncStatus.LOCAL_ONLY -> "лише на цьому пристрої"
+        SyncStatus.UNSYNCED -> "не синхронізується — видалено з хмари"
     }
 }
 

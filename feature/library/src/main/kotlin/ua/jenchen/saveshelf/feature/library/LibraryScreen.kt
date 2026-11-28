@@ -395,6 +395,7 @@ private fun SyncButtons(state: LibraryUiState, actions: LibraryActions, vertical
                         SyncOp.PUSH -> R.string.library_running_push
                         SyncOp.PULL -> R.string.library_running_pull
                         SyncOp.RESOLVE -> R.string.library_running_resolve
+                        SyncOp.DELETE -> R.string.library_running_delete
                     },
                 ),
                 m,

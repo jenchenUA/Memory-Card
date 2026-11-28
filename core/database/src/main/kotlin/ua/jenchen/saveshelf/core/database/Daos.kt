@@ -81,6 +81,9 @@ interface SaveUnitDao {
     @Query("UPDATE save_units SET saveId = :newId WHERE saveId = :oldId")
     suspend fun reassign(oldId: String, newId: String)
 
+    @Query("DELETE FROM save_units WHERE saveId = :saveId")
+    suspend fun delete(saveId: String)
+
     /** Units of enabled sources only; disabled sources stay in the DB but out of the library. */
     @Transaction
     @Query(
@@ -105,4 +108,22 @@ interface SaveVersionDao {
 
     @Query("UPDATE save_versions SET saveId = :newId WHERE saveId = :oldId")
     suspend fun reassign(oldId: String, newId: String)
+}
+
+@Dao
+interface HiddenSaveDao {
+    @Query("SELECT saveId FROM hidden_saves")
+    suspend fun ids(): List<String>
+
+    @Query("SELECT COUNT(*) FROM hidden_saves")
+    fun observeCount(): Flow<Int>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun hide(entity: HiddenSaveEntity)
+
+    @Query("DELETE FROM hidden_saves WHERE saveId = :saveId")
+    suspend fun unhide(saveId: String)
+
+    @Query("DELETE FROM hidden_saves")
+    suspend fun unhideAll()
 }

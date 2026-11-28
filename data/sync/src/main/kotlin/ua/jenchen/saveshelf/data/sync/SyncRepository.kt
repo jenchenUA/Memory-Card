@@ -11,13 +11,15 @@ import ua.jenchen.saveshelf.data.saves.SaveLibrary
 import javax.inject.Inject
 import javax.inject.Singleton
 
-enum class SyncOp { CHECK, PUSH, PULL, RESOLVE }
+enum class SyncOp { CHECK, PUSH, PULL, RESOLVE, DELETE }
 
 data class SyncState(
     val running: SyncOp? = null,
     /** Last plan: what each save would do. Cloud-only saves appear only here, not in the library. */
     val plan: List<SyncItem> = emptyList(),
     val lastReport: SyncReport? = null,
+    /** Saves removed from this device only; their cloud copies stay. */
+    val hiddenCount: Int = 0,
 ) {
     /** Cloud saves that "Pull" will bring to this device. */
     val cloudOnly: List<SyncItem> get() = plan.filter { it.unit == null && it.action is SyncAction.Download && it.hasTarget }
@@ -53,6 +55,19 @@ class SyncRepository @Inject constructor(
         return result!!
     }
 
+    /** Deletes a save (design §11); keep the result to [undo] it. */
+    suspend fun delete(saveId: String, mode: DeleteMode): Deletion {
+        var deletion: Deletion? = null
+        run(SyncOp.DELETE) { deletion = engine.delete(saveId, mode); null }
+        return deletion!!
+    }
+
+    suspend fun undo(deletion: Deletion) = run(SyncOp.DELETE) { engine.undo(deletion); null }
+
+    suspend fun resumeSync(saveId: String) = run(SyncOp.CHECK) { engine.resumeSync(saveId); null }
+
+    suspend fun unhideAll() = run(SyncOp.CHECK) { engine.unhideAll(); null }
+
     private suspend fun run(op: SyncOp, action: suspend () -> SyncReport?): SyncReport? = mutex.withLock {
         _state.update { it.copy(running = op) }
         try {
@@ -61,7 +76,8 @@ class SyncRepository @Inject constructor(
             // Rescan after transfers so downloaded files show real sizes, regions and titles.
             if (op != SyncOp.CHECK) library.scan()
             val plan = engine.plan()
-            _state.update { it.copy(plan = plan, lastReport = report ?: it.lastReport) }
+            val hidden = engine.hiddenCount()
+            _state.update { it.copy(plan = plan, lastReport = report ?: it.lastReport, hiddenCount = hidden) }
             report
         } finally {
             _state.update { it.copy(running = null) }

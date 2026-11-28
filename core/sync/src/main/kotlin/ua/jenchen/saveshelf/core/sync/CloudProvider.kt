@@ -43,6 +43,10 @@ data class SaveMeta(
     val relativePath: String? = null,
     /** Deleted "from the cloud" (design §11); blobs are kept until the janitor removes them. */
     val tombstone: Boolean = false,
+    /** When the tombstone was set; the janitor removes the save some time after. */
+    val deletedAt: Long? = null,
+    /** Deleted "everywhere": other devices remove their local copy on Pull, if they did not change it. */
+    val deleteEverywhere: Boolean = false,
 )
 
 data class RemoteSave(val meta: SaveMeta, val versions: List<VersionMeta>)

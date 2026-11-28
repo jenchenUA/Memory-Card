@@ -4,8 +4,8 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 
 @Database(
-    entities = [SaveSourceEntity::class, GameEntity::class, SaveUnitEntity::class, SaveVersionEntity::class],
-    version = 2,
+    entities = [SaveSourceEntity::class, GameEntity::class, SaveUnitEntity::class, SaveVersionEntity::class, HiddenSaveEntity::class],
+    version = 3,
     exportSchema = true,
 )
 abstract class SaveShelfDatabase : RoomDatabase() {
@@ -13,4 +13,5 @@ abstract class SaveShelfDatabase : RoomDatabase() {
     abstract fun games(): GameDao
     abstract fun units(): SaveUnitDao
     abstract fun versions(): SaveVersionDao
+    abstract fun hidden(): HiddenSaveDao
 }

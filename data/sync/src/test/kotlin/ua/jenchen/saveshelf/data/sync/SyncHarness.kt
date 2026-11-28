@@ -119,5 +119,11 @@ class Device(val name: String, val cloud: FakeCloudProvider, clock: TestClock) {
             units[unit.saveId] = unit
             games.putIfAbsent(game.gameKey, game)
         }
+        val hidden = linkedSetOf<String>()
+        override suspend fun removeUnit(saveId: String) { units.remove(saveId) }
+        override suspend fun hiddenSaveIds() = hidden.toSet()
+        override suspend fun hide(saveId: String, at: Long) { hidden += saveId }
+        override suspend fun unhide(saveId: String) { hidden -= saveId }
+        override suspend fun unhideAll() = hidden.clear()
     }
 }

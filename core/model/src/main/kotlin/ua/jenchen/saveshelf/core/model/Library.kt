@@ -4,7 +4,12 @@ import kotlinx.serialization.Serializable
 
 /** Sync state of one save unit (design §5). Stage 2 only produces LOCAL_ONLY. */
 @Serializable
-enum class SyncStatus { SYNCED, LOCAL_AHEAD, REMOTE_AHEAD, CONFLICT, LOCAL_ONLY, CLOUD_ONLY }
+enum class SyncStatus {
+    SYNCED, LOCAL_AHEAD, REMOTE_AHEAD, CONFLICT, LOCAL_ONLY, CLOUD_ONLY,
+
+    /** Was synced, but its cloud copy was deleted (design §11): kept here, never uploaded by itself. */
+    UNSYNCED,
+}
 
 /**
  * A folder the user chose to track in the setup wizard: one emulator location + how to read it.

@@ -2,6 +2,8 @@ package ua.jenchen.saveshelf.data.sync
 
 import androidx.room.withTransaction
 import ua.jenchen.saveshelf.core.database.GameDao
+import ua.jenchen.saveshelf.core.database.HiddenSaveDao
+import ua.jenchen.saveshelf.core.database.HiddenSaveEntity
 import ua.jenchen.saveshelf.core.database.SaveShelfDatabase
 import ua.jenchen.saveshelf.core.database.SaveSourceDao
 import ua.jenchen.saveshelf.core.database.SaveUnitDao
@@ -22,6 +24,7 @@ class RoomSyncIndex @Inject constructor(
     private val units: SaveUnitDao,
     private val games: GameDao,
     private val versions: SaveVersionDao,
+    private val hidden: HiddenSaveDao,
 ) : SyncIndex {
     override suspend fun enabledSources(): List<SaveSource> = sources.enabled().map { it.toModel() }
     override suspend fun units(): List<SaveUnit> = units.enabledUnits().map { it.toModel() }
@@ -40,6 +43,12 @@ class RoomSyncIndex @Inject constructor(
         if (games.get(game.gameKey) == null) games.upsert(game.toEntity(artPath = null))
         units.upsert(unit.toEntity())
     }
+
+    override suspend fun removeUnit(saveId: String) = units.delete(saveId)
+    override suspend fun hiddenSaveIds(): Set<String> = hidden.ids().toSet()
+    override suspend fun hide(saveId: String, at: Long) = hidden.hide(HiddenSaveEntity(saveId, at))
+    override suspend fun unhide(saveId: String) = hidden.unhide(saveId)
+    override suspend fun unhideAll() = hidden.unhideAll()
 }
 
 fun VersionMeta.toEntity() = SaveVersionEntity(
