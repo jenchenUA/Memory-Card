@@ -4,6 +4,15 @@ import ua.jenchen.saveshelf.core.model.ConsoleId
 import java.net.URLEncoder
 import java.util.Locale
 
+/**
+ * Consoles whose games came on cartridges or cards: their labels are wide, so a landscape cover
+ * (with the logo) reads better than a cropped portrait box.
+ */
+fun ConsoleId.prefersLandscapeArt(): Boolean = this in setOf(
+    ConsoleId.NES, ConsoleId.SNES, ConsoleId.GENESIS, ConsoleId.GB, ConsoleId.GBC, ConsoleId.GBA,
+    ConsoleId.N64, ConsoleId.NDS, ConsoleId.N3DS, ConsoleId.SWITCH,
+)
+
 /** libretro-thumbnails repository per console ("Nintendo_-_Game_Boy_Advance"); null = no set. */
 fun ConsoleId.libretroRepo(): String? = when (this) {
     ConsoleId.NES -> "Nintendo - Nintendo Entertainment System"

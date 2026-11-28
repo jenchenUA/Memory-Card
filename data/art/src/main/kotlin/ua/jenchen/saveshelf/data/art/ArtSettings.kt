@@ -22,5 +22,13 @@ class ArtSettings @Inject constructor(@ApplicationContext context: Context) {
         _hasKey.value = !key.isNullOrBlank()
     }
 
-    private companion object { const val KEY = "steamgriddb_api_key" }
+    /** Version of the cover-picking rules the stored covers were found with. */
+    fun artVersion(): Int = prefs.getInt(VERSION, 1)
+
+    fun setArtVersion(version: Int) = prefs.edit().putInt(VERSION, version).apply()
+
+    private companion object {
+        const val KEY = "steamgriddb_api_key"
+        const val VERSION = "art_rules_version"
+    }
 }

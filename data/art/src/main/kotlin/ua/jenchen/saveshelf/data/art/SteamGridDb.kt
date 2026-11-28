@@ -27,28 +27,39 @@ class OkHttpGet(private val client: OkHttpClient, private val io: CoroutineDispa
  * SteamGridDB API v2 (design §9): title search, then a portrait grid (600×900) for the game.
  * Needs the user's own API key (steamgriddb.com → Preferences → API); the key is never bundled.
  */
-class SteamGridDb(private val http: HttpGet, private val baseUrl: String = "https://www.steamgriddb.com/api/v2") {
+class SteamGridDb(
+    private val http: HttpGet,
+    private val baseUrl: String = "https://www.steamgriddb.com/api/v2",
+    private val log: (String) -> Unit = {},
+) {
     private val json = Json { ignoreUnknownKeys = true }
 
     data class Found(val gameName: String, val imageUrl: String)
 
-    /** Best portrait cover for [title], or null when SteamGridDB has no plausible match. */
-    suspend fun cover(apiKey: String, title: String): Found? {
+    /**
+     * Best cover for [title]. [landscape] asks for wide grids (920×430 / 460×215, logo included) —
+     * they fit cartridge labels; otherwise portrait 600×900 for boxes and discs. Falls back to the
+     * other orientation when the preferred one has none.
+     */
+    suspend fun cover(apiKey: String, title: String, landscape: Boolean = false): Found? {
         val term = searchTerm(title)
         if (term.length < 2) return null
         val games = call<Games>(apiKey, "$baseUrl/search/autocomplete/".toHttpUrl().newBuilder().addPathSegment(term).build().toString()).data
         val game = pickGame(games.map { it.id to it.name }, title) ?: return null
-        val gridsUrl = "$baseUrl/grids/game/${game.first}".toHttpUrl().newBuilder()
-            .addQueryParameter("dimensions", "600x900")
-            .addQueryParameter("types", "static")
-            .addQueryParameter("nsfw", "false")
-            .addQueryParameter("humor", "false")
-            .build().toString()
-        val grid = call<Grids>(apiKey, gridsUrl).data
-            .filter { !it.nsfw && !it.humor }
-            .maxByOrNull { it.score }
-            ?: return null
-        return Found(game.second, grid.thumb ?: grid.url)
+        val order = if (landscape) listOf(LANDSCAPE, PORTRAIT) else listOf(PORTRAIT)
+        for (dimensions in order) {
+            val gridsUrl = "$baseUrl/grids/game/${game.first}".toHttpUrl().newBuilder()
+                .addQueryParameter("dimensions", dimensions)
+                .addQueryParameter("types", "static")
+                .addQueryParameter("nsfw", "false")
+                .addQueryParameter("humor", "false")
+                .build().toString()
+            val all = call<Grids>(apiKey, gridsUrl).data
+            log("grids ${game.second} [$dimensions]: ${all.size} (${all.map { "${it.width}x${it.height}" }.distinct().take(4)})")
+            val grid = all.filter { !it.nsfw && !it.humor }.maxByOrNull { it.score }
+            if (grid != null) return Found(game.second, grid.thumb ?: grid.url)
+        }
+        return null
     }
 
     /** Checks a key with a cheap search; false = rejected. Network errors propagate. */
@@ -65,13 +76,18 @@ class SteamGridDb(private val http: HttpGet, private val baseUrl: String = "http
     }
 
     companion object {
+        const val PORTRAIT = "600x900"
+        const val LANDSCAPE = "920x430,460x215"
+
         /** "LittleBigPlanet™" → "LittleBigPlanet"; trademark signs and file-name tags confuse the search. */
         fun searchTerm(title: String): String =
             title.replace(Regex("""[™®©]"""), "").replace(Regex("""\s*(\([^)]*\)|\[[^]]*])"""), "").trim()
 
         /**
-         * The search result that is the same game: equal base title first, then one title containing
-         * the other (subtitle-only names like "Four Swords Adventures"). Never just "the first hit".
+         * The search result that is the same game: equal base title first, then a result that
+         * extends our title ("Eternal Darkness" → "… Sanity's Requiem", "Four Swords Adventures" →
+         * "The Legend of Zelda: …"). A result shorter than our title is never taken: "Super Mario
+         * Advance" is a different game from "Super Mario Advance 2". Never just "the first hit".
          */
         fun pickGame(results: List<Pair<Long, String>>, title: String): Pair<Long, String>? {
             val wanted = BoxartMatcher.base(searchTerm(title))
@@ -80,7 +96,7 @@ class SteamGridDb(private val http: HttpGet, private val baseUrl: String = "http
             if (wanted.length < 6) return null
             return results.firstOrNull { r ->
                 val b = BoxartMatcher.base(r.second)
-                b.length >= 6 && (b.startsWith(wanted) || wanted.startsWith(b) || b.endsWith(wanted))
+                b.length > wanted.length && (b.startsWith(wanted) || b.endsWith(wanted))
             }
         }
     }
@@ -94,5 +110,7 @@ class SteamGridDb(private val http: HttpGet, private val baseUrl: String = "http
         val score: Int = 0,
         val nsfw: Boolean = false,
         val humor: Boolean = false,
+        val width: Int = 0,
+        val height: Int = 0,
     )
 }

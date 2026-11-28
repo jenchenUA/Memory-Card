@@ -17,7 +17,7 @@ import javax.inject.Singleton
 object ArtModule {
     @Provides
     @Singleton
-    fun steamGridDb(client: OkHttpClient, @IoDispatcher io: CoroutineDispatcher): SteamGridDb = SteamGridDb(OkHttpGet(client, io))
+    fun steamGridDb(client: OkHttpClient, @IoDispatcher io: CoroutineDispatcher): SteamGridDb = SteamGridDb(OkHttpGet(client, io), log = { android.util.Log.d("MemoryCard", it) })
 
     @Provides
     @Singleton

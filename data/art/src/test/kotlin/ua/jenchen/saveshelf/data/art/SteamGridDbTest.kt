@@ -58,4 +58,31 @@ class SteamGridDbTest {
         assertEquals("LittleBigPlanet", SteamGridDb.searchTerm("LittleBigPlanet™"))
         assertEquals("Mother 3", SteamGridDb.searchTerm("Mother 3 (Japan) [T-En]"))
     }
+
+    @Test
+    fun `cartridges ask for landscape covers and fall back to portrait`() = runTest {
+        val sgdb = api(
+            "search/autocomplete/EarthBound" to (200 to """{"success":true,"data":[{"id":3,"name":"EarthBound"}]}"""),
+            "dimensions=920x430" to (200 to """{"success":true,"data":[]}"""),
+            "dimensions=600x900" to (200 to """{"success":true,"data":[{"url":"https://cdn/p.png","score":1}]}"""),
+        )
+        assertEquals("https://cdn/p.png", sgdb.cover("key", "EarthBound", landscape = true)?.imageUrl)
+        assertTrue(requests.any { it.first.contains("dimensions=920x430") })
+    }
+
+    @Test
+    fun `landscape cover is used when there is one`() = runTest {
+        val sgdb = api(
+            "search/autocomplete/EarthBound" to (200 to """{"success":true,"data":[{"id":3,"name":"EarthBound"}]}"""),
+            "dimensions=920x430" to (200 to """{"success":true,"data":[{"url":"https://cdn/wide.png","score":5}]}"""),
+        )
+        assertEquals("https://cdn/wide.png", sgdb.cover("key", "EarthBound", landscape = true)?.imageUrl)
+    }
+
+    @Test
+    fun `a shorter title of the series is not the same game`() {
+        val results = listOf(1L to "Super Mario Advance", 2L to "Super Mario World")
+        assertNull(SteamGridDb.pickGame(results, "Super Mario Advance 2 - Super Mario World"))
+        assertEquals(9L, SteamGridDb.pickGame(listOf(9L to "Eternal Darkness: Sanity's Requiem"), "Eternal Darkness")?.first)
+    }
 }

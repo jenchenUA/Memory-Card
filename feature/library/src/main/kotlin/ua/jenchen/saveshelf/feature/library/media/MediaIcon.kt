@@ -155,13 +155,14 @@ private fun DrawScope.art(rect: Rect, painter: Painter, radius: Float) {
     drawRoundRect(Color.White.copy(alpha = 0.12f), rect.topLeft, rect.size, CornerRadius(radius), style = Stroke(rect.minDimension * 0.02f))
 }
 
-private fun DrawScope.drawArtCropped(rect: Rect, painter: Painter) {
+private fun DrawScope.drawArtCropped(rect: Rect, painter: Painter, verticalAnchor: Float = 0.2f) {
     val src = painter.intrinsicSize
     if (!src.isSpecified || src.width <= 0f || src.height <= 0f) return
     val scale = max(rect.width / src.width, rect.height / src.height)
     val w = src.width * scale
     val h = src.height * scale
-    val top = rect.top - (h - rect.height) * 0.2f
+    // 0.2 keeps more of a cover's top (where titles usually are); 0.5 is centred.
+    val top = rect.top - (h - rect.height) * verticalAnchor
     translate(rect.center.x - w / 2f, top) { with(painter) { draw(Size(w, h)) } }
 }
 
@@ -262,10 +263,17 @@ private fun DrawScope.miniDisc(l: LabelStyle) {
     val r = size.minDimension * 0.48f
     disc(center, r, l.color)
     l.art?.let { art ->
-        // Box art on the label ring, like a printed disc.
-        clipPath(Path().apply { addOval(Rect(center, r * 0.62f)) }) { drawArtCropped(Rect(center, r * 0.62f), art) }
-        drawCircle(Color(0xFFBFC6D1), r * 0.28f, center)
-        drawCircle(Color(0xFF0B0E1A), r * 0.12f, center)
+        // Printed disc: the cover fills the disc up to a thin silver rim, centred (no top bias).
+        val printed = r * 0.94f
+        clipPath(Path().apply { addOval(Rect(center, printed)) }) { drawArtCropped(Rect(center, printed), art, verticalAnchor = 0.5f) }
+        // Sheen over the print, then the clear hub and the hole.
+        drawCircle(
+            Brush.sweepGradient(listOf(Color.White.copy(alpha = 0.0f), Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.0f), Color.White.copy(alpha = 0.12f), Color.White.copy(alpha = 0.0f)), center),
+            printed, center,
+        )
+        drawCircle(Color(0xFFD5DAE2).copy(alpha = 0.9f), r * 0.24f, center)
+        drawCircle(Color(0xFF9EA6B3), r * 0.24f, center, style = Stroke(r * 0.02f))
+        drawCircle(Color(0xFF0B0E1A), r * 0.11f, center)
         return
     }
     // Title on the label ring.
