@@ -99,7 +99,12 @@ class LibraryViewModel @Inject constructor(
         }
     }
 
-    fun onConsentResult(data: Intent?) = launchSafely {
+    /** The consent screen closed. On failure Google puts the reason into [data]; show it. */
+    fun onConsentResult(ok: Boolean, data: Intent?) = launchSafely {
+        if (!ok && data == null) {
+            message("Підключення скасовано")
+            return@launchSafely
+        }
         auth.completeConsent(data)
         sync.check()
     }

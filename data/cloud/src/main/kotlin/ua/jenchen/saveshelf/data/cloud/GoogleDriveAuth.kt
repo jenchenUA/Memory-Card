@@ -7,6 +7,8 @@ import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.AuthorizationResult
 import com.google.android.gms.auth.api.identity.ClearTokenRequest
 import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.common.api.Scope
 import com.google.android.gms.tasks.Task
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -54,7 +56,11 @@ class GoogleDriveAuth(private val context: Context) : DriveTokenProvider {
 
     /** Starts connecting; if Google needs the user's consent, the UI launches the returned intent. */
     suspend fun authorize(): AuthorizeOutcome {
-        val result = client.authorize(request).await()
+        val result = try {
+            client.authorize(request).await()
+        } catch (e: ApiException) {
+            throw DriveAuthException(describe(e))
+        }
         return if (result.hasResolution()) {
             AuthorizeOutcome.NeedsConsent(result.pendingIntent ?: error("Google не повернув екран згоди"))
         } else {
@@ -63,9 +69,13 @@ class GoogleDriveAuth(private val context: Context) : DriveTokenProvider {
         }
     }
 
-    /** Completes [authorize] after the consent screen returned [data]. */
+    /** Completes [authorize] after the consent screen returned [data]; throws with Google's reason on failure. */
     fun completeConsent(data: Intent?) {
-        val result = client.getAuthorizationResultFromIntent(data)
+        val result = try {
+            client.getAuthorizationResultFromIntent(data)
+        } catch (e: ApiException) {
+            throw DriveAuthException(describe(e))
+        }
         remember(result)
     }
 
@@ -96,6 +106,14 @@ class GoogleDriveAuth(private val context: Context) : DriveTokenProvider {
         val account = result.accountEmail()
         prefs.edit().putBoolean(KEY_CONNECTED, true).putString(KEY_ACCOUNT, account).apply()
         _connection.value = DriveConnection.Connected(account)
+    }
+
+    private fun describe(e: ApiException): String = when (e.statusCode) {
+        CommonStatusCodes.DEVELOPER_ERROR ->
+            "Google не впізнав застосунок (DEVELOPER_ERROR): перевірте Android OAuth client — пакет і SHA-1 — у Google Cloud"
+        CommonStatusCodes.CANCELED, 16 /* CANCELED by user in Identity APIs */ -> "Підключення скасовано"
+        CommonStatusCodes.NETWORK_ERROR -> "Немає зв'язку з Google"
+        else -> "Google: ${CommonStatusCodes.getStatusCodeString(e.statusCode)} ${e.message.orEmpty()}".trim()
     }
 
     @Suppress("DEPRECATION")

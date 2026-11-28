@@ -75,7 +75,7 @@ fun LibraryRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-        if (result.resultCode == Activity.RESULT_OK) viewModel.onConsentResult(result.data)
+        viewModel.onConsentResult(result.resultCode == Activity.RESULT_OK, result.data)
     }
     LaunchedEffect(viewModel) {
         viewModel.events.collect { e ->
