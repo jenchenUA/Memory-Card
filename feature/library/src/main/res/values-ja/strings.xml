@@ -108,6 +108,23 @@
     <string name="msg_resumed">セーブは再び同期されます。「アップロード」をタップしてください</string>
     <string name="msg_unhidden">「ダウンロード」で非表示のセーブが戻ります</string>
     <string name="msg_reconnect_drive">Google ドライブに再接続する必要があります</string>
+    <string name="library_running_auto">同期中…</string>
+    <string name="msg_auto_synced">自動で同期しました：%1$d</string>
+    <string name="autosync_title">自動同期</string>
+    <string name="autosync_text">Memory Card がセーブのアップロードとダウンロードを自動で行います。競合が自動で解決されることはなく、代わりに通知でお知らせします。</string>
+    <string name="autosync_needs_drive">先に Google ドライブに接続してください。</string>
+    <string name="autosync_on_open">Memory Card を開いたとき</string>
+    <string name="autosync_on_open_text">戻ってきたときも同期します（1 分に 1 回まで）。</string>
+    <string name="autosync_after_emulator">エミュレータを閉じたあと</string>
+    <string name="autosync_after_emulator_text">ゲームを離れてから 15 秒後に同期します。監視中は控えめな通知が表示されます。</string>
+    <string name="autosync_usage_needed">エミュレータが画面から離れたことを知るために「使用状況へのアクセス」が必要です。それ以外の情報は読み取りません。</string>
+    <string name="autosync_usage_grant">使用状況へのアクセスを許可</string>
+    <string name="autosync_done_button">完了</string>
+    <string name="autosync_channel_watch">エミュレータの監視</string>
+    <string name="autosync_channel_result">自動同期</string>
+    <string name="autosync_watching">ゲームを離れたらすぐに同期します</string>
+    <string name="autosync_done">セーブを同期しました</string>
+    <string name="autosync_attention">同期で確認が必要です</string>
     <plurals name="games">
         <item quantity="other">%1$d 本のゲーム</item>
     </plurals>

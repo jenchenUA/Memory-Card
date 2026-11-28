@@ -29,6 +29,8 @@ import ua.jenchen.saveshelf.data.cloud.DriveConnection
 import ua.jenchen.saveshelf.data.cloud.GoogleDriveAuth
 import ua.jenchen.saveshelf.data.saves.SaveLibrary
 import ua.jenchen.saveshelf.data.saves.ScanReport
+import ua.jenchen.saveshelf.data.sync.AutoSyncPrefs
+import ua.jenchen.saveshelf.data.sync.AutoSyncSettings
 import ua.jenchen.saveshelf.data.sync.BackupPolicy
 import ua.jenchen.saveshelf.data.sync.BackupSettings
 import ua.jenchen.saveshelf.data.sync.BackupStore
@@ -83,6 +85,7 @@ class LibraryViewModel @Inject constructor(
     private val steamGridDb: SteamGridDb,
     private val backupSettings: BackupSettings,
     private val backups: BackupStore,
+    private val autoSync: AutoSyncSettings,
 ) : ViewModel() {
 
     val backupPolicy: StateFlow<BackupPolicy> = backupSettings.policy
@@ -115,7 +118,39 @@ class LibraryViewModel @Inject constructor(
     private val _events = Channel<LibraryEvent>(Channel.BUFFERED)
     val events: Flow<LibraryEvent> = _events.receiveAsFlow()
 
-    init { refresh() }
+    val autoSyncPrefs: StateFlow<AutoSyncPrefs> = autoSync.state
+
+    fun setAutoSync(prefs: AutoSyncPrefs) = autoSync.set(prefs)
+
+    private var started = false
+    private var lastAutoSync = 0L
+
+    /**
+     * The library came on screen: the first time a scan (or, with "when the app opens" on, a full
+     * automatic sync); later returns from another app sync again, at most once a minute.
+     */
+    fun onStarted() {
+        val first = !started
+        started = true
+        val auto = autoSync.state.value.onAppOpen && auth.connection.value is DriveConnection.Connected
+        val now = android.os.SystemClock.elapsedRealtime()
+        when {
+            auto && (first || now - lastAutoSync > AUTO_SYNC_INTERVAL_MS) -> {
+                lastAutoSync = now
+                launchSafely {
+                    try {
+                        val r = sync.autoSync()
+                        if (r.worthReporting()) report(R.string.msg_auto_synced, r)
+                    } finally {
+                        if (first) findArt()
+                    }
+                }
+            }
+            first -> refresh()
+        }
+    }
+
+    private fun SyncReport.worthReporting() = results.any { it.outcome != Outcome.MARKED_SYNCED && it.outcome != Outcome.SKIPPED_NO_TARGET }
 
     /** Rescan; when Drive is connected also refresh the sync badges. Then look for missing box art. */
     fun refresh() = launchSafely {
@@ -264,5 +299,9 @@ class LibraryViewModel @Inject constructor(
                 message(UiText.Raw(e.message ?: e::class.simpleName.orEmpty()))
             }
         }
+    }
+
+    private companion object {
+        const val AUTO_SYNC_INTERVAL_MS = 60_000L
     }
 }

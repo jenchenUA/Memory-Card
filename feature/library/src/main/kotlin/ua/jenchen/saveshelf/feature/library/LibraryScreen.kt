@@ -2,6 +2,8 @@ package ua.jenchen.saveshelf.feature.library
 
 import ua.jenchen.saveshelf.core.model.LibraryEntry
 import android.app.Activity
+import ua.jenchen.saveshelf.feature.library.autosync.AutoSyncDialog
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -115,11 +117,16 @@ fun LibraryRoute(
     val snackbar = remember { SnackbarHostState() }
     var artDialog by remember { mutableStateOf(false) }
     var backupDialog by remember { mutableStateOf(false) }
+    var autoSyncDialog by remember { mutableStateOf(false) }
     val uriHandler = LocalUriHandler.current
     val undoLabel = stringResource(R.string.delete_undo)
     val context = LocalContext.current
     val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
         viewModel.onConsentResult(result.resultCode == Activity.RESULT_OK, result.data)
+    }
+    LifecycleStartEffect(viewModel) {
+        viewModel.onStarted()
+        onStopOrDispose { }
     }
     LaunchedEffect(viewModel) {
         viewModel.events.collect { e ->
@@ -147,12 +154,24 @@ fun LibraryRoute(
             openConflict = viewModel::openConflict,
             openArtSettings = { artDialog = true },
             openBackups = { viewModel.loadBackupUsage(); backupDialog = true },
+            openAutoSync = { autoSyncDialog = true },
             openPrivacy = { uriHandler.openUri(PRIVACY_URL) },
             delete = viewModel::delete,
             resumeSync = viewModel::resumeSync,
             unhideAll = viewModel::unhideAll,
         ),
     )
+    if (autoSyncDialog) {
+        val prefs by viewModel.autoSyncPrefs.collectAsStateWithLifecycle()
+        MemoryCardTheme {
+            AutoSyncDialog(
+                prefs = prefs,
+                driveConnected = state.drive is DriveConnection.Connected,
+                onChange = viewModel::setAutoSync,
+                onDismiss = { autoSyncDialog = false },
+            )
+        }
+    }
     if (backupDialog) {
         val policy by viewModel.backupPolicy.collectAsStateWithLifecycle()
         val usage by viewModel.backupUsage.collectAsStateWithLifecycle()
@@ -196,6 +215,7 @@ class LibraryActions(
     val openConflict: (String) -> Unit,
     val openArtSettings: () -> Unit,
     val openBackups: () -> Unit,
+    val openAutoSync: () -> Unit,
     val openPrivacy: () -> Unit,
     val delete: (saveId: String, title: String, DeleteMode) -> Unit,
     val resumeSync: (saveId: String) -> Unit,
@@ -251,6 +271,7 @@ fun LibraryScreen(state: LibraryUiState, snackbar: SnackbarHostState, actions: L
                                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                                     DropdownMenuItem(text = { Text(stringResource(R.string.library_sources)) }, onClick = { menu = false; actions.openSources() })
                                     DropdownMenuItem(text = { Text(stringResource(R.string.library_art_settings)) }, onClick = { menu = false; actions.openArtSettings() })
+                                    DropdownMenuItem(text = { Text(stringResource(R.string.autosync_title)) }, onClick = { menu = false; actions.openAutoSync() })
                                     DropdownMenuItem(text = { Text(stringResource(R.string.library_backups)) }, onClick = { menu = false; actions.openBackups() })
                                     DropdownMenuItem(text = { Text(stringResource(R.string.library_diagnostics)) }, onClick = { menu = false; actions.openDiagnostics() })
                                     if (companionDisplay != null) {
@@ -492,6 +513,7 @@ private fun SyncButtons(state: LibraryUiState, actions: LibraryActions, vertical
                         SyncOp.PULL -> R.string.library_running_pull
                         SyncOp.RESOLVE -> R.string.library_running_resolve
                         SyncOp.DELETE -> R.string.library_running_delete
+                        SyncOp.AUTO -> R.string.library_running_auto
                     },
                 ),
                 m,

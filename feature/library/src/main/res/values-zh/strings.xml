@@ -108,6 +108,23 @@
     <string name="msg_resumed">存档已恢复同步。请点按“上传”</string>
     <string name="msg_unhidden">“下载”会恢复已隐藏的存档</string>
     <string name="msg_reconnect_drive">需要重新连接 Google 云端硬盘</string>
+    <string name="library_running_auto">正在同步…</string>
+    <string name="msg_auto_synced">已自动同步：%1$d</string>
+    <string name="autosync_title">自动同步</string>
+    <string name="autosync_text">Memory Card 会自动上传和下载存档。冲突永远不会被自动解决，而是会通知您。</string>
+    <string name="autosync_needs_drive">请先连接 Google 云端硬盘。</string>
+    <string name="autosync_on_open">打开 Memory Card 时</string>
+    <string name="autosync_on_open_text">返回应用时也会同步，每分钟最多一次。</string>
+    <string name="autosync_after_emulator">关闭模拟器后</string>
+    <string name="autosync_after_emulator_text">离开游戏 15 秒后同步。Memory Card 监视期间会显示一条安静的通知。</string>
+    <string name="autosync_usage_needed">这需要“使用情况访问权限”，以便 Memory Card 知道模拟器何时离开屏幕。不会读取其他任何信息。</string>
+    <string name="autosync_usage_grant">授予使用情况访问权限</string>
+    <string name="autosync_done_button">完成</string>
+    <string name="autosync_channel_watch">监视模拟器</string>
+    <string name="autosync_channel_result">自动同步</string>
+    <string name="autosync_watching">离开游戏后即可同步</string>
+    <string name="autosync_done">存档已同步</string>
+    <string name="autosync_attention">同步需要您处理</string>
     <plurals name="games">
         <item quantity="other">%1$d 款游戏</item>
     </plurals>

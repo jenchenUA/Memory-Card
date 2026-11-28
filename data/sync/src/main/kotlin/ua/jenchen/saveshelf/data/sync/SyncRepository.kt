@@ -11,7 +11,7 @@ import ua.jenchen.saveshelf.data.saves.SaveLibrary
 import javax.inject.Inject
 import javax.inject.Singleton
 
-enum class SyncOp { CHECK, PUSH, PULL, RESOLVE, DELETE }
+enum class SyncOp { CHECK, PUSH, PULL, RESOLVE, DELETE, AUTO }
 
 data class SyncState(
     val running: SyncOp? = null,
@@ -52,6 +52,20 @@ class SyncRepository @Inject constructor(
 
     suspend fun pull(): SyncReport = run(SyncOp.PULL) { engine.pull() }!!
 
+    /**
+     * Automatic sync (app opened, emulator closed): upload, then download, in one operation. Same
+     * safeguards as the buttons: conflicts and files still being written are skipped and reported.
+     */
+    suspend fun autoSync(): SyncReport = run(SyncOp.AUTO) {
+        val pushed = engine.push()
+        val pulled = engine.pull()
+        // A save in sync is reported by both passes; keep one result per save, the more telling one.
+        val merged = (pushed.results + pulled.results).groupBy { it.saveId }.map { (_, rs) ->
+            rs.firstOrNull { it.outcome != Outcome.MARKED_SYNCED } ?: rs.first()
+        }
+        SyncReport(merged)
+    }!!
+
     suspend fun resolve(saveId: String, choice: ConflictChoice): ItemResult {
         var result: ItemResult? = null
         run(SyncOp.RESOLVE) { result = engine.resolve(saveId, choice); null }
@@ -85,7 +99,7 @@ class SyncRepository @Inject constructor(
             val report = action()
             // Rescan after transfers so downloaded files show real sizes, regions and titles.
             if (op != SyncOp.CHECK) library.scan()
-            if (op == SyncOp.PUSH || op == SyncOp.PULL) cleanCloudIfDue()
+            if (op == SyncOp.PUSH || op == SyncOp.PULL || op == SyncOp.AUTO) cleanCloudIfDue()
             val plan = engine.plan()
             val hidden = engine.hiddenCount()
             _state.update { it.copy(plan = plan, lastReport = report ?: it.lastReport, hiddenCount = hidden) }
