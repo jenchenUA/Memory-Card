@@ -10,6 +10,11 @@ android {
     namespace = "ua.jenchen.saveshelf"
 
     // Only the languages the app is translated into, so library strings never mix in a third one.
+    // Lint every module from the app, so API-level slips in libraries (NewApi) fail the build too.
+    lint {
+        checkDependencies = true
+    }
+
     androidResources {
         localeFilters += listOf("en", "uk", "de", "fr", "es", "pt", "it", "pl", "cs", "ro", "be", "ja", "zh")
     }

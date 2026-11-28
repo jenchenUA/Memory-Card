@@ -60,7 +60,7 @@ fun SetupRoute(onDone: () -> Unit, viewModel: SetupViewModel = hiltViewModel()) 
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var customFor by remember { mutableStateOf<String?>(null) }
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
 
     val treePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         uri?.let { viewModel.onTreeGranted(it.toString()) }
@@ -81,7 +81,7 @@ fun SetupRoute(onDone: () -> Unit, viewModel: SetupViewModel = hiltViewModel()) 
         viewModel.events.collect { e ->
             when (e) {
                 SetupEvent.Done -> onDone()
-                is SetupEvent.Message -> snackbar.showSnackbar(context.getString(e.id, *e.args.toTypedArray()))
+                is SetupEvent.Message -> snackbar.showSnackbar(resources.getString(e.id, *e.args.toTypedArray()))
             }
         }
     }
