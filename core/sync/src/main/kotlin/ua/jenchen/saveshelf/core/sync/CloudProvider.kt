@@ -39,6 +39,8 @@ data class SaveMeta(
     val title: String? = null,
     /** True for a folder unit: blobs are deterministic zips that must be unpacked. */
     val isFolder: Boolean = false,
+    /** Path inside the emulator's save folder ("mGBA/Game.srm", "ULUS10041DATA00"): where a new device puts it. */
+    val relativePath: String? = null,
     /** Deleted "from the cloud" (design §11); blobs are kept until the janitor removes them. */
     val tombstone: Boolean = false,
 )

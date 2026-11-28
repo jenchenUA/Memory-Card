@@ -1,0 +1,291 @@
+package ua.jenchen.saveshelf.data.sync
+
+import ua.jenchen.saveshelf.core.files.FileAccess
+import ua.jenchen.saveshelf.core.files.FileRef
+import ua.jenchen.saveshelf.core.files.Resolution
+import ua.jenchen.saveshelf.core.model.ConsoleId
+import ua.jenchen.saveshelf.core.model.Game
+import ua.jenchen.saveshelf.core.model.SaveUnit
+import ua.jenchen.saveshelf.core.model.SyncStatus
+import ua.jenchen.saveshelf.core.sync.CloudProvider
+import ua.jenchen.saveshelf.core.sync.RemoteSave
+import ua.jenchen.saveshelf.core.sync.SaveMeta
+import ua.jenchen.saveshelf.core.sync.SyncAction
+import ua.jenchen.saveshelf.core.sync.SyncBase
+import ua.jenchen.saveshelf.core.sync.SyncDecider
+import ua.jenchen.saveshelf.core.sync.VersionGraph
+import ua.jenchen.saveshelf.core.sync.VersionMeta
+import ua.jenchen.saveshelf.core.sync.matchKey
+import ua.jenchen.saveshelf.data.saves.IdGenerator
+import ua.jenchen.saveshelf.data.saves.identify.key
+import java.io.ByteArrayInputStream
+import java.io.IOException
+import java.time.Clock
+
+/** One save and what syncing it would do. [unit] is null for a save that exists only in the cloud. */
+data class SyncItem(val saveId: String, val unit: SaveUnit?, val remote: RemoteSave?, val action: SyncAction) {
+    val status: SyncStatus
+        get() = when (action) {
+            is SyncAction.InSync -> SyncStatus.SYNCED
+            is SyncAction.Upload -> if (remote == null || remote.versions.isEmpty()) SyncStatus.LOCAL_ONLY else SyncStatus.LOCAL_AHEAD
+            is SyncAction.Download -> if (unit == null || !unit.presentLocally) SyncStatus.CLOUD_ONLY else SyncStatus.REMOTE_AHEAD
+            is SyncAction.Conflict -> SyncStatus.CONFLICT
+            is SyncAction.LocalMissing, SyncAction.Nothing -> unit?.status ?: SyncStatus.CLOUD_ONLY
+        }
+}
+
+enum class Outcome { UPLOADED, DOWNLOADED, MARKED_SYNCED, RESOLVED, SKIPPED_CONFLICT, SKIPPED_BUSY, SKIPPED_NO_TARGET, FAILED }
+
+data class ItemResult(val saveId: String, val outcome: Outcome, val message: String? = null)
+
+data class SyncReport(val results: List<ItemResult>) {
+    fun count(outcome: Outcome) = results.count { it.outcome == outcome }
+}
+
+/** How the user resolved a conflict (design §7). "Keep both" needs a slot naming scheme — later stage. */
+sealed interface ConflictChoice {
+    /** Upload the local content as a child of every cloud head. */
+    data object KeepLocal : ConflictChoice
+
+    /** Back up the local content, apply [versionId], and make it the only head. */
+    data class KeepCloud(val versionId: String) : ConflictChoice
+}
+
+/**
+ * Executes [SyncDecider] decisions (design §7, §8). Push uploads local changes, pull applies cloud
+ * changes; both skip conflicts, which only [resolve] handles. Safeguards: a backup before any local
+ * overwrite, stability check before reading or writing, hash verification before replacing a file,
+ * temp file + rename. Nothing here deletes a save.
+ */
+class SyncEngine(
+    private val index: SyncIndex,
+    private val cloud: CloudProvider,
+    private val accesses: List<FileAccess>,
+    private val packager: SavePackager,
+    private val backups: BackupStore,
+    private val stability: StabilityCheck,
+    private val clock: Clock,
+    private val ids: IdGenerator,
+    private val device: DeviceIdentity,
+) {
+
+    /** Current decision for every save, local and cloud-only; also stores the resulting badges. */
+    suspend fun plan(): List<SyncItem> {
+        val remote = cloud.listChanges(null).saves.filterNot { it.meta.tombstone }.associateBy { it.meta.saveId }
+        adoptCloudIds(remote)
+        val units = index.units()
+        val items = units.map { unit -> itemFor(unit, remote[unit.saveId]) } +
+            remote.values.filter { r -> units.none { it.saveId == r.meta.saveId } }
+                .map { r -> SyncItem(r.meta.saveId, null, r, SyncDecider.decide(null, null, r.versions)) }
+        items.filter { it.unit != null && it.status != it.unit.status }
+            .forEach { index.updateSync(it.saveId, it.unit!!.lastSyncedVersionId, it.status) }
+        return items
+    }
+
+    /** "⬆ Відправити" (design §8): uploads local changes; records saves that already match. */
+    suspend fun push(): SyncReport = SyncReport(plan().mapNotNull { item ->
+        when (val a = item.action) {
+            is SyncAction.Upload -> attempt(item) { upload(item.unit!!, item.remote, a.parents) }
+            is SyncAction.InSync -> attempt(item) { markSynced(item.saveId, a.head) }
+            is SyncAction.Conflict -> ItemResult(item.saveId, Outcome.SKIPPED_CONFLICT)
+            else -> null
+        }
+    })
+
+    /** "⬇ Забрати" (design §8): applies cloud changes with a backup; records saves that already match. */
+    suspend fun pull(): SyncReport = SyncReport(plan().mapNotNull { item ->
+        when (val a = item.action) {
+            is SyncAction.Download -> attempt(item) { download(item, a.head) }
+            is SyncAction.InSync -> attempt(item) { markSynced(item.saveId, a.head) }
+            is SyncAction.Conflict -> ItemResult(item.saveId, Outcome.SKIPPED_CONFLICT)
+            else -> null
+        }
+    })
+
+    /** Resolves a conflict on one save so the cloud ends up with a single head. */
+    suspend fun resolve(saveId: String, choice: ConflictChoice): ItemResult {
+        val item = plan().firstOrNull { it.saveId == saveId } ?: return ItemResult(saveId, Outcome.FAILED, "Збереження не знайдено")
+        val heads = VersionGraph(item.remote?.versions.orEmpty()).heads
+        val result = attempt(item) {
+            when (choice) {
+                ConflictChoice.KeepLocal -> upload(item.unit ?: error("Немає локального збереження"), item.remote, heads, force = true)
+                is ConflictChoice.KeepCloud -> {
+                    val chosen = heads.firstOrNull { it.versionId == choice.versionId } ?: error("Версії немає серед голів")
+                    val applied = download(item, chosen)
+                    if (applied.outcome != Outcome.DOWNLOADED || heads.size == 1) {
+                        applied
+                    } else {
+                        // Several heads: re-upload the chosen content as their common child.
+                        upload(index.units().first { it.saveId == saveId }, item.remote, heads, force = true)
+                    }
+                }
+            }
+        }
+        return if (result.outcome == Outcome.UPLOADED || result.outcome == Outcome.DOWNLOADED) result.copy(outcome = Outcome.RESOLVED) else result
+    }
+
+    // --- planning ---
+
+    private suspend fun itemFor(unit: SaveUnit, remote: RemoteSave?): SyncItem {
+        val versions = remote?.versions.orEmpty()
+        val base = unit.lastSyncedVersionId?.let { id -> index.version(id) ?: versions.firstOrNull { it.versionId == id } }
+            ?.let { SyncBase(it.versionId, it.contentHash) }
+        val localHash = unit.localHash.takeIf { unit.presentLocally }
+        return SyncItem(unit.saveId, unit, remote, SyncDecider.decide(localHash, base, versions))
+    }
+
+    /**
+     * A save this device never synced may already be in the cloud under another device's id. Match by
+     * (emulatorId, gameKey, kind, slot) and take over the cloud id, so both devices share one history.
+     */
+    private suspend fun adoptCloudIds(remote: Map<String, RemoteSave>) {
+        val units = index.units()
+        val taken = units.map { it.saveId }.toMutableSet()
+        for (unit in units) {
+            if (unit.lastSyncedVersionId != null || unit.saveId in remote) continue
+            val key = matchKey(unit.emulatorId, unit.gameKey, unit.kind, unit.slotLabel)
+            val match = remote.values.firstOrNull { it.meta.matchKey == key && it.meta.saveId !in taken } ?: continue
+            index.reassignSaveId(unit.saveId, match.meta.saveId)
+            taken -= unit.saveId
+            taken += match.meta.saveId
+        }
+    }
+
+    // --- execution ---
+
+    private suspend fun attempt(item: SyncItem, block: suspend () -> ItemResult): ItemResult =
+        try {
+            block()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            ItemResult(item.saveId, Outcome.FAILED, e.message ?: e::class.simpleName)
+        }
+
+    private suspend fun markSynced(saveId: String, head: VersionMeta): ItemResult {
+        index.recordVersions(listOf(head))
+        index.updateSync(saveId, head.versionId, SyncStatus.SYNCED)
+        return ItemResult(saveId, Outcome.MARKED_SYNCED)
+    }
+
+    /** [force]: resolving a conflict — upload as a child of [parents] even though the decision is not Upload. */
+    private suspend fun upload(unit: SaveUnit, remote: RemoteSave?, parents: List<VersionMeta>, force: Boolean = false): ItemResult {
+        val place = locate(unit, create = false) ?: return ItemResult(unit.saveId, Outcome.SKIPPED_NO_TARGET, "Теку джерела не знайдено")
+        val existing = place.existing ?: return ItemResult(unit.saveId, Outcome.FAILED, "Файл зник")
+        if (!stability.isStable(place.access, place.parent, place.name, unit.isFolder)) {
+            return ItemResult(unit.saveId, Outcome.SKIPPED_BUSY, "Файл змінюється — спробуйте пізніше")
+        }
+        val packed = packager.pack(place.access, existing, unit.isFolder)
+        var parents = parents
+        if (!force && packed.contentHash != unit.localHash) {
+            // Changed since the last scan: decide again with the fresh hash rather than upload blindly.
+            val base = unit.lastSyncedVersionId?.let { index.version(it) }?.let { SyncBase(it.versionId, it.contentHash) }
+            when (val again = SyncDecider.decide(packed.contentHash, base, remote?.versions.orEmpty())) {
+                is SyncAction.InSync -> return markSynced(unit.saveId, again.head)
+                is SyncAction.Upload -> parents = again.parents
+                else -> return ItemResult(unit.saveId, Outcome.SKIPPED_CONFLICT)
+            }
+        }
+        val game = index.game(unit.gameKey)
+        if (remote == null) {
+            cloud.putMeta(
+                SaveMeta(
+                    saveId = unit.saveId,
+                    matchKey = matchKey(unit.emulatorId, unit.gameKey, unit.kind, unit.slotLabel),
+                    emulatorId = unit.emulatorId,
+                    gameKey = unit.gameKey,
+                    kind = unit.kind,
+                    slotLabel = unit.slotLabel,
+                    title = game?.title,
+                    isFolder = unit.isFolder,
+                    relativePath = unit.relativePath,
+                ),
+            )
+        }
+        val version = VersionMeta(
+            versionId = ids.newId(),
+            saveId = unit.saveId,
+            parentVersionIds = parents.map { it.versionId },
+            contentHash = packed.contentHash,
+            blobSha256 = packed.blobSha256,
+            sizeBytes = packed.bytes.size.toLong(),
+            deviceId = device.deviceId(),
+            createdAt = clock.millis(),
+        )
+        cloud.upload(version, ByteArrayInputStream(packed.bytes))
+        index.recordVersions(parents + version)
+        index.updateSync(unit.saveId, version.versionId, SyncStatus.SYNCED, packed.contentHash)
+        return ItemResult(unit.saveId, Outcome.UPLOADED)
+    }
+
+    private suspend fun download(item: SyncItem, head: VersionMeta): ItemResult {
+        val meta = item.remote?.meta ?: error("Немає метаданих у хмарі")
+        val unit = item.unit ?: newUnitFor(meta) ?: return ItemResult(item.saveId, Outcome.SKIPPED_NO_TARGET, "Немає теки для ${meta.emulatorId}")
+        val place = locate(unit, create = true) ?: return ItemResult(item.saveId, Outcome.SKIPPED_NO_TARGET, "Теку джерела не знайдено")
+
+        // Verify before touching anything local.
+        val bytes = cloud.download(meta.saveId, head.versionId).use { it.readBytes() }
+        val incoming = PackedSave(bytes, head.contentHash, meta.isFolder)
+        if (incoming.blobSha256 != head.blobSha256 || packager.contentHashOf(bytes, meta.isFolder) != head.contentHash) {
+            throw IOException("Завантажені дані пошкоджені — локальний файл не змінено")
+        }
+
+        place.existing?.let { existing ->
+            if (!stability.isStable(place.access, place.parent, place.name, meta.isFolder)) {
+                return ItemResult(item.saveId, Outcome.SKIPPED_BUSY, "Файл змінюється — спробуйте пізніше")
+            }
+            backups.backup(unit.saveId, packager.pack(place.access, existing, meta.isFolder))
+        }
+        packager.unpack(place.access, place.parent, place.name, incoming)
+
+        if (item.unit == null) index.insertUnit(unit.copy(localHash = head.contentHash), gameFor(meta))
+        index.recordVersions(listOf(head))
+        index.updateSync(unit.saveId, head.versionId, SyncStatus.SYNCED, head.contentHash)
+        return ItemResult(item.saveId, Outcome.DOWNLOADED)
+    }
+
+    // --- locating files ---
+
+    private class Place(val access: FileAccess, val parent: FileRef, val name: String, val existing: FileRef?)
+
+    private suspend fun locate(unit: SaveUnit, create: Boolean): Place? {
+        val source = index.enabledSources().firstOrNull { it.id == unit.sourceId } ?: return null
+        val access = accesses.firstOrNull { it.method == source.method } ?: return null
+        val c = source.candidate
+        var dir = (access.resolve(c.root, c.path, c.volume) as? Resolution.Found)?.ref ?: return null
+        val segments = unit.relativePath.split('/').filter { it.isNotEmpty() }
+        for (segment in segments.dropLast(1)) {
+            dir = access.child(dir, segment)?.ref ?: if (create) access.createDir(dir, segment) else return null
+        }
+        val name = segments.last()
+        return Place(access, dir, name, access.child(dir, name)?.ref)
+    }
+
+    /** Where a cloud-only save goes on this device: the first enabled source of that emulator and kind. */
+    private suspend fun newUnitFor(meta: SaveMeta): SaveUnit? {
+        val source = index.enabledSources().firstOrNull { it.emulatorId == meta.emulatorId && it.candidate.kind == meta.kind }
+            ?: return null
+        return SaveUnit(
+            saveId = meta.saveId,
+            gameKey = meta.gameKey,
+            emulatorId = meta.emulatorId,
+            sourceId = source.id,
+            kind = meta.kind,
+            slotLabel = meta.slotLabel,
+            relativePath = meta.relativePath ?: meta.saveId,
+            isFolder = meta.isFolder,
+            sizeBytes = 0,
+            lastModified = 0,
+            fileCount = 0,
+            localHash = "",
+            presentLocally = true,
+            status = SyncStatus.CLOUD_ONLY,
+            scannedAt = clock.millis(),
+        )
+    }
+
+    private suspend fun gameFor(meta: SaveMeta): Game = index.game(meta.gameKey) ?: run {
+        val console = ConsoleId.entries.firstOrNull { it.key == meta.gameKey.substringBefore(':') } ?: ConsoleId.UNKNOWN
+        Game(meta.gameKey, console, meta.title ?: meta.gameKey.substringAfter(':'))
+    }
+}
