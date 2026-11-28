@@ -1,5 +1,8 @@
 package ua.jenchen.saveshelf.data.sync
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -129,5 +132,18 @@ class SyncEngineTest {
         a.write("RetroArch/saves/mGBA/Mother 3.srm", "m")
         a.push(); b.pull()
         assertEquals("m", b.read("RetroArch/saves/mGBA/Mother 3.srm"))
+    }
+
+    @Test
+    fun `one shared stability window - a file written meanwhile is skipped, others go`() = runTest {
+        a.write(srm, "a1"); a.write("RetroArch/saves/Zelda.srm", "z1")
+        a.scan()
+        val push = async { a.engine.push() }
+        advanceTimeBy(5_000)
+        a.fs.addFile(srm, "a1-still-writing", lastModified = 99)
+        val report = push.await()
+        assertEquals(1, report.count(Outcome.UPLOADED))
+        assertEquals(1, report.count(Outcome.SKIPPED_BUSY))
+        assertEquals(10_000L, currentTime) // one window for the whole batch, not one per save
     }
 }

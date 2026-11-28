@@ -12,10 +12,20 @@ import ua.jenchen.saveshelf.core.files.FileRef
  */
 class StabilityCheck(private val windowMs: Long = 10_000, private val folderDepth: Int = 8) {
 
+    class Target(val key: String, val access: FileAccess, val parent: FileRef, val name: String, val isFolder: Boolean)
+
     suspend fun isStable(access: FileAccess, parent: FileRef, name: String, isFolder: Boolean): Boolean {
         val before = fingerprint(access, parent, name, isFolder)
         delay(windowMs)
         return before == fingerprint(access, parent, name, isFolder)
+    }
+
+    /** One shared window for many files: keys of the targets that changed while waiting. */
+    suspend fun busyAmong(targets: List<Target>): Set<String> {
+        if (targets.isEmpty()) return emptySet()
+        val before = targets.associate { it.key to fingerprint(it.access, it.parent, it.name, it.isFolder) }
+        delay(windowMs)
+        return targets.filter { before[it.key] != fingerprint(it.access, it.parent, it.name, it.isFolder) }.map { it.key }.toSet()
     }
 
     private suspend fun fingerprint(access: FileAccess, parent: FileRef, name: String, isFolder: Boolean): List<Long>? {

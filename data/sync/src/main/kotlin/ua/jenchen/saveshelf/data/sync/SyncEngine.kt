@@ -83,24 +83,49 @@ class SyncEngine(
     }
 
     /** "⬆ Відправити" (design §8): uploads local changes; records saves that already match. */
-    suspend fun push(): SyncReport = SyncReport(plan().mapNotNull { item ->
+    suspend fun push(): SyncReport {
+        val items = plan()
+        val busy = busyAmong(items.filter { it.action is SyncAction.Upload })
+        return SyncReport(items.mapNotNull { item -> pushItem(item, busy) })
+    }
+
+    private suspend fun pushItem(item: SyncItem, busy: Set<String>): ItemResult? =
         when (val a = item.action) {
-            is SyncAction.Upload -> attempt(item) { upload(item.unit!!, item.remote, a.parents) }
+            is SyncAction.Upload ->
+                if (item.saveId in busy) ItemResult(item.saveId, Outcome.SKIPPED_BUSY, "Файл змінюється — спробуйте пізніше")
+                else attempt(item) { upload(item.unit!!, item.remote, a.parents, stableChecked = true) }
             is SyncAction.InSync -> attempt(item) { markSynced(item.saveId, a.head) }
             is SyncAction.Conflict -> ItemResult(item.saveId, Outcome.SKIPPED_CONFLICT)
             else -> null
         }
-    })
 
     /** "⬇ Забрати" (design §8): applies cloud changes with a backup; records saves that already match. */
-    suspend fun pull(): SyncReport = SyncReport(plan().mapNotNull { item ->
+    suspend fun pull(): SyncReport {
+        val items = plan()
+        val busy = busyAmong(items.filter { it.action is SyncAction.Download && it.unit?.presentLocally == true })
+        return SyncReport(items.mapNotNull { item -> pullItem(item, busy) })
+    }
+
+    private suspend fun pullItem(item: SyncItem, busy: Set<String>): ItemResult? =
         when (val a = item.action) {
-            is SyncAction.Download -> attempt(item) { download(item, a.head) }
+            is SyncAction.Download ->
+                if (item.saveId in busy) ItemResult(item.saveId, Outcome.SKIPPED_BUSY, "Файл змінюється — спробуйте пізніше")
+                else attempt(item) { download(item, a.head, stableChecked = true) }
             is SyncAction.InSync -> attempt(item) { markSynced(item.saveId, a.head) }
             is SyncAction.Conflict -> ItemResult(item.saveId, Outcome.SKIPPED_CONFLICT)
             else -> null
         }
-    })
+
+    /** Stability for a whole batch in one shared window (10 s total, not per save). */
+    private suspend fun busyAmong(items: List<SyncItem>): Set<String> {
+        val targets = items.mapNotNull { item ->
+            val unit = item.unit ?: return@mapNotNull null
+            val place = runCatching { locate(unit, create = false) }.getOrNull() ?: return@mapNotNull null
+            if (place.existing == null) return@mapNotNull null
+            StabilityCheck.Target(item.saveId, place.access, place.parent, place.name, unit.isFolder)
+        }
+        return stability.busyAmong(targets)
+    }
 
     /** Resolves a conflict on one save so the cloud ends up with a single head. */
     suspend fun resolve(saveId: String, choice: ConflictChoice): ItemResult {
@@ -169,10 +194,16 @@ class SyncEngine(
     }
 
     /** [force]: resolving a conflict — upload as a child of [parents] even though the decision is not Upload. */
-    private suspend fun upload(unit: SaveUnit, remote: RemoteSave?, parents: List<VersionMeta>, force: Boolean = false): ItemResult {
+    private suspend fun upload(
+        unit: SaveUnit,
+        remote: RemoteSave?,
+        parents: List<VersionMeta>,
+        force: Boolean = false,
+        stableChecked: Boolean = false,
+    ): ItemResult {
         val place = locate(unit, create = false) ?: return ItemResult(unit.saveId, Outcome.SKIPPED_NO_TARGET, "Теку джерела не знайдено")
         val existing = place.existing ?: return ItemResult(unit.saveId, Outcome.FAILED, "Файл зник")
-        if (!stability.isStable(place.access, place.parent, place.name, unit.isFolder)) {
+        if (!stableChecked && !stability.isStable(place.access, place.parent, place.name, unit.isFolder)) {
             return ItemResult(unit.saveId, Outcome.SKIPPED_BUSY, "Файл змінюється — спробуйте пізніше")
         }
         val packed = packager.pack(place.access, existing, unit.isFolder)
@@ -218,7 +249,7 @@ class SyncEngine(
         return ItemResult(unit.saveId, Outcome.UPLOADED)
     }
 
-    private suspend fun download(item: SyncItem, head: VersionMeta): ItemResult {
+    private suspend fun download(item: SyncItem, head: VersionMeta, stableChecked: Boolean = false): ItemResult {
         val meta = item.remote?.meta ?: error("Немає метаданих у хмарі")
         val unit = item.unit ?: newUnitFor(meta) ?: return ItemResult(item.saveId, Outcome.SKIPPED_NO_TARGET, "Немає теки для ${meta.emulatorId}")
         val place = locate(unit, create = true) ?: return ItemResult(item.saveId, Outcome.SKIPPED_NO_TARGET, "Теку джерела не знайдено")
@@ -231,7 +262,7 @@ class SyncEngine(
         }
 
         place.existing?.let { existing ->
-            if (!stability.isStable(place.access, place.parent, place.name, meta.isFolder)) {
+            if (!stableChecked && !stability.isStable(place.access, place.parent, place.name, meta.isFolder)) {
                 return ItemResult(item.saveId, Outcome.SKIPPED_BUSY, "Файл змінюється — спробуйте пізніше")
             }
             backups.backup(unit.saveId, packager.pack(place.access, existing, meta.isFolder))
