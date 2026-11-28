@@ -2,6 +2,8 @@ package ua.jenchen.saveshelf.feature.library.covers
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -163,7 +165,13 @@ fun CoversSetupScreen(state: CoversSetupState, onSave: (String) -> Unit, onSkip:
                 }
                 val qr: @Composable () -> Unit = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        QrCode(STEAMGRIDDB_API_PAGE, Modifier.size(200.dp))
+                        QrCode(
+                            STEAMGRIDDB_API_PAGE,
+                            // Tapping (or A on a gamepad) opens the key page here; scanning opens it on a phone.
+                            Modifier.size(200.dp).clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = stringResource(R.string.covers_open_site)) {
+                                uri.openUri(STEAMGRIDDB_API_PAGE)
+                            },
+                        )
                         Text(
                             stringResource(R.string.covers_qr_hint),
                             color = CardPalette.TextDim,
