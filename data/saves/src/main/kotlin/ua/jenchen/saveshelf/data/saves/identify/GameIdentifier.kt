@@ -159,7 +159,8 @@ object GameIdentifier {
 
     /** "Legend of Zelda, The - Oracle of Ages (E) [T+Rus]" → "The Legend of Zelda - Oracle of Ages". */
     fun cleanTitle(stem: String): String {
-        var t = stripTags(stem).replace('_', ' ').trim()
+        // Filesystems without ':' get "_" instead: "Legend of Zelda, The_ Oracle of Ages" → " - ".
+        var t = stripTags(stem).replace(Regex("_\\s+"), " - ").replace('_', ' ').trim()
         // No-Intro moves articles to the end of the main title: "Legend of Zelda, The - …".
         val article = Regex("""^(.*?), (The|A|An)(\s+-\s+.*|$)""").matchEntire(t)
         if (article != null) t = "${article.groupValues[2]} ${article.groupValues[1]}${article.groupValues[3]}"

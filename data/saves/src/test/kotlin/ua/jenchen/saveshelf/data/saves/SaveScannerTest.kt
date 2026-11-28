@@ -5,6 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNull
 import org.junit.Test
 import ua.jenchen.saveshelf.core.model.AccessMethod
 import ua.jenchen.saveshelf.core.model.ConsoleId
@@ -118,6 +119,16 @@ class SaveScannerTest {
         assertEquals(1, report.changed)
         assertEquals(1, report.missing)
         assertEquals(0, report.added)
+    }
+
+    @Test
+    fun `saves of one game from different regions leave the game without a region`() = runTest {
+        fs.addFile("RetroArch/saves/Metroid (USA).srm", "u").addFile("RetroArch/saves/Metroid (Europe).srm", "e")
+        val index = FakeIndex(mutableListOf(raSource))
+        scanner(index).scan()
+        assertNull(index.games.values.single().region)
+        scanner(index).scan()
+        assertNull(index.games.values.single().region)
     }
 
     @Test

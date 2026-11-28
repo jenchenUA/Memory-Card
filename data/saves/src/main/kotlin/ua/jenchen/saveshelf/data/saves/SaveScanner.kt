@@ -196,11 +196,13 @@ class SaveScanner(
     /** Keeps a better title we already know (e.g. from PARAM.SFO) over a bare title ID. */
     private suspend fun mergeGame(game: Game) {
         val old = index.game(game.gameKey)
-        val merged = if (old != null && game.title == game.titleId && old.title != old.titleId) {
+        var merged = if (old != null && game.title == game.titleId && old.title != old.titleId) {
             game.copy(title = old.title)
         } else {
             game
         }
+        // Saves of one game from different releases (USA + Europe): the game has no single region.
+        if (old != null && old.region != merged.region) merged = merged.copy(region = null)
         if (merged != old) index.upsertGame(merged)
     }
 }

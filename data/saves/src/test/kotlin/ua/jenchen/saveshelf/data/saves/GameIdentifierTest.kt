@@ -23,6 +23,14 @@ class GameIdentifierTest {
     }
 
     @Test
+    fun `underscore in place of colon joins the same game`() {
+        val a = GameIdentifier.identify(stem, ConsoleId.GBA, "Legend of Zelda, The_ Oracle of Ages.srm", false)
+        val b = GameIdentifier.identify(stem, ConsoleId.GBA, "Legend of Zelda, The - Oracle of Ages (E).srm", false)
+        assertEquals("The Legend of Zelda - Oracle of Ages", a.game.title)
+        assertEquals(b.game.gameKey, a.game.gameKey)
+    }
+
+    @Test
     fun `same game with different tags maps to the same key`() {
         val a = GameIdentifier.identify(stem, ConsoleId.GBA, "Super Mario Advance 2 - Super Mario World (USA).srm", false)
         val b = GameIdentifier.identify(stem, ConsoleId.GBA, "Super Mario Advance 2 - Super Mario World (USA, Europe) [!].srm", false)

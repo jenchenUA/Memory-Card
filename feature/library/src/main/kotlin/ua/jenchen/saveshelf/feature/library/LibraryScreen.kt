@@ -1,5 +1,6 @@
 package ua.jenchen.saveshelf.feature.library
 
+import ua.jenchen.saveshelf.core.model.LibraryEntry
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -136,7 +137,7 @@ private fun GameCard(group: GameGroup) {
             group.entries.forEach { e ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        listOfNotNull(e.unit.kind.name.lowercase(), e.unit.slotLabel).joinToString(" · "),
+                        listOfNotNull(e.unit.kind.name.lowercase(), e.slotText(group.entries.size > 1)).joinToString(" · "),
                         Modifier.weight(1f),
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 1,
@@ -162,3 +163,7 @@ internal fun formatBytes(bytes: Long): String = when {
     bytes < 1024 * 1024 -> "%.1f KB".format(Locale.ROOT, bytes / 1024.0)
     else -> "%.1f MB".format(Locale.ROOT, bytes / (1024.0 * 1024))
 }
+
+/** Several files of one game without a slot (e.g. patched ROM variants) are told apart by file name. */
+private fun LibraryEntry.slotText(several: Boolean): String? =
+    unit.slotLabel ?: if (several) unit.relativePath.substringAfterLast('/').substringBeforeLast('.') else null
