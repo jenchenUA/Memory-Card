@@ -123,4 +123,12 @@ class SyncDeleteTest {
         assertEquals(setOf(id), a.index.units.keys)
         assertEquals(0, a.engine.hiddenCount())
     }
+
+    @Test
+    fun `deleting a never-synced save from this device hides nothing`() = runTest {
+        a.write(srm, "local"); a.scan()
+        a.engine.delete(a.index.units.keys.single(), DeleteMode.DEVICE)
+        assertNull(a.read(srm))
+        assertEquals(0, a.engine.hiddenCount())
+    }
 }

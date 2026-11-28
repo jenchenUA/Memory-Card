@@ -229,7 +229,9 @@ class SyncEngine(
                 index.updateSync(saveId, unit.lastSyncedVersionId, SyncStatus.UNSYNCED)
             } else {
                 backup = removeLocal(unit)
-                if (mode == DeleteMode.DEVICE) index.hide(saveId, clock.millis())
+                // Only a save the cloud may still have needs hiding from Pull; a local-only one just goes.
+                val maybeInCloud = unit.lastSyncedVersionId != null && unit.status != SyncStatus.UNSYNCED
+                if (mode == DeleteMode.DEVICE && maybeInCloud) index.hide(saveId, clock.millis())
             }
         }
         return Deletion(saveId, mode, unit, game, backup, remote?.meta)
