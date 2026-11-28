@@ -35,6 +35,7 @@
     <string name="delete_title">Видалити «%1$s»?</string>
     <string name="delete_device">Лише з цього пристрою</string>
     <string name="delete_device_text">Файл піде в резервну копію й зникне з емулятора. Копія в хмарі лишиться, «Забрати» її сюди не поверне.</string>
+    <string name="delete_device_missing_text">Файлу вже немає — збереження просто зникне зі списку.</string>
     <string name="delete_cloud">Лише з хмари</string>
     <string name="delete_cloud_text">Файли на всіх пристроях лишаться, але більше не синхронізуватимуться.</string>
     <string name="delete_everywhere">Скрізь</string>

@@ -35,9 +35,10 @@ import ua.jenchen.saveshelf.data.sync.DeleteMode
 @Composable
 internal fun DeleteDialog(entry: LibraryEntry, connected: Boolean, onDelete: (DeleteMode) -> Unit, onDismiss: () -> Unit) {
     val inCloud = connected && entry.unit.status in setOf(SyncStatus.SYNCED, SyncStatus.LOCAL_AHEAD, SyncStatus.REMOTE_AHEAD, SyncStatus.CONFLICT)
-    val local = entry.unit.presentLocally
+    // From this device is always possible: with the file already gone it just removes the entry from the list.
+    val deviceText = if (entry.unit.presentLocally) R.string.delete_device_text else R.string.delete_device_missing_text
     val options = listOf(
-        Triple(DeleteMode.DEVICE, R.string.delete_device, R.string.delete_device_text) to local,
+        Triple(DeleteMode.DEVICE, R.string.delete_device, deviceText) to true,
         Triple(DeleteMode.CLOUD, R.string.delete_cloud, R.string.delete_cloud_text) to inCloud,
         Triple(DeleteMode.EVERYWHERE, R.string.delete_everywhere, R.string.delete_everywhere_text) to inCloud,
     )
