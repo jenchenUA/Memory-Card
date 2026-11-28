@@ -158,7 +158,11 @@ private fun DrawScope.art(rect: Rect, painter: Painter, radius: Float) {
 private fun DrawScope.drawArtCropped(rect: Rect, painter: Painter, verticalAnchor: Float = 0.2f) {
     val src = painter.intrinsicSize
     if (!src.isSpecified || src.width <= 0f || src.height <= 0f) return
-    val scale = max(rect.width / src.width, rect.height / src.height)
+    // A much wider cover (a logo banner) is fitted whole on a dark backing instead of losing its
+    // sides; covers close to the label's shape fill it.
+    val fit = src.width / src.height > (rect.width / rect.height) * 1.25f
+    if (fit) drawRect(Color(0xFF101423), rect.topLeft, rect.size)
+    val scale = if (fit) rect.width / src.width else max(rect.width / src.width, rect.height / src.height)
     val w = src.width * scale
     val h = src.height * scale
     // 0.2 keeps more of a cover's top (where titles usually are); 0.5 is centred.
