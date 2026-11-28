@@ -1,6 +1,29 @@
 package ua.jenchen.saveshelf.feature.library
 
 import ua.jenchen.saveshelf.core.model.LibraryEntry
+import android.app.Activity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material.icons.filled.CloudSync
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
+import ua.jenchen.saveshelf.core.model.SaveUnit
+import ua.jenchen.saveshelf.core.model.SyncStatus
+import ua.jenchen.saveshelf.data.cloud.DriveConnection
+import ua.jenchen.saveshelf.data.sync.ConflictChoice
+import ua.jenchen.saveshelf.data.sync.SyncOp
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -51,20 +74,50 @@ fun LibraryRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(viewModel) { viewModel.messages.collect { snackbar.showSnackbar(it) } }
-    LibraryScreen(state, snackbar, viewModel::scan, onOpenSources, onOpenDiagnostics)
+    val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) viewModel.onConsentResult(result.data)
+    }
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { e ->
+            when (e) {
+                is LibraryEvent.Message -> snackbar.showSnackbar(e.text)
+                is LibraryEvent.LaunchConsent -> consent.launch(IntentSenderRequest.Builder(e.pendingIntent.intentSender).build())
+            }
+        }
+    }
+    LibraryScreen(
+        state = state,
+        snackbar = snackbar,
+        actions = LibraryActions(
+            refresh = viewModel::refresh,
+            openSources = onOpenSources,
+            openDiagnostics = onOpenDiagnostics,
+            connectDrive = viewModel::connectDrive,
+            disconnectDrive = viewModel::disconnectDrive,
+            push = viewModel::push,
+            pull = viewModel::pull,
+            openConflict = viewModel::openConflict,
+        ),
+    )
+    state.conflict?.let { ConflictDialog(it, onChoice = viewModel::resolve, onDismiss = viewModel::dismissConflict) }
 }
+
+class LibraryActions(
+    val refresh: () -> Unit,
+    val openSources: () -> Unit,
+    val openDiagnostics: () -> Unit,
+    val connectDrive: () -> Unit,
+    val disconnectDrive: () -> Unit,
+    val push: () -> Unit,
+    val pull: () -> Unit,
+    val openConflict: (String) -> Unit,
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LibraryScreen(
-    state: LibraryUiState,
-    snackbar: SnackbarHostState,
-    onScan: () -> Unit,
-    onOpenSources: () -> Unit,
-    onOpenDiagnostics: () -> Unit,
-) {
+fun LibraryScreen(state: LibraryUiState, snackbar: SnackbarHostState, actions: LibraryActions) {
     var menu by remember { mutableStateOf(false) }
+    val connected = state.drive is DriveConnection.Connected
     Scaffold(
         topBar = {
             TopAppBar(
@@ -77,7 +130,7 @@ fun LibraryScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = onScan, enabled = !state.isScanning) {
+                    IconButton(onClick = actions.refresh, enabled = !state.busy) {
                         Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.library_scan))
                     }
                     Box {
@@ -85,19 +138,29 @@ fun LibraryScreen(
                             Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.library_more))
                         }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            DropdownMenuItem(text = { Text(stringResource(R.string.library_sources)) }, onClick = { menu = false; onOpenSources() })
-                            DropdownMenuItem(text = { Text(stringResource(R.string.library_diagnostics)) }, onClick = { menu = false; onOpenDiagnostics() })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.library_sources)) }, onClick = { menu = false; actions.openSources() })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.library_diagnostics)) }, onClick = { menu = false; actions.openDiagnostics() })
+                            if (connected) {
+                                DropdownMenuItem(text = { Text(stringResource(R.string.library_drive_disconnect)) }, onClick = { menu = false; actions.disconnectDrive() })
+                            }
                         }
                     }
                 },
             )
         },
+        bottomBar = { if (connected) SyncBar(state, actions) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            if (state.isScanning) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                state.lastReport?.let { r ->
+                if (!connected && state.loaded) {
+                    item { ConnectDriveCard(enabled = !state.busy, onConnect = actions.connectDrive) }
+                }
+                if (connected) {
+                    item { SyncSummary(state) }
+                }
+                state.lastReport?.takeIf { !connected }?.let { r ->
                     item {
                         Text(
                             stringResource(R.string.library_last_scan, r.added, r.changed, r.missing),
@@ -106,7 +169,7 @@ fun LibraryScreen(
                         )
                     }
                 }
-                if (state.loaded && state.shelves.isEmpty() && !state.isScanning) {
+                if (state.loaded && state.shelves.isEmpty() && !state.busy) {
                     item { Text(stringResource(R.string.library_empty)) }
                 }
                 state.shelves.forEach { shelf ->
@@ -117,7 +180,7 @@ fun LibraryScreen(
                             modifier = Modifier.padding(top = 8.dp),
                         )
                     }
-                    items(shelf.games, key = { it.game.gameKey }) { GameCard(it) }
+                    items(shelf.games, key = { it.game.gameKey }) { GameCard(it, actions.openConflict) }
                 }
             }
         }
@@ -125,7 +188,91 @@ fun LibraryScreen(
 }
 
 @Composable
-private fun GameCard(group: GameGroup) {
+private fun ConnectDriveCard(enabled: Boolean, onConnect: () -> Unit) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer), modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(Icons.Default.CloudSync, contentDescription = null)
+            Text(stringResource(R.string.library_drive_connect_text), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            Button(onClick = onConnect, enabled = enabled) { Text(stringResource(R.string.library_drive_connect)) }
+        }
+    }
+}
+
+@Composable
+private fun SyncSummary(state: LibraryUiState) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        val account = (state.drive as? DriveConnection.Connected)?.account
+        Text(
+            if (account != null) stringResource(R.string.library_drive_account, account) else stringResource(R.string.library_drive_account_unknown),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        state.sync.cloudOnly.size.takeIf { it > 0 }?.let {
+            Text(stringResource(R.string.library_cloud_only, it), style = MaterialTheme.typography.labelMedium)
+        }
+        state.sync.conflicts.size.takeIf { it > 0 }?.let {
+            Text(stringResource(R.string.library_conflicts, it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
+        }
+    }
+}
+
+@Composable
+private fun SyncBar(state: LibraryUiState, actions: LibraryActions) {
+    Surface(tonalElevation = 3.dp) {
+        Row(
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val running = state.sync.running
+            if (running != null) {
+                Text(
+                    stringResource(
+                        when (running) {
+                            SyncOp.CHECK -> R.string.library_running_check
+                            SyncOp.PUSH -> R.string.library_running_push
+                            SyncOp.PULL -> R.string.library_running_pull
+                            SyncOp.RESOLVE -> R.string.library_running_resolve
+                        },
+                    ),
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            } else {
+                Button(onClick = actions.push, enabled = !state.busy, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.library_push)) }
+                OutlinedButton(onClick = actions.pull, enabled = !state.busy, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.library_pull)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ConflictDialog(details: ConflictDetails, onChoice: (ConflictChoice) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.conflict_title, details.title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.conflict_text), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.conflict_local, formatBytes(details.localSize), formatTime(details.localModified)), style = MaterialTheme.typography.labelMedium)
+                Spacer(Modifier.height(4.dp))
+                Button(onClick = { onChoice(ConflictChoice.KeepLocal) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.conflict_keep_local))
+                }
+                details.heads.forEach { head ->
+                    OutlinedButton(onClick = { onChoice(ConflictChoice.KeepCloud(head.versionId)) }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.conflict_keep_cloud, head.deviceId.ifEmpty { "?" }, formatTime(head.createdAt)))
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.conflict_cancel)) } },
+    )
+}
+
+@Composable
+private fun GameCard(group: GameGroup, onConflict: (String) -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -143,20 +290,32 @@ private fun GameCard(group: GameGroup) {
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    val conflict = e.unit.status == SyncStatus.CONFLICT
                     AssistChip(
-                        onClick = {},
-                        label = {
-                            Text(
-                                stringResource(if (e.unit.presentLocally) R.string.library_local_only else R.string.library_missing),
-                                style = MaterialTheme.typography.labelSmall,
-                            )
-                        },
+                        onClick = { if (conflict) onConflict(e.unit.saveId) },
+                        label = { Text(stringResource(e.unit.statusLabel()), style = MaterialTheme.typography.labelSmall) },
+                        colors = if (conflict) AssistChipDefaults.assistChipColors(labelColor = MaterialTheme.colorScheme.error) else AssistChipDefaults.assistChipColors(),
                     )
                 }
             }
         }
     }
 }
+
+private fun SaveUnit.statusLabel(): Int = when {
+    !presentLocally -> R.string.library_missing
+    else -> when (status) {
+        SyncStatus.SYNCED -> R.string.library_status_synced
+        SyncStatus.LOCAL_AHEAD -> R.string.library_status_local_ahead
+        SyncStatus.REMOTE_AHEAD -> R.string.library_status_remote_ahead
+        SyncStatus.CONFLICT -> R.string.library_status_conflict
+        SyncStatus.CLOUD_ONLY -> R.string.library_status_cloud_only
+        SyncStatus.LOCAL_ONLY -> R.string.library_local_only
+    }
+}
+
+internal fun formatTime(millis: Long): String =
+    if (millis <= 0) "—" else DateTimeFormatter.ofPattern("d MMM, HH:mm").withZone(ZoneId.systemDefault()).format(Instant.ofEpochMilli(millis))
 
 internal fun formatBytes(bytes: Long): String = when {
     bytes < 1024 -> "$bytes B"

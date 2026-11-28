@@ -1,50 +1,170 @@
 package ua.jenchen.saveshelf.feature.library
 
+import android.app.PendingIntent
+import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import ua.jenchen.saveshelf.core.sync.SyncAction
+import ua.jenchen.saveshelf.core.sync.VersionGraph
+import ua.jenchen.saveshelf.core.sync.VersionMeta
+import ua.jenchen.saveshelf.data.cloud.AuthorizeOutcome
+import ua.jenchen.saveshelf.data.cloud.DriveAuthException
+import ua.jenchen.saveshelf.data.cloud.DriveConnection
+import ua.jenchen.saveshelf.data.cloud.GoogleDriveAuth
 import ua.jenchen.saveshelf.data.saves.SaveLibrary
 import ua.jenchen.saveshelf.data.saves.ScanReport
+import ua.jenchen.saveshelf.data.sync.ConflictChoice
+import ua.jenchen.saveshelf.data.sync.Outcome
+import ua.jenchen.saveshelf.data.sync.SyncReport
+import ua.jenchen.saveshelf.data.sync.SyncRepository
+import ua.jenchen.saveshelf.data.sync.SyncState
 import javax.inject.Inject
+
+/** What the conflict dialog compares (design §7): the local copy against each cloud head. */
+data class ConflictDetails(
+    val saveId: String,
+    val title: String,
+    val localSize: Long,
+    val localModified: Long,
+    val heads: List<VersionMeta>,
+)
 
 data class LibraryUiState(
     val loaded: Boolean = false,
     val shelves: List<ConsoleShelf> = emptyList(),
     val isScanning: Boolean = false,
     val lastReport: ScanReport? = null,
+    val drive: DriveConnection = DriveConnection.Disconnected,
+    val sync: SyncState = SyncState(),
+    val conflict: ConflictDetails? = null,
 ) {
     val gameCount: Int get() = shelves.sumOf { it.games.size }
     val saveCount: Int get() = shelves.sumOf { s -> s.games.sumOf { it.entries.size } }
+    val busy: Boolean get() = isScanning || sync.running != null
+}
+
+sealed interface LibraryEvent {
+    data class Message(val text: String) : LibraryEvent
+    data class LaunchConsent(val pendingIntent: PendingIntent) : LibraryEvent
 }
 
 @HiltViewModel
-class LibraryViewModel @Inject constructor(private val library: SaveLibrary) : ViewModel() {
+class LibraryViewModel @Inject constructor(
+    private val library: SaveLibrary,
+    private val sync: SyncRepository,
+    private val auth: GoogleDriveAuth,
+) : ViewModel() {
+
+    private val conflict = MutableStateFlow<ConflictDetails?>(null)
 
     val state: StateFlow<LibraryUiState> =
-        combine(library.library, library.isScanning, library.lastReport) { entries, scanning, report ->
-            LibraryUiState(loaded = true, shelves = LibraryGrouping.group(entries), isScanning = scanning, lastReport = report)
+        combine(
+            combine(library.library, library.isScanning, library.lastReport, ::Triple),
+            auth.connection,
+            sync.state,
+            conflict,
+        ) { (entries, scanning, report), drive, syncState, dialog ->
+            LibraryUiState(true, LibraryGrouping.group(entries), scanning, report, drive, syncState, dialog)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryUiState())
 
-    private val _messages = Channel<String>(Channel.BUFFERED)
-    val messages: Flow<String> = _messages.receiveAsFlow()
+    private val _events = Channel<LibraryEvent>(Channel.BUFFERED)
+    val events: Flow<LibraryEvent> = _events.receiveAsFlow()
 
-    init { scan() }
+    init { refresh() }
 
-    fun scan() {
+    /** Rescan; when Drive is connected also refresh the sync badges. */
+    fun refresh() = launchSafely {
+        if (auth.connection.value is DriveConnection.Connected) {
+            sync.check()
+        } else {
+            library.scan().errors.forEach { message("${it.emulatorId} /${it.path}: ${it.error}") }
+        }
+    }
+
+    fun connectDrive() = launchSafely {
+        when (val outcome = auth.authorize()) {
+            is AuthorizeOutcome.NeedsConsent -> _events.send(LibraryEvent.LaunchConsent(outcome.pendingIntent))
+            is AuthorizeOutcome.Authorized -> sync.check()
+        }
+    }
+
+    fun onConsentResult(data: Intent?) = launchSafely {
+        auth.completeConsent(data)
+        sync.check()
+    }
+
+    fun disconnectDrive() {
+        auth.disconnect()
+        message("Google Drive відключено. Дані в хмарі не видалено.")
+    }
+
+    fun push() = launchSafely { report("Відправлено", sync.push()) }
+
+    fun pull() = launchSafely { report("Отримано", sync.pull()) }
+
+    fun openConflict(saveId: String) {
+        val item = state.value.sync.plan.firstOrNull { it.saveId == saveId && it.action is SyncAction.Conflict } ?: return
+        val unit = item.unit ?: return
+        val title = state.value.shelves.flatMap { it.games }.firstOrNull { g -> g.entries.any { it.unit.saveId == saveId } }?.game?.title ?: unit.relativePath
+        conflict.value = ConflictDetails(saveId, title, unit.sizeBytes, unit.lastModified, VersionGraph(item.remote?.versions.orEmpty()).heads)
+    }
+
+    fun dismissConflict() { conflict.value = null }
+
+    fun resolve(choice: ConflictChoice) {
+        val details = conflict.value ?: return
+        conflict.value = null
+        launchSafely {
+            val result = sync.resolve(details.saveId, choice)
+            message(
+                when (result.outcome) {
+                    Outcome.RESOLVED -> "Конфлікт «${details.title}» вирішено"
+                    Outcome.SKIPPED_BUSY -> "Файл зараз змінюється — закрийте емулятор і спробуйте ще раз"
+                    else -> "Не вдалося вирішити: ${result.message ?: result.outcome}"
+                },
+            )
+        }
+    }
+
+    private suspend fun report(verb: String, r: SyncReport) {
+        val done = r.count(Outcome.UPLOADED) + r.count(Outcome.DOWNLOADED)
+        val parts = buildList {
+            add("$verb: $done")
+            r.count(Outcome.SKIPPED_CONFLICT).takeIf { it > 0 }?.let { add("конфліктів: $it") }
+            r.count(Outcome.SKIPPED_BUSY).takeIf { it > 0 }?.let { add("зайняті емулятором: $it") }
+            (r.count(Outcome.FAILED) + r.count(Outcome.SKIPPED_NO_TARGET)).takeIf { it > 0 }?.let { add("помилок: $it") }
+        }
+        message(parts.joinToString(" · "))
+        r.results.firstOrNull { it.outcome == Outcome.FAILED || it.outcome == Outcome.SKIPPED_NO_TARGET }?.message?.let { message(it) }
+    }
+
+    private fun message(text: String) {
+        viewModelScope.launch { _events.send(LibraryEvent.Message(text)) }
+    }
+
+    private fun launchSafely(block: suspend () -> Unit) {
         viewModelScope.launch {
-            val report = runCatching { library.scan() }.getOrElse {
-                _messages.send("Сканування не вдалося: ${it.message}")
-                return@launch
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: DriveAuthException) {
+                message(e.message ?: "Потрібно знову підключити Google Drive")
+                auth.disconnect() // shows the "connect" card again
+            } catch (e: Exception) {
+                message(e.message ?: e::class.simpleName.orEmpty())
             }
-            report.errors.forEach { _messages.send("${it.emulatorId} /${it.path}: ${it.error}") }
         }
     }
 }

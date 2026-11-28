@@ -10,6 +10,8 @@ android {
 
 dependencies {
     implementation(projects.data.saves)
+    implementation(projects.data.sync)
+    implementation(projects.data.cloud)
     implementation(projects.data.emulators)
     implementation(projects.core.files)
     implementation(libs.androidx.core.ktx)
