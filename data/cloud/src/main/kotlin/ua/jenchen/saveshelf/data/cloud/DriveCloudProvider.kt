@@ -198,11 +198,34 @@ class DriveCloudProvider(
                 return@repeat
             }
             if (response.code == 401) throw DriveAuthException("Google Drive відхилив доступ — увійдіть знову")
-            if (!response.isSuccessful) throw IOException("Drive ${response.code}: ${response.text().take(300)}")
+            if (!response.isSuccessful) throw IOException(describeError(response))
             return response
         }
         error("unreachable")
     }
+
+    /** Drive's JSON error → a short message; the known setup mistakes get a hint. */
+    private fun describeError(response: HttpResponse): String {
+        val error = runCatching { json.decodeFromString<ErrorBody>(response.text()).error }.getOrNull()
+        val reasons = error?.errors.orEmpty().map { it.reason } + listOfNotNull(error?.status)
+        return when {
+            "accessNotConfigured" in reasons || "SERVICE_DISABLED" in reasons ->
+                "Google Drive API не увімкнено в проєкті Google Cloud (APIs & Services → Library → Google Drive API → Enable)"
+            "storageQuotaExceeded" in reasons -> "У Google Drive закінчилося місце"
+            response.code == 429 || "rateLimitExceeded" in reasons || "userRateLimitExceeded" in reasons ->
+                "Google Drive тимчасово обмежив запити — спробуйте за хвилину"
+            else -> "Google Drive ${response.code}: ${error?.message ?: response.text().take(200)}"
+        }
+    }
+
+    @Serializable
+    private class ErrorBody(val error: ErrorDetail? = null)
+
+    @Serializable
+    private class ErrorDetail(val code: Int = 0, val message: String? = null, val status: String? = null, val errors: List<ErrorReason> = emptyList())
+
+    @Serializable
+    private class ErrorReason(val reason: String = "")
 
     @Serializable
     private class StartPageToken(val startPageToken: String)
