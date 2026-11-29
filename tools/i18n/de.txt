@@ -136,6 +136,7 @@ setup_msg_save_failed|Speichern fehlgeschlagen: %1$s
 console_other|Andere
 library_running_auto|Synchronisiere…
 msg_auto_synced|Automatisch synchronisiert: %1$d
+msg_unreadable_files|%1$s hält seine Spielstände privat: Android lässt keine andere App sie lesen, daher kann Memory Card sie auf diesem Gerät nicht synchronisieren.
 autosync_title|Automatische Synchronisierung
 autosync_text|Memory Card lädt Spielstände selbst hoch und herunter. Ein Konflikt wird nur gelöst, wenn eine Seite eindeutig neuer ist; sonst bekommst du eine Benachrichtigung.
 autosync_needs_drive|Verbinde zuerst Google Drive.

@@ -136,6 +136,7 @@ setup_msg_save_failed|Не ўдалося захаваць: %1$s
 console_other|Іншае
 library_running_auto|Сінхранізую…
 msg_auto_synced|Сінхранізавана аўтаматычна: %1$d
+msg_unreadable_files|%1$s трымае свае захаванні прыватнымі: Android не дае іншым праграмам іх чытаць, таму Memory Card не можа сінхранізаваць іх на гэтай прыладзе.
 autosync_title|Аўтасінхранізацыя
 autosync_text|Memory Card сам адпраўляе і забірае захаванні. Канфлікт вырашаецца сам толькі тады, калі захаванне з аднаго боку відавочна навейшае; інакш вы атрымаеце апавяшчэнне.
 autosync_needs_drive|Спачатку падключыце Google Drive.

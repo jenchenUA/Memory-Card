@@ -110,6 +110,7 @@
     <string name="msg_reconnect_drive">Потрібно знову підключити Google Drive</string>
     <string name="library_running_auto">Синхронізую…</string>
     <string name="msg_auto_synced">Синхронізовано автоматично: %1$d</string>
+    <string name="msg_unreadable_files">%1$s тримає свої збереження приватними: Android не дає іншим застосункам їх читати, тож Memory Card не може синхронізувати їх на цьому пристрої.</string>
     <string name="autosync_title">Автосинхронізація</string>
     <string name="autosync_text">Memory Card сам відправляє й забирає збереження. Конфлікт вирішується сам лише тоді, коли збереження з одного боку явно новіше; інакше ви отримаєте сповіщення.</string>
     <string name="autosync_needs_drive">Спершу підключіть Google Drive.</string>

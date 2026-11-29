@@ -136,6 +136,7 @@ setup_msg_save_failed|无法保存：%1$s
 console_other|其他
 library_running_auto|正在同步…
 msg_auto_synced|已自动同步：%1$d
+msg_unreadable_files|%1$s 将存档设为私有：Android 不允许其他应用读取，因此 Memory Card 无法在此设备上同步它们。
 autosync_title|自动同步
 autosync_text|Memory Card 会自动上传和下载存档。只有当一方的存档明显更新时才会自动解决冲突，否则会通知您。
 autosync_needs_drive|请先连接 Google 云端硬盘。

@@ -110,6 +110,7 @@
     <string name="msg_reconnect_drive">Трэба зноў падключыць Google Drive</string>
     <string name="library_running_auto">Сінхранізую…</string>
     <string name="msg_auto_synced">Сінхранізавана аўтаматычна: %1$d</string>
+    <string name="msg_unreadable_files">%1$s трымае свае захаванні прыватнымі: Android не дае іншым праграмам іх чытаць, таму Memory Card не можа сінхранізаваць іх на гэтай прыладзе.</string>
     <string name="autosync_title">Аўтасінхранізацыя</string>
     <string name="autosync_text">Memory Card сам адпраўляе і забірае захаванні. Канфлікт вырашаецца сам толькі тады, калі захаванне з аднаго боку відавочна навейшае; інакш вы атрымаеце апавяшчэнне.</string>
     <string name="autosync_needs_drive">Спачатку падключыце Google Drive.</string>

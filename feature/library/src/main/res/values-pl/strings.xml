@@ -110,6 +110,7 @@
     <string name="msg_reconnect_drive">Trzeba ponownie połączyć Dysk Google</string>
     <string name="library_running_auto">Synchronizuję…</string>
     <string name="msg_auto_synced">Zsynchronizowano automatycznie: %1$d</string>
+    <string name="msg_unreadable_files">%1$s trzyma swoje zapisy jako prywatne: Android nie pozwala innym aplikacjom ich czytać, więc Memory Card nie może ich synchronizować na tym urządzeniu.</string>
     <string name="autosync_title">Automatyczna synchronizacja</string>
     <string name="autosync_text">Memory Card sam wysyła i pobiera zapisy. Konflikt rozwiązuje się sam tylko wtedy, gdy zapis po jednej stronie jest wyraźnie nowszy; w przeciwnym razie dostaniesz powiadomienie.</string>
     <string name="autosync_needs_drive">Najpierw połącz Dysk Google.</string>

@@ -126,6 +126,19 @@ class LibraryViewModel @Inject constructor(
     private var started = false
     private var lastAutoSync = 0L
 
+    /** Sources already told about files Android won't let us read: once per screen, not every scan. */
+    private val warnedUnreadable = mutableSetOf<Long>()
+
+    init {
+        viewModelScope.launch {
+            library.lastReport.collect { report ->
+                report?.unreadable?.filter { warnedUnreadable.add(it.sourceId) }
+                    ?.distinctBy { it.emulatorId }
+                    ?.forEach { message(text(R.string.msg_unreadable_files, it.emulatorName)) }
+            }
+        }
+    }
+
     /**
      * The library came on screen: the first time a scan (or, with "when the app opens" on, a full
      * automatic sync); later returns from another app sync again, at most once a minute.

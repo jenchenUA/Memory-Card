@@ -136,6 +136,7 @@ setup_msg_save_failed|Salvarea a eșuat: %1$s
 console_other|Altele
 library_running_auto|Se sincronizează…
 msg_auto_synced|Sincronizate automat: %1$d
+msg_unreadable_files|%1$s își păstrează salvările private: Android nu lasă alte aplicații să le citească, așa că Memory Card nu le poate sincroniza pe acest dispozitiv.
 autosync_title|Sincronizare automată
 autosync_text|Memory Card încarcă și descarcă singur salvările. Un conflict se rezolvă singur doar când salvarea de pe o parte e clar mai nouă; altfel primești o notificare.
 autosync_needs_drive|Conectează mai întâi Google Drive.

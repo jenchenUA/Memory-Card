@@ -110,6 +110,7 @@
     <string name="msg_reconnect_drive">Google Drive muss erneut verbunden werden</string>
     <string name="library_running_auto">Synchronisiere…</string>
     <string name="msg_auto_synced">Automatisch synchronisiert: %1$d</string>
+    <string name="msg_unreadable_files">%1$s hält seine Spielstände privat: Android lässt keine andere App sie lesen, daher kann Memory Card sie auf diesem Gerät nicht synchronisieren.</string>
     <string name="autosync_title">Automatische Synchronisierung</string>
     <string name="autosync_text">Memory Card lädt Spielstände selbst hoch und herunter. Ein Konflikt wird nur gelöst, wenn eine Seite eindeutig neuer ist; sonst bekommst du eine Benachrichtigung.</string>
     <string name="autosync_needs_drive">Verbinde zuerst Google Drive.</string>

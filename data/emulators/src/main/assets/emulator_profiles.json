@@ -193,7 +193,8 @@
             "mcd",
             "mcr"
           ],
-          "needs": "shizuku"
+          "needs": "shizuku",
+          "note": "Перевірено: AYN Odin3, Android 15 (DuckStation 0.1-8969): файли створюються з правами 0600, тож All files лише бачить їх, а читати не може (EACCES), як і adb shell"
         },
         {
           "path": "Android/data/com.github.stenzek.duckstation/files/savestates",

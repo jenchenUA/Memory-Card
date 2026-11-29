@@ -32,6 +32,9 @@ class FakeFileAccess(
     /** Paths for which [resolve] answers NoPermission (prefix match). */
     val deniedPrefixes = mutableSetOf<String>()
 
+    /** Files that are listed but refuse to open, like another app's private files (EACCES). */
+    val unreadablePaths = mutableSetOf<String>()
+
     /** Roots for which [resolve] answers Unsupported. */
     val unsupportedRoots = mutableSetOf<StorageRoot>()
 
@@ -94,6 +97,7 @@ class FakeFileAccess(
 
     override suspend fun openRead(file: FileRef): InputStream {
         val node = nodes[file.id]?.takeIf { !it.isDirectory } ?: throw FileNotFoundException(file.id)
+        if (file.id in unreadablePaths) throw FileNotFoundException("${file.id}: open failed: EACCES (Permission denied)")
         return ByteArrayInputStream(node.bytes)
     }
 
@@ -112,6 +116,7 @@ class FakeFileAccess(
 
     override suspend fun openWrite(file: FileRef): OutputStream {
         val node = nodes[file.id]?.takeIf { !it.isDirectory } ?: throw FileNotFoundException(file.id)
+        if (file.id in unreadablePaths) throw FileNotFoundException("${file.id}: open failed: EACCES (Permission denied)")
         return object : ByteArrayOutputStream() {
             override fun close() {
                 super.close()

@@ -110,6 +110,7 @@
     <string name="msg_reconnect_drive">Disk Google je potřeba znovu připojit</string>
     <string name="library_running_auto">Synchronizuji…</string>
     <string name="msg_auto_synced">Automaticky synchronizováno: %1$d</string>
+    <string name="msg_unreadable_files">%1$s si drží své uložené pozice soukromě: Android je jiným aplikacím nedovolí číst, takže je Memory Card na tomto zařízení nemůže synchronizovat.</string>
     <string name="autosync_title">Automatická synchronizace</string>
     <string name="autosync_text">Memory Card sám nahrává a stahuje uložené hry. Konflikt se vyřeší sám jen tehdy, když je uložená hra na jedné straně zřetelně novější; jinak dostanete oznámení.</string>
     <string name="autosync_needs_drive">Nejdřív připojte Disk Google.</string>

@@ -110,6 +110,7 @@
     <string name="msg_reconnect_drive">É preciso conectar o Google Drive de novo</string>
     <string name="library_running_auto">Sincronizando…</string>
     <string name="msg_auto_synced">Sincronizados automaticamente: %1$d</string>
+    <string name="msg_unreadable_files">%1$s mantém os seus saves privados: o Android não deixa outras apps lê-los, por isso o Memory Card não os pode sincronizar neste dispositivo.</string>
     <string name="autosync_title">Sincronização automática</string>
     <string name="autosync_text">O Memory Card envia e baixa saves sozinho. Um conflito só é resolvido quando o save de um lado é claramente mais recente; caso contrário, você recebe uma notificação.</string>
     <string name="autosync_needs_drive">Conecte o Google Drive primeiro.</string>

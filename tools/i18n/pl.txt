@@ -136,6 +136,7 @@ setup_msg_save_failed|Nie udało się zapisać: %1$s
 console_other|Inne
 library_running_auto|Synchronizuję…
 msg_auto_synced|Zsynchronizowano automatycznie: %1$d
+msg_unreadable_files|%1$s trzyma swoje zapisy jako prywatne: Android nie pozwala innym aplikacjom ich czytać, więc Memory Card nie może ich synchronizować na tym urządzeniu.
 autosync_title|Automatyczna synchronizacja
 autosync_text|Memory Card sam wysyła i pobiera zapisy. Konflikt rozwiązuje się sam tylko wtedy, gdy zapis po jednej stronie jest wyraźnie nowszy; w przeciwnym razie dostaniesz powiadomienie.
 autosync_needs_drive|Najpierw połącz Dysk Google.

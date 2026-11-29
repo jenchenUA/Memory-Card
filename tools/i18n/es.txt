@@ -136,6 +136,7 @@ setup_msg_save_failed|No se pudo guardar: %1$s
 console_other|Otros
 library_running_auto|Sincronizando…
 msg_auto_synced|Sincronizadas automáticamente: %1$d
+msg_unreadable_files|%1$s mantiene sus partidas privadas: Android no deja que otras apps las lean, así que Memory Card no puede sincronizarlas en este dispositivo.
 autosync_title|Sincronización automática
 autosync_text|Memory Card sube y descarga las partidas por sí solo. Un conflicto solo se resuelve cuando la partida de un lado es claramente más reciente; si no, recibirás una notificación.
 autosync_needs_drive|Conecta primero Google Drive.

@@ -110,6 +110,7 @@
     <string name="msg_reconnect_drive">Hay que volver a conectar Google Drive</string>
     <string name="library_running_auto">Sincronizando…</string>
     <string name="msg_auto_synced">Sincronizadas automáticamente: %1$d</string>
+    <string name="msg_unreadable_files">%1$s mantiene sus partidas privadas: Android no deja que otras apps las lean, así que Memory Card no puede sincronizarlas en este dispositivo.</string>
     <string name="autosync_title">Sincronización automática</string>
     <string name="autosync_text">Memory Card sube y descarga las partidas por sí solo. Un conflicto solo se resuelve cuando la partida de un lado es claramente más reciente; si no, recibirás una notificación.</string>
     <string name="autosync_needs_drive">Conecta primero Google Drive.</string>

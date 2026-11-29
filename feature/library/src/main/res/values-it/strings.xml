@@ -110,6 +110,7 @@
     <string name="msg_reconnect_drive">Google Drive va ricollegato</string>
     <string name="library_running_auto">Sincronizzazione…</string>
     <string name="msg_auto_synced">Sincronizzati automaticamente: %1$d</string>
+    <string name="msg_unreadable_files">%1$s tiene privati i suoi salvataggi: Android non permette ad altre app di leggerli, quindi Memory Card non può sincronizzarli su questo dispositivo.</string>
     <string name="autosync_title">Sincronizzazione automatica</string>
     <string name="autosync_text">Memory Card carica e scarica i salvataggi da solo. Un conflitto si risolve solo quando il salvataggio di una parte è chiaramente più recente; altrimenti riceverai una notifica.</string>
     <string name="autosync_needs_drive">Collega prima Google Drive.</string>

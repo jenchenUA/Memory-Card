@@ -110,6 +110,7 @@
     <string name="msg_reconnect_drive">Google Drive trebuie conectat din nou</string>
     <string name="library_running_auto">Se sincronizează…</string>
     <string name="msg_auto_synced">Sincronizate automat: %1$d</string>
+    <string name="msg_unreadable_files">%1$s își păstrează salvările private: Android nu lasă alte aplicații să le citească, așa că Memory Card nu le poate sincroniza pe acest dispozitiv.</string>
     <string name="autosync_title">Sincronizare automată</string>
     <string name="autosync_text">Memory Card încarcă și descarcă singur salvările. Un conflict se rezolvă singur doar când salvarea de pe o parte e clar mai nouă; altfel primești o notificare.</string>
     <string name="autosync_needs_drive">Conectează mai întâi Google Drive.</string>

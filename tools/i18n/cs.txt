@@ -136,6 +136,7 @@ setup_msg_save_failed|Uložení se nezdařilo: %1$s
 console_other|Ostatní
 library_running_auto|Synchronizuji…
 msg_auto_synced|Automaticky synchronizováno: %1$d
+msg_unreadable_files|%1$s si drží své uložené pozice soukromě: Android je jiným aplikacím nedovolí číst, takže je Memory Card na tomto zařízení nemůže synchronizovat.
 autosync_title|Automatická synchronizace
 autosync_text|Memory Card sám nahrává a stahuje uložené hry. Konflikt se vyřeší sám jen tehdy, když je uložená hra na jedné straně zřetelně novější; jinak dostanete oznámení.
 autosync_needs_drive|Nejdřív připojte Disk Google.

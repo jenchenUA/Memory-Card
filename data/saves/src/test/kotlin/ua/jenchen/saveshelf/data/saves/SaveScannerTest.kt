@@ -194,6 +194,39 @@ class SaveScannerTest {
     }
 
     @Test
+    fun `a file Android won't open is skipped and counted, the rest still scans and nothing goes missing`() = runTest {
+        fs.addFile("RetroArch/saves/A (USA).srm", "a", lastModified = 1).addFile("RetroArch/saves/B (USA).srm", "b", lastModified = 1)
+        val index = FakeIndex(mutableListOf(raSource))
+        scanner(index).scan()
+        fs.unreadablePaths += "RetroArch/saves/B (USA).srm"
+        fs.addFile("RetroArch/saves/B (USA).srm", "b2", lastModified = 2) // changed, so it must be read again
+
+        val result = scanner(index).scan().sources.single()
+
+        assertNull(result.error)
+        assertEquals(1, result.found)
+        assertEquals(1, result.unreadable)
+        assertEquals(0, result.missing)
+        assertEquals("RetroArch", result.emulatorName)
+        assertTrue(index.units.values.all { it.presentLocally })
+    }
+
+    @Test
+    fun `a ps1 memory card lists its games, by serial`() = runTest {
+        fs.addFile(
+            "RetroArch/saves/Castlevania - Symphony of the Night (USA).srm",
+            ua.jenchen.saveshelf.data.saves.identify.ps1Card(Triple("BASLUS-00067DRAX00", "CASTLEVANIA-1", 1)),
+        )
+        val index = FakeIndex(mutableListOf(raSource))
+        scanner(index).scan()
+        val save = index.units.values.single().card!!.saves.single()
+        assertEquals("SLUS-00067", save.gameCode)
+        assertEquals("Castlevania - Symphony of the Night (USA)", save.title)
+        assertEquals(ConsoleId.PS1, save.console)
+        assertEquals(ConsoleId.PS1, index.games.getValue("ps1:SLUS-00067").console)
+    }
+
+    @Test
     fun `a gci is named from inside the save even when the source carries another rule`() = runTest {
         // A GC folder whose stored candidate has no gameId (added by hand, or an older catalog) and a
         // profile-wide Wii rule: the .gci must still be "gamecube:G4SE" titled from its comment.

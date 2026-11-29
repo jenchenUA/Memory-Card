@@ -136,6 +136,7 @@ setup_msg_save_failed|Não foi possível salvar: %1$s
 console_other|Outros
 library_running_auto|Sincronizando…
 msg_auto_synced|Sincronizados automaticamente: %1$d
+msg_unreadable_files|%1$s mantém os seus saves privados: o Android não deixa outras apps lê-los, por isso o Memory Card não os pode sincronizar neste dispositivo.
 autosync_title|Sincronização automática
 autosync_text|O Memory Card envia e baixa saves sozinho. Um conflito só é resolvido quando o save de um lado é claramente mais recente; caso contrário, você recebe uma notificação.
 autosync_needs_drive|Conecte o Google Drive primeiro.

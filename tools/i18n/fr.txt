@@ -136,6 +136,7 @@ setup_msg_save_failed|Échec de l'enregistrement : %1$s
 console_other|Autres
 library_running_auto|Synchronisation…
 msg_auto_synced|Synchronisées automatiquement : %1$d
+msg_unreadable_files|%1$s garde ses sauvegardes privées : Android ne laisse aucune autre app les lire, Memory Card ne peut donc pas les synchroniser sur cet appareil.
 autosync_title|Synchronisation automatique
 autosync_text|Memory Card envoie et récupère les sauvegardes tout seul. Un conflit n'est réglé que si la sauvegarde d'un côté est nettement plus récente ; sinon vous recevez une notification.
 autosync_needs_drive|Connectez d'abord Google Drive.

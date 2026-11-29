@@ -110,6 +110,7 @@
     <string name="msg_reconnect_drive">Google ドライブに再接続する必要があります</string>
     <string name="library_running_auto">同期中…</string>
     <string name="msg_auto_synced">自動で同期しました：%1$d</string>
+    <string name="msg_unreadable_files">%1$s はセーブファイルを非公開にしています。Android が他のアプリからの読み取りを許可しないため、この端末では Memory Card で同期できません。</string>
     <string name="autosync_title">自動同期</string>
     <string name="autosync_text">Memory Card がセーブのアップロードとダウンロードを自動で行います。競合は片方のセーブが明らかに新しい場合にのみ自動で解決し、それ以外は通知でお知らせします。</string>
     <string name="autosync_needs_drive">先に Google ドライブに接続してください。</string>

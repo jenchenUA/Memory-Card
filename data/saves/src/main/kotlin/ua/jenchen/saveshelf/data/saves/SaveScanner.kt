@@ -20,7 +20,8 @@ import ua.jenchen.saveshelf.data.emulators.EmulatorCatalog
 import ua.jenchen.saveshelf.data.saves.hash.ContentHasher
 import ua.jenchen.saveshelf.data.saves.identify.GameIdentifier
 import ua.jenchen.saveshelf.data.saves.identify.NintendoSaveMeta
-import ua.jenchen.saveshelf.data.saves.identify.Ps2MemoryCard
+import ua.jenchen.saveshelf.data.saves.identify.MemoryCards
+import ua.jenchen.saveshelf.data.saves.identify.MemoryCards.namedAfter
 import ua.jenchen.saveshelf.data.saves.identify.readUpTo
 import ua.jenchen.saveshelf.data.saves.identify.ParamSfo
 import java.time.Clock
@@ -34,7 +35,11 @@ data class SourceScanResult(
     val added: Int = 0,
     val changed: Int = 0,
     val missing: Int = 0,
+    /** Files listed in the folder that Android would not let us open (another app's private files). */
+    val unreadable: Int = 0,
     val error: String? = null,
+    /** The emulator's name for messages ("DuckStation"). */
+    val emulatorName: String = emulatorId,
 )
 
 data class ScanReport(val sources: List<SourceScanResult>, val durationMs: Long) {
@@ -43,6 +48,7 @@ data class ScanReport(val sources: List<SourceScanResult>, val durationMs: Long)
     val changed get() = sources.sumOf { it.changed }
     val missing get() = sources.sumOf { it.missing }
     val errors get() = sources.filter { it.error != null }
+    val unreadable get() = sources.filter { it.unreadable > 0 }
 }
 
 data class ScanLimits(val fileDepth: Int = 3, val folderDepth: Int = 8, val maxUnitsPerSource: Int = 5_000)
@@ -85,7 +91,7 @@ class SaveScanner(
 
     private suspend fun scanSource(source: SaveSource, profile: EmulatorProfile?): SourceScanResult {
         val c = source.candidate
-        val base = SourceScanResult(source.id, source.emulatorId, c.path)
+        val base = SourceScanResult(source.id, source.emulatorId, c.path, emulatorName = profile?.displayName ?: source.emulatorId)
         val access = accesses.firstOrNull { it.method == source.method }
             ?: return base.copy(error = "Access method ${source.method} is not available")
         val root = when (val r = access.resolve(c.root, c.path, c.volume)) {
@@ -104,7 +110,7 @@ class SaveScanner(
             access.list(root)
                 .filter { it.isDirectory && (pattern == null || pattern.containsMatchIn(it.name)) }
                 .take(limits.maxUnitsPerSource)
-                .map { dir -> scanFolder(access, source, dir, strategy, console, existing[dir.relativePath], now) }
+                .map { dir -> dir.relativePath to readable { scanFolder(access, source, dir, strategy, console, existing[dir.relativePath], now) } }
         } else {
             val extensions = c.extensions.map { it.lowercase() }.toSet().ifEmpty { KnownSaveExtensions.all }
             val excluded = c.excludeFiles.map { it.lowercase() }.toSet()
@@ -112,12 +118,15 @@ class SaveScanner(
                 .filter { !it.isDirectory && it.name.substringAfterLast('.', "").lowercase() in extensions && it.name.lowercase() !in excluded }
                 .take(limits.maxUnitsPerSource)
                 .toList()
-                .map { file -> scanFile(access, source, file, strategy, console, existing[file.relativePath], now) }
+                .map { file -> file.relativePath to readable { scanFile(access, source, file, strategy, console, existing[file.relativePath], now) } }
         }
+        val listed = scanned.map { it.first }.toSet()
+        val unreadable = scanned.count { it.second == null }
+        val scannedOk = scanned.mapNotNull { it.second }
 
         var added = 0
         var changed = 0
-        scanned.forEach { (unit, game, status) ->
+        scannedOk.forEach { (unit, game, status) ->
             mergeGame(game)
             unit.card?.saves?.forEach { mergeGame(it.game()) } // so covers are looked up per game
             index.upsertUnit(unit)
@@ -127,10 +136,22 @@ class SaveScanner(
                 Change.SAME -> Unit
             }
         }
-        val seen = scanned.map { it.unit.relativePath }.toSet()
-        val missing = existing.values.filter { it.presentLocally && it.relativePath !in seen }.map { it.saveId }
+        // A file we could not open this time is still there: it is not "missing".
+        val missing = existing.values.filter { it.presentLocally && it.relativePath !in listed }.map { it.saveId }
         if (missing.isNotEmpty()) index.markMissing(missing)
-        return base.copy(found = scanned.size, added = added, changed = changed, missing = missing.size)
+        return base.copy(found = scannedOk.size, added = added, changed = changed, missing = missing.size, unreadable = unreadable)
+    }
+
+    /**
+     * Runs one file's scan; null when Android refuses to open it. DuckStation, for one, creates its
+     * files readable by itself only, so "All files access" lists them but cannot read them.
+     */
+    private suspend fun <T> readable(block: suspend () -> T): T? = try {
+        block()
+    } catch (e: java.io.FileNotFoundException) {
+        if (e.message?.contains("EACCES") == true || e.message?.contains("ermission denied") == true) null else throw e
+    } catch (e: SecurityException) {
+        null
     }
 
     private enum class Change { ADDED, CHANGED, SAME }
@@ -149,10 +170,10 @@ class SaveScanner(
         val id = GameIdentifier.identify(effective, if (isGci) ConsoleId.GAMECUBE else console, file.relativePath, isFolder = false, metadataTitle = metaTitle)
         val sameFingerprint = previous != null && previous.sizeBytes == file.sizeBytes && previous.lastModified == file.lastModified
         val hash = if (sameFingerprint) previous!!.localHash else ContentHasher.sha256(access.openRead(file.ref))
-        // A PS2 memory card image: list the games on it (re-read only when the file changed).
-        val card = if (file.name.endsWith(".ps2", ignoreCase = true)) {
+        // A memory card image (PS2, PS1): list the games on it (re-read only when the file changed).
+        val card = if (MemoryCards.mightBeCard(file.name, file.sizeBytes)) {
             if (sameFingerprint && previous!!.card != null) previous.card
-            else runCatching { access.openRead(file.ref).use { Ps2MemoryCard.read(it.readBytes()) } }.getOrNull()
+            else runCatching { access.openRead(file.ref).use { MemoryCards.read(it.readBytes()) } }.getOrNull()?.namedAfter(file.name)
         } else {
             null
         }

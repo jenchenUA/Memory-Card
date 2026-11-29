@@ -136,6 +136,7 @@ setup_msg_save_failed|保存できませんでした：%1$s
 console_other|その他
 library_running_auto|同期中…
 msg_auto_synced|自動で同期しました：%1$d
+msg_unreadable_files|%1$s はセーブファイルを非公開にしています。Android が他のアプリからの読み取りを許可しないため、この端末では Memory Card で同期できません。
 autosync_title|自動同期
 autosync_text|Memory Card がセーブのアップロードとダウンロードを自動で行います。競合は片方のセーブが明らかに新しい場合にのみ自動で解決し、それ以外は通知でお知らせします。
 autosync_needs_drive|先に Google ドライブに接続してください。
