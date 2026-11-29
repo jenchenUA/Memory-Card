@@ -115,6 +115,7 @@ class SyncEngine(
         val remote = all.filterNot { it.meta.tombstone }.associateBy { it.meta.saveId }
         val tombstones = all.filter { it.meta.tombstone }.associateBy { it.meta.saveId }
         adoptCloudIds(remote)
+        shareNames(remote)
         val units = index.units()
         val hidden = index.hiddenSaveIds()
         val items = units.map { unit -> itemFor(unit, remote[unit.saveId], tombstones[unit.saveId]?.meta) } +
@@ -391,6 +392,28 @@ class SyncEngine(
         }
     }
 
+    /**
+     * Game names travel with the saves. A device that learned a real name (from a ROM, a save header)
+     * for a save the cloud only knows by its ID writes it to the save's meta; a device that only knows
+     * the ID takes the cloud's name. Only ID → name, never one name over another, so two devices with
+     * different good names ("Fire Emblem - Awakening", "Fire Emblem: Awakening") don't trade them back
+     * and forth. Best effort: a failed meta write is tried again next time.
+     */
+    private suspend fun shareNames(remote: Map<String, RemoteSave>) {
+        val units = index.units().associateBy { it.saveId }
+        for (r in remote.values) {
+            val meta = r.meta
+            val game = index.game(meta.gameKey) ?: continue
+            val cloudBare = isBareName(meta.title, meta.gameKey)
+            val localBare = isBareName(game.title, game.gameKey)
+            when {
+                cloudBare && !localBare && meta.saveId in units ->
+                    runCatching { cloud.putMeta(meta.copy(title = game.title)) }
+                !cloudBare && localBare -> index.renameGame(game.gameKey, meta.title!!)
+            }
+        }
+    }
+
     // --- execution ---
 
     private suspend fun attempt(item: SyncItem, block: suspend () -> ItemResult): ItemResult =
@@ -549,3 +572,7 @@ class SyncEngine(
         Game(meta.gameKey, console, meta.title ?: meta.gameKey.substringAfter(':'))
     }
 }
+
+/** A name that is only the game's ID ("0009F100" for "n3ds:0009F100"), or none at all. */
+internal fun isBareName(title: String?, gameKey: String): Boolean =
+    title.isNullOrBlank() || title.equals(gameKey.substringAfter(':'), ignoreCase = true)

@@ -26,6 +26,9 @@ interface SyncIndex {
     /** Adopts the cloud id for a save another device uploaded first (matched by matchKey). */
     suspend fun reassignSaveId(oldId: String, newId: String)
 
+    /** A better name for a game this device only knew by its ID (from the cloud); its cover is looked up again. */
+    suspend fun renameGame(gameKey: String, title: String)
+
     /** A save downloaded to this device for the first time. */
     suspend fun insertUnit(unit: SaveUnit, game: Game)
 

@@ -117,6 +117,10 @@ class Device(val name: String, val cloud: FakeCloudProvider, clock: TestClock) {
             val u = units.remove(oldId) ?: return
             units[newId] = u.copy(saveId = newId)
         }
+        override suspend fun renameGame(gameKey: String, title: String) {
+            games[gameKey]?.let { games[gameKey] = it.copy(title = title) }
+        }
+
         override suspend fun insertUnit(unit: SaveUnit, game: Game) {
             units[unit.saveId] = unit
             games.putIfAbsent(game.gameKey, game)

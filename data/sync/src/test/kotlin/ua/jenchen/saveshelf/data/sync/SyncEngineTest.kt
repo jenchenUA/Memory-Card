@@ -179,6 +179,28 @@ class SyncEngineTest {
     }
 
     @Test
+    fun `a real name learned later reaches the cloud and replaces a bare id on other devices`() = runTest {
+        a.write(srm, "a1"); a.push()
+        val key = a.index.units.values.single().gameKey
+        // Both devices first know the game only by its id (as with a 3DS save before its ROM was found).
+        a.index.games[key] = a.index.games.getValue(key).copy(title = key.substringAfter(':'))
+        b.pull()
+        b.index.games[key] = b.index.games.getValue(key).copy(title = key.substringAfter(':'))
+        cloud.putMeta(cloud.saves().single().meta.copy(title = key.substringAfter(':')))
+
+        a.index.games[key] = a.index.games.getValue(key).copy(title = "Metroid Fusion") // A found the ROM
+        a.push()
+        assertEquals("Metroid Fusion", cloud.saves().single().meta.title)
+        b.pull()
+        assertEquals("Metroid Fusion", b.index.games.getValue(key).title)
+
+        // A different good name elsewhere is never pushed over it.
+        b.index.games[key] = b.index.games.getValue(key).copy(title = "Metroid: Fusion")
+        b.push()
+        assertEquals("Metroid Fusion", cloud.saves().single().meta.title)
+    }
+
+    @Test
     fun `folder saves sync as a whole`() = runTest {
         a.write("PSP/SAVEDATA/ULUS10041DATA00/DATA.BIN", "d1")
         a.write("PSP/SAVEDATA/ULUS10041DATA00/ICON0.PNG", "i1")

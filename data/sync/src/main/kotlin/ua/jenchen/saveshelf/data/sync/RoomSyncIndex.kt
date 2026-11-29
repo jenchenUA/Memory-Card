@@ -44,6 +44,11 @@ class RoomSyncIndex @Inject constructor(
         units.upsert(unit.toEntity())
     }
 
+    override suspend fun renameGame(gameKey: String, title: String) {
+        val game = games.get(gameKey) ?: return
+        if (game.title != title) games.upsert(game.copy(title = title, artPath = null))
+    }
+
     override suspend fun removeUnit(saveId: String) = units.delete(saveId)
     override suspend fun hiddenSaveIds(): Set<String> = hidden.ids().toSet()
     override suspend fun hide(saveId: String, at: Long) = hidden.hide(HiddenSaveEntity(saveId, at))
