@@ -10,6 +10,7 @@ import ua.jenchen.saveshelf.core.files.FileRef
 import ua.jenchen.saveshelf.core.files.Resolution
 import kotlinx.coroutines.flow.collect
 import ua.jenchen.saveshelf.data.saves.identify.ThreeDsRom
+import ua.jenchen.saveshelf.data.saves.identify.Ps2Iso
 import ua.jenchen.saveshelf.core.model.StorageRoot
 import ua.jenchen.saveshelf.core.model.SaveCandidate
 import ua.jenchen.saveshelf.core.model.ConsoleId
@@ -133,7 +134,15 @@ class SaveScanner(
                 .filter { !it.isDirectory && it.name.substringAfterLast('.', "").lowercase() in extensions && it.name.lowercase() !in excluded }
                 .take(limits.maxUnitsPerSource)
                 .toList()
-                .map { file -> file.relativePath to readable { scanFile(access, source, file, strategy, console, existing[file.relativePath], now) } }
+                .let { files ->
+                    // PS2 card games are named after the disc images on this device, looked up once per scan.
+                    val discTitles = if (console == ConsoleId.PS2) ps2DiscTitles(access, c) else emptyMap()
+                    files.map { file ->
+                        file.relativePath to readable {
+                            scanFile(access, source, file, strategy, console, existing[file.relativePath], now) { discTitles }
+                        }
+                    }
+                }
         }
         val listed = scanned.map { it.first }.toSet()
         val unreadable = scanned.count { it.second == null }
@@ -175,7 +184,7 @@ class SaveScanner(
 
     private suspend fun scanFile(
         access: FileAccess, source: SaveSource, file: FileEntry, strategy: GameIdStrategy, console: ConsoleId,
-        previous: SaveUnit?, now: Long,
+        previous: SaveUnit?, now: Long, discTitles: () -> Map<String, String> = { emptyMap() },
     ): Scanned {
         // A .gci is a GameCube save whatever rule the source carries: a folder added by hand, or a source
         // snapshot from an older catalog, would otherwise name it after the file ("gc4sword").
@@ -191,6 +200,12 @@ class SaveScanner(
             else runCatching { access.openRead(file.ref).use { MemoryCards.read(it.readBytes()) } }.getOrNull()?.namedAfter(file.name)
         } else {
             null
+        }?.let { c ->
+            // A PS2 save's own label names the save ("SILENT HILL 3 File"); the disc image with the same
+            // serial names the game ("Silent Hill 3 (USA)…"). Applied on every scan, also to a cached card.
+            val titles = if (c.saves.any { it.console == ConsoleId.PS2 && it.gameCode != null }) discTitles() else emptyMap()
+            if (titles.isEmpty()) c
+            else c.copy(saves = c.saves.map { s -> titles[s.gameCode]?.let { s.copy(title = GameIdentifier.cleanTitle(it)) } ?: s })
         }
         val scanned = build(source, id.game, id.slotLabel, file.relativePath, isFolder = false, file.sizeBytes, file.lastModified, 1, hash, previous, now)
         return scanned.copy(unit = scanned.unit.copy(card = card))
@@ -222,6 +237,42 @@ class SaveScanner(
         val id = GameIdentifier.identify(strategy, console, dir.relativePath, isFolder = true, metadataTitle = sfoTitle ?: bannerTitle ?: romTitle ?: smdhTitle)
         return build(source, id.game, id.slotLabel, dir.relativePath, isFolder = true, size, mtime, files.size, hash, previous, now)
     }
+
+    /**
+     * PS2 serial ("SLUS-20622") → disc image name without extension, for the .iso images this device
+     * has. ARMSX2/NetherSX2 keep their game folders in a private settings file, so the usual places
+     * are searched — Games/PS2, ROMs/PS2, PS2 on internal storage and on every volume another tracked
+     * folder lives on — plus a "PS2" folder next to the parent of any tracked folder (SD "Games /NDS" →
+     * "Games /PS2"). Only the first few sectors of each image are read; results are kept per file.
+     */
+    private suspend fun ps2DiscTitles(access: FileAccess, c: SaveCandidate): Map<String, String> = runCatching {
+        val sources = index.enabledSources()
+        val volumes = (listOf<String?>(null, c.volume) + sources.map { it.candidate.volume }).distinct()
+        val dirs = linkedSetOf<Pair<String, String?>>()
+        for (v in volumes) listOf("Games/PS2", "ROMs/PS2", "Roms/PS2", "PS2").forEach { dirs += it to v }
+        val ps2Names = setOf("ps2", "playstation 2", "sony - playstation 2")
+        for (s in sources.filter { it.candidate.root == StorageRoot.SHARED_STORAGE }) {
+            val parent = s.candidate.path.trimEnd('/').substringBeforeLast('/', "").ifEmpty { continue }
+            val ref = (access.resolve(StorageRoot.SHARED_STORAGE, parent, s.candidate.volume) as? Resolution.Found)?.takeIf { it.isDirectory }?.ref ?: continue
+            access.list(ref).filter { it.isDirectory && it.name.trim().lowercase() in ps2Names }.forEach { dirs += "$parent/${it.name}" to s.candidate.volume }
+        }
+        val titles = HashMap<String, String>()
+        for ((dir, volume) in dirs) {
+            val ref = (access.resolve(StorageRoot.SHARED_STORAGE, dir, volume) as? Resolution.Found)?.takeIf { it.isDirectory }?.ref ?: continue
+            access.walk(ref, 2)
+                .filter { !it.isDirectory && it.name.endsWith(".iso", ignoreCase = true) }
+                .take(1000)
+                .collect { iso ->
+                    val key = "${iso.ref.id}|${iso.sizeBytes}|${iso.lastModified}"
+                    val serial = discSerials.getOrPut(key) { Ps2Iso.serial { access.openRead(iso.ref) } ?: "" }
+                    if (serial.isNotEmpty()) titles.putIfAbsent(serial, iso.name.substringBeforeLast('.'))
+                }
+        }
+        titles
+    }.getOrDefault(emptyMap())
+
+    /** Disc image → serial ("" when it has none), kept for the life of the app: images don't change. */
+    private val discSerials = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     /**
      * Save folder name ("0009f100") → ROM file name without extension, for the 3DS ROMs this device

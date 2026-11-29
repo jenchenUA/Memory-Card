@@ -88,7 +88,9 @@ object Ps2MemoryCard {
             val split = u16(b, 0x06).coerceIn(0, end)
             val sjis = charset("Shift_JIS")
             val lines = listOf(String(field, 0, split, sjis), String(field, split, end - split, sjis))
-            val text = Normalizer.normalize(lines.joinToString(" "), Normalizer.Form.NFKC).replace(Regex("\\s+"), " ").trim()
+            val text = Normalizer.normalize(lines.joinToString(" "), Normalizer.Form.NFKC)
+                .replace('\u2212', '-') // SJIS 0x817C, the dash in titles ("Delta Force − Black Hawk Down")
+                .replace(Regex("\\s+"), " ").replace(Regex("""(\S)-\s"""), "$1 - ").trim()
             return text.takeIf { it.isNotEmpty() }
         }
 
