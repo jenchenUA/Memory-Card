@@ -53,23 +53,29 @@ fun AutoSyncSetupRoute(onDone: () -> Unit, viewModel: AutoSyncSetupViewModel = h
     MaterialTheme(colorScheme = darkColorScheme(primary = Color(0xFF8FB4FF), onPrimary = Color(0xFF0A1440))) {
         // No Surface here, so set the text colour for the switch rows explicitly (they were near-black).
         MemoryCardBackground(Modifier.fillMaxSize()) { CompositionLocalProvider(LocalContentColor provides CardPalette.Text) {
-            Column(
-                Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp).widthIn(max = 640.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Text(stringResource(R.string.autosync_title), color = CardPalette.Text, fontSize = 28.sp)
-                Text(stringResource(R.string.autosync_text), color = CardPalette.TextDim)
-                AutoSyncOptions(AutoSyncPrefs(onOpen, afterEmulator)) { onOpen = it.onAppOpen; afterEmulator = it.afterEmulator }
-                Text(stringResource(R.string.autosync_setup_note), color = CardPalette.TextDim, style = MaterialTheme.typography.bodySmall)
-                Button(onClick = {
-                    viewModel.save(AutoSyncPrefs(onOpen, afterEmulator))
-                    // The watcher's results arrive as notifications: ask once here, then go on either way.
-                    if (afterEmulator && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-                        askForNotifications(notifications)
-                    } else {
-                        onDone()
-                    }
-                }) { Text(stringResource(R.string.autosync_setup_continue)) }
+            // The text scrolls; "Continue" stays at the bottom, always in sight on short landscape screens.
+            Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp)) {
+                Column(
+                    Modifier.weight(1f).verticalScroll(rememberScrollState()).widthIn(max = 640.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    Text(stringResource(R.string.autosync_title), color = CardPalette.Text, fontSize = 28.sp)
+                    Text(stringResource(R.string.autosync_text), color = CardPalette.TextDim)
+                    AutoSyncOptions(AutoSyncPrefs(onOpen, afterEmulator)) { onOpen = it.onAppOpen; afterEmulator = it.afterEmulator }
+                    Text(stringResource(R.string.autosync_setup_note), color = CardPalette.TextDim, style = MaterialTheme.typography.bodySmall)
+                }
+                Button(
+                    onClick = {
+                        viewModel.save(AutoSyncPrefs(onOpen, afterEmulator))
+                        // The watcher's results arrive as notifications: ask once here, then go on either way.
+                        if (afterEmulator && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                            askForNotifications(notifications)
+                        } else {
+                            onDone()
+                        }
+                    },
+                    modifier = Modifier.padding(top = 12.dp),
+                ) { Text(stringResource(R.string.autosync_setup_continue)) }
             }
         } }
     }

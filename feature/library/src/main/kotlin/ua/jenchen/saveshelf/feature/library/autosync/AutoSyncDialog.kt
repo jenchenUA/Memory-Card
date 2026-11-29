@@ -13,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
@@ -69,6 +70,15 @@ internal fun AutoSyncOptions(prefs: AutoSyncPrefs, onChange: (AutoSyncPrefs) -> 
         usageGranted = UsageAccess.granted(context)
     }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // First while it is missing: on short landscape screens (Odin3) anything below the switches was
+        // out of sight, and without Usage access "after an emulator closes" silently does nothing.
+        if (prefs.afterEmulator && !usageGranted) {
+            Text(stringResource(R.string.autosync_usage_needed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            Button(onClick = {
+                runCatching { usageSettings.launch(UsageAccess.settingsIntent(context)) }
+                    .onFailure { usageSettings.launch(UsageAccess.fallbackIntent()) }
+            }) { Text(stringResource(R.string.autosync_usage_grant)) }
+        }
         SwitchRow(
             title = stringResource(R.string.autosync_on_open),
             subtitle = stringResource(R.string.autosync_on_open_text),
@@ -84,13 +94,6 @@ internal fun AutoSyncOptions(prefs: AutoSyncPrefs, onChange: (AutoSyncPrefs) -> 
                 if (on) askForNotifications(notifications)
             },
         )
-        if (prefs.afterEmulator && !usageGranted) {
-            Text(stringResource(R.string.autosync_usage_needed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-            OutlinedButton(onClick = {
-                runCatching { usageSettings.launch(UsageAccess.settingsIntent(context)) }
-                    .onFailure { usageSettings.launch(UsageAccess.fallbackIntent()) }
-            }) { Text(stringResource(R.string.autosync_usage_grant)) }
-        }
     }
 }
 
