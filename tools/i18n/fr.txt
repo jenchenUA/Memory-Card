@@ -153,3 +153,6 @@ autosync_done|Sauvegardes synchronisées
 autosync_attention|La synchronisation demande votre attention
 autosync_setup_note|Fonctionne dès que Google Drive est connecté. Vous pouvez le modifier à tout moment : ⋮ → « Synchronisation automatique ».
 autosync_setup_continue|Continuer
+card_slot|Carte %1$s
+card_note_alone|Enregistrée sur la carte mémoire %1$s. La synchronisation et la suppression concernent toute la carte.
+@card_note_others|one=Enregistrée sur la carte mémoire %1$s avec %2$d autre sauvegarde. La synchronisation et la suppression concernent toute la carte.|many=Enregistrée sur la carte mémoire %1$s avec %2$d autres sauvegardes. La synchronisation et la suppression concernent toute la carte.|other=Enregistrée sur la carte mémoire %1$s avec %2$d autres sauvegardes. La synchronisation et la suppression concernent toute la carte.

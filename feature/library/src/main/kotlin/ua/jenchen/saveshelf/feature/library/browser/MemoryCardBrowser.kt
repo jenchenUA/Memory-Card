@@ -75,6 +75,7 @@ import ua.jenchen.saveshelf.core.model.LibraryEntry
 import ua.jenchen.saveshelf.core.model.SyncStatus
 import ua.jenchen.saveshelf.feature.library.ConsoleShelf
 import ua.jenchen.saveshelf.feature.library.R
+import ua.jenchen.saveshelf.feature.library.cardName
 import ua.jenchen.saveshelf.feature.library.display.BrowserLayout
 import ua.jenchen.saveshelf.feature.library.displayName
 import ua.jenchen.saveshelf.feature.library.formatBytes
@@ -115,7 +116,7 @@ fun MemoryCardBrowser(
     headerItems: List<@Composable () -> Unit> = emptyList(),
 ) {
     val entries = remember(shelves) { shelves.flatMap { s -> s.games.flatMap { it.entries } } }
-    val selected = entries.firstOrNull { it.unit.saveId == selectedId } ?: entries.firstOrNull()
+    val selected = entries.firstOrNull { it.key == selectedId } ?: entries.firstOrNull()
     val phase = rememberInfiniteTransition(label = "float").animateFloat(
         0f, 1f, infiniteRepeatable(tween(9_000, easing = LinearEasing), RepeatMode.Restart), label = "phase",
     )
@@ -127,13 +128,13 @@ fun MemoryCardBrowser(
     val gridIndex = remember(shelfEntries, headerItems.size) {
         buildMap {
             var i = headerItems.size
-            shelfEntries.forEach { list -> i++; list.forEach { put(it.unit.saveId, i++) } }
+            shelfEntries.forEach { list -> i++; list.forEach { put(it.key, i++) } }
         }
     }
 
     /** Scrolls only when the save is not already comfortably visible. */
-    suspend fun reveal(saveId: String, animate: Boolean) {
-        val target = gridIndex[saveId] ?: return
+    suspend fun reveal(key: String, animate: Boolean) {
+        val target = gridIndex[key] ?: return
         val info = gridState.layoutInfo
         val item = info.visibleItemsInfo.firstOrNull { it.index == target }
         val fullyVisible = item != null && item.offset.y >= info.viewportStartOffset && item.offset.y + item.size.height <= info.viewportEndOffset
@@ -144,10 +145,10 @@ fun MemoryCardBrowser(
 
     // Gamepad (Odin3): the grid itself takes focus and moves the selection; start on the selected save.
     var started by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(selected?.unit?.saveId != null) {
+    LaunchedEffect(selected != null) {
         if (!started && selected != null) {
             delay(150)
-            reveal(selected.unit.saveId, animate = false)
+            reveal(selected.key, animate = false)
             runCatching { gridFocus.requestFocus() }
             started = true
         }
@@ -181,7 +182,7 @@ fun MemoryCardBrowser(
                         val next = nav.move(entries.indexOf(current), dir)?.let(entries::getOrNull)
                             ?: return@onPreviewKeyEvent false // off the edge: let focus leave the grid
                         onSelect(next)
-                        scope.launch { reveal(next.unit.saveId, animate = true) }
+                        scope.launch { reveal(next.key, animate = true) }
                         true
                     }
                     .focusable(),
@@ -194,12 +195,12 @@ fun MemoryCardBrowser(
                         SectionHeader(shelf.console.displayName(), list.size)
                     }
                     val start = index
-                    val severalPerGame = shelf.games.filter { it.entries.size > 1 }.flatMap { g -> g.entries.map { it.unit.saveId } }.toSet()
-                    items(list, key = { it.unit.saveId }) { entry ->
+                    val severalPerGame = shelf.games.filter { it.entries.size > 1 }.flatMap { g -> g.entries.map { it.key } }.toSet()
+                    items(list, key = { it.key }) { entry ->
                         SaveTile(
                             entry = entry,
-                            variant = if (entry.unit.saveId in severalPerGame) variantOf(entry) else null,
-                            selected = entry.unit.saveId == selected?.unit?.saveId,
+                            variant = if (entry.key in severalPerGame) variantOf(entry) else null,
+                            selected = entry.key == selected?.key,
                             phase = phase,
                             offset = (start + list.indexOf(entry)) * 0.13f,
                             onSelect = { onSelect(entry) },
@@ -243,10 +244,13 @@ internal fun SaveInfo(entry: LibraryEntry?, modifier: Modifier, stacked: Boolean
                 maxLines = if (stacked) 3 else 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            val slot = e.unit.slotLabel ?: e.unit.relativePath.substringAfterLast('/').substringBeforeLast('.')
+            val card = e.cardName()
+            val slot = if (card != null) stringResource(R.string.card_slot, card) else e.unit.slotLabel ?: e.unit.relativePath.substringAfterLast('/').substringBeforeLast('.')
                 .takeIf { it != e.game.title }
             val where = listOfNotNull(e.game.console.displayName(), e.unit.emulatorId, e.game.region)
-            val what = listOf(formatBytes(e.unit.sizeBytes), formatTime(e.unit.lastModified))
+            // A game on a memory card: its own size and date, not the whole card's.
+            val what = e.cardSave?.let { listOf(formatBytes(it.sizeBytes), formatTime(it.modified)) }
+                ?: listOf(formatBytes(e.unit.sizeBytes), formatTime(e.unit.lastModified))
             if (stacked) {
                 Spacer(Modifier.height(4.dp))
                 Text(where.joinToString("  ·  "), color = CardPalette.TextDim, fontSize = 14.sp)
@@ -372,6 +376,7 @@ private fun SaveTile(
  * ("Mother 3 (Japan) [T-En … v1.3a]" → "(Japan) [T-En … v1.3a]").
  */
 internal fun variantOf(entry: LibraryEntry): String {
+    entry.cardName()?.let { return it } // the same game on two cards
     entry.unit.slotLabel?.let { return it }
     val stem = entry.unit.relativePath.substringAfterLast('/').substringBeforeLast('.')
     val tags = stem.indexOfFirst { it == '(' || it == '[' }

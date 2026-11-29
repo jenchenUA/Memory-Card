@@ -153,3 +153,6 @@ autosync_done|存档已同步
 autosync_attention|同步需要您处理
 autosync_setup_note|连接 Google 云端硬盘后即可开始工作。您可以随时在 ⋮ →“自动同步”中更改。
 autosync_setup_continue|继续
+card_slot|记忆卡 %1$s
+card_note_alone|保存在记忆卡 %1$s 上。同步和删除会作用于整张记忆卡。
+@card_note_others|other=与另外 %2$d 个存档一起保存在记忆卡 %1$s 上。同步和删除会作用于整张记忆卡。

@@ -127,6 +127,8 @@
     <string name="autosync_attention">Die Synchronisierung braucht deine Aufmerksamkeit</string>
     <string name="autosync_setup_note">Funktioniert, sobald Google Drive verbunden ist. Du kannst es jederzeit ändern: ⋮ → „Automatische Synchronisierung“.</string>
     <string name="autosync_setup_continue">Weiter</string>
+    <string name="card_slot">Karte %1$s</string>
+    <string name="card_note_alone">Gespeichert auf Memory Card %1$s. Synchronisieren und Löschen betreffen die ganze Karte.</string>
     <plurals name="games">
         <item quantity="one">%1$d Spiel</item>
         <item quantity="other">%1$d Spiele</item>
@@ -134,5 +136,9 @@
     <plurals name="saves">
         <item quantity="one">%1$d Spielstand</item>
         <item quantity="other">%1$d Spielstände</item>
+    </plurals>
+    <plurals name="card_note_others">
+        <item quantity="one">Gespeichert auf Memory Card %1$s mit %2$d weiteren Spielstand. Synchronisieren und Löschen betreffen die ganze Karte.</item>
+        <item quantity="other">Gespeichert auf Memory Card %1$s mit %2$d weiteren Spielständen. Synchronisieren und Löschen betreffen die ganze Karte.</item>
     </plurals>
 </resources>

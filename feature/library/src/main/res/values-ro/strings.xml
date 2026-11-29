@@ -127,6 +127,8 @@
     <string name="autosync_attention">Sincronizarea are nevoie de atenția ta</string>
     <string name="autosync_setup_note">Începe să funcționeze după ce conectezi Google Drive. Poți schimba oricând: ⋮ → „Sincronizare automată”.</string>
     <string name="autosync_setup_continue">Continuă</string>
+    <string name="card_slot">Cardul %1$s</string>
+    <string name="card_note_alone">Salvată pe cardul de memorie %1$s. Sincronizarea și ștergerea se aplică întregului card.</string>
     <plurals name="games">
         <item quantity="one">%1$d joc</item>
         <item quantity="few">%1$d jocuri</item>
@@ -136,5 +138,10 @@
         <item quantity="one">%1$d salvare</item>
         <item quantity="few">%1$d salvări</item>
         <item quantity="other">%1$d de salvări</item>
+    </plurals>
+    <plurals name="card_note_others">
+        <item quantity="one">Salvată pe cardul de memorie %1$s împreună cu încă %2$d salvare. Sincronizarea și ștergerea se aplică întregului card.</item>
+        <item quantity="few">Salvată pe cardul de memorie %1$s împreună cu încă %2$d salvări. Sincronizarea și ștergerea se aplică întregului card.</item>
+        <item quantity="other">Salvată pe cardul de memorie %1$s împreună cu încă %2$d de salvări. Sincronizarea și ștergerea se aplică întregului card.</item>
     </plurals>
 </resources>

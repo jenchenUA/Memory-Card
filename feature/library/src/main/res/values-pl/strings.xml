@@ -127,6 +127,8 @@
     <string name="autosync_attention">Synchronizacja wymaga twojej uwagi</string>
     <string name="autosync_setup_note">Zacznie działać po połączeniu Dysku Google. Możesz to zmienić w każdej chwili: ⋮ → „Automatyczna synchronizacja”.</string>
     <string name="autosync_setup_continue">Dalej</string>
+    <string name="card_slot">Karta %1$s</string>
+    <string name="card_note_alone">Zapisano na karcie pamięci %1$s. Synchronizacja i usuwanie dotyczą całej karty.</string>
     <plurals name="games">
         <item quantity="one">%1$d gra</item>
         <item quantity="few">%1$d gry</item>
@@ -138,5 +140,11 @@
         <item quantity="few">%1$d zapisy</item>
         <item quantity="many">%1$d zapisów</item>
         <item quantity="other">%1$d zapisu</item>
+    </plurals>
+    <plurals name="card_note_others">
+        <item quantity="one">Zapisano na karcie pamięci %1$s razem z %2$d innym zapisem. Synchronizacja i usuwanie dotyczą całej karty.</item>
+        <item quantity="few">Zapisano na karcie pamięci %1$s razem z %2$d innymi zapisami. Synchronizacja i usuwanie dotyczą całej karty.</item>
+        <item quantity="many">Zapisano na karcie pamięci %1$s razem z %2$d innymi zapisami. Synchronizacja i usuwanie dotyczą całej karty.</item>
+        <item quantity="other">Zapisano na karcie pamięci %1$s razem z %2$d innego zapisu. Synchronizacja i usuwanie dotyczą całej karty.</item>
     </plurals>
 </resources>

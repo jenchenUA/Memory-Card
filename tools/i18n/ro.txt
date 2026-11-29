@@ -153,3 +153,6 @@ autosync_done|Salvări sincronizate
 autosync_attention|Sincronizarea are nevoie de atenția ta
 autosync_setup_note|Începe să funcționeze după ce conectezi Google Drive. Poți schimba oricând: ⋮ → „Sincronizare automată”.
 autosync_setup_continue|Continuă
+card_slot|Cardul %1$s
+card_note_alone|Salvată pe cardul de memorie %1$s. Sincronizarea și ștergerea se aplică întregului card.
+@card_note_others|one=Salvată pe cardul de memorie %1$s împreună cu încă %2$d salvare. Sincronizarea și ștergerea se aplică întregului card.|few=Salvată pe cardul de memorie %1$s împreună cu încă %2$d salvări. Sincronizarea și ștergerea se aplică întregului card.|other=Salvată pe cardul de memorie %1$s împreună cu încă %2$d de salvări. Sincronizarea și ștergerea se aplică întregului card.

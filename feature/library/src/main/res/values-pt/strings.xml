@@ -127,6 +127,8 @@
     <string name="autosync_attention">A sincronização precisa da sua atenção</string>
     <string name="autosync_setup_note">Começa a funcionar assim que o Google Drive estiver conectado. Você pode mudar a qualquer momento: ⋮ → “Sincronização automática”.</string>
     <string name="autosync_setup_continue">Continuar</string>
+    <string name="card_slot">Cartão %1$s</string>
+    <string name="card_note_alone">Salvo no cartão de memória %1$s. A sincronização e a exclusão valem para o cartão inteiro.</string>
     <plurals name="games">
         <item quantity="one">%1$d jogo</item>
         <item quantity="many">%1$d jogos</item>
@@ -136,5 +138,10 @@
         <item quantity="one">%1$d save</item>
         <item quantity="many">%1$d saves</item>
         <item quantity="other">%1$d saves</item>
+    </plurals>
+    <plurals name="card_note_others">
+        <item quantity="one">Salvo no cartão de memória %1$s com mais %2$d save. A sincronização e a exclusão valem para o cartão inteiro.</item>
+        <item quantity="many">Salvo no cartão de memória %1$s com mais %2$d saves. A sincronização e a exclusão valem para o cartão inteiro.</item>
+        <item quantity="other">Salvo no cartão de memória %1$s com mais %2$d saves. A sincronização e a exclusão valem para o cartão inteiro.</item>
     </plurals>
 </resources>

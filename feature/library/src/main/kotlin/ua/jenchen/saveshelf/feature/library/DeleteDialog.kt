@@ -48,6 +48,8 @@ internal fun DeleteDialog(entry: LibraryEntry, connected: Boolean, onDelete: (De
         title = { Text(stringResource(R.string.delete_title, entry.game.title)) },
         text = {
             Column(Modifier.selectableGroup().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                // A game on a memory card: deleting removes the whole card file, with every save on it.
+                cardNote(entry)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
                 options.forEach { (option, enabled) ->
                     val (mode, title, text) = option
                     Row(

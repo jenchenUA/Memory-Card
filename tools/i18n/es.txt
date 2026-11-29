@@ -153,3 +153,6 @@ autosync_done|Partidas sincronizadas
 autosync_attention|La sincronización necesita tu atención
 autosync_setup_note|Empieza a funcionar en cuanto conectes Google Drive. Puedes cambiarlo cuando quieras: ⋮ → «Sincronización automática».
 autosync_setup_continue|Continuar
+card_slot|Tarjeta %1$s
+card_note_alone|Guardada en la tarjeta de memoria %1$s. La sincronización y la eliminación afectan a toda la tarjeta.
+@card_note_others|one=Guardada en la tarjeta de memoria %1$s con %2$d partida más. La sincronización y la eliminación afectan a toda la tarjeta.|many=Guardada en la tarjeta de memoria %1$s con %2$d partidas más. La sincronización y la eliminación afectan a toda la tarjeta.|other=Guardada en la tarjeta de memoria %1$s con %2$d partidas más. La sincronización y la eliminación afectan a toda la tarjeta.

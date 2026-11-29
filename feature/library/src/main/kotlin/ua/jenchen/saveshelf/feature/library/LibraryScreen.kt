@@ -236,7 +236,7 @@ fun LibraryScreen(state: LibraryUiState, snackbar: SnackbarHostState, actions: L
     val useCompanion = secondScreen && companionDisplay != null && !companionRefused
     val layout = BrowserLayout.of(configuration.screenWidthDp, configuration.screenHeightDp, useCompanion)
     val selectedEntry = state.shelves.asSequence().flatMap { s -> s.games.asSequence().flatMap { it.entries } }
-        .let { all -> all.firstOrNull { it.unit.saveId == selectedId } ?: all.firstOrNull() }
+        .let { all -> all.firstOrNull { it.key == selectedId } ?: all.firstOrNull() }
     MemoryCardTheme {
         MemoryCardBackground(Modifier.fillMaxSize()) {
             Scaffold(
@@ -298,7 +298,7 @@ fun LibraryScreen(state: LibraryUiState, snackbar: SnackbarHostState, actions: L
                     MemoryCardBrowser(
                         shelves = state.shelves,
                         selectedId = selectedId,
-                        onSelect = { selectedId = it.unit.saveId },
+                        onSelect = { selectedId = it.key },
                         onOpen = { entry ->
                             if (entry.unit.status == SyncStatus.CONFLICT) actions.openConflict(entry.unit.saveId) else opened = entry
                         },
@@ -421,17 +421,21 @@ private fun SaveSheet(
         ) {
             Text(entry.game.title, style = MaterialTheme.typography.titleLarge, color = CardPalette.Text)
             val u = entry.unit
+            val inCard = entry.cardSave
             listOfNotNull(
                 "${entry.game.console.displayName()} · ${u.emulatorId}" + (entry.game.region?.let { " · $it" } ?: ""),
                 u.slotLabel?.let { stringResource(R.string.sheet_slot, it) },
                 stringResource(R.string.sheet_file, u.relativePath),
-                if (u.isFolder) {
+                if (inCard != null) {
+                    stringResource(R.string.sheet_size, formatBytes(inCard.sizeBytes), formatTime(inCard.modified))
+                } else if (u.isFolder) {
                     stringResource(R.string.sheet_size_files, formatBytes(u.sizeBytes), u.fileCount, formatTime(u.lastModified))
                 } else {
                     stringResource(R.string.sheet_size, formatBytes(u.sizeBytes), formatTime(u.lastModified))
                 },
                 "SHA-256: ${u.localHash.take(16)}…",
             ).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = CardPalette.TextDim) }
+            cardNote(entry)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = CardPalette.Section) }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (connected && u.status == SyncStatus.UNSYNCED) {

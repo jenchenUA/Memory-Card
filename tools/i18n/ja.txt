@@ -153,3 +153,6 @@ autosync_done|セーブを同期しました
 autosync_attention|同期で確認が必要です
 autosync_setup_note|Google ドライブに接続すると動作を開始します。設定はいつでも ⋮ →「自動同期」で変更できます。
 autosync_setup_continue|続ける
+card_slot|カード %1$s
+card_note_alone|メモリーカード %1$s に保存されています。同期と削除はカード全体に適用されます。
+@card_note_others|other=メモリーカード %1$s にほかの %2$d 件のセーブと一緒に保存されています。同期と削除はカード全体に適用されます。

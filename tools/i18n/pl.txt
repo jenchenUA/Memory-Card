@@ -153,3 +153,6 @@ autosync_done|Zapisy zsynchronizowane
 autosync_attention|Synchronizacja wymaga twojej uwagi
 autosync_setup_note|Zacznie działać po połączeniu Dysku Google. Możesz to zmienić w każdej chwili: ⋮ → „Automatyczna synchronizacja”.
 autosync_setup_continue|Dalej
+card_slot|Karta %1$s
+card_note_alone|Zapisano na karcie pamięci %1$s. Synchronizacja i usuwanie dotyczą całej karty.
+@card_note_others|one=Zapisano na karcie pamięci %1$s razem z %2$d innym zapisem. Synchronizacja i usuwanie dotyczą całej karty.|few=Zapisano na karcie pamięci %1$s razem z %2$d innymi zapisami. Synchronizacja i usuwanie dotyczą całej karty.|many=Zapisano na karcie pamięci %1$s razem z %2$d innymi zapisami. Synchronizacja i usuwanie dotyczą całej karty.|other=Zapisano na karcie pamięci %1$s razem z %2$d innego zapisu. Synchronizacja i usuwanie dotyczą całej karty.

@@ -153,3 +153,6 @@ autosync_done|Salvataggi sincronizzati
 autosync_attention|La sincronizzazione richiede la tua attenzione
 autosync_setup_note|Inizia a funzionare appena colleghi Google Drive. Puoi cambiarlo in qualsiasi momento: ⋮ → “Sincronizzazione automatica”.
 autosync_setup_continue|Continua
+card_slot|Scheda %1$s
+card_note_alone|Salvato sulla memory card %1$s. Sincronizzazione ed eliminazione riguardano l'intera scheda.
+@card_note_others|one=Salvato sulla memory card %1$s con altri %2$d salvataggio. Sincronizzazione ed eliminazione riguardano l'intera scheda.|many=Salvato sulla memory card %1$s con altri %2$d salvataggi. Sincronizzazione ed eliminazione riguardano l'intera scheda.|other=Salvato sulla memory card %1$s con altri %2$d salvataggi. Sincronizzazione ed eliminazione riguardano l'intera scheda.

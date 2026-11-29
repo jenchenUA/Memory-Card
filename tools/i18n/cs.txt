@@ -153,3 +153,6 @@ autosync_done|Uložené hry synchronizovány
 autosync_attention|Synchronizace vyžaduje vaši pozornost
 autosync_setup_note|Začne fungovat po připojení Disku Google. Změnit to můžete kdykoli: ⋮ → „Automatická synchronizace“.
 autosync_setup_continue|Pokračovat
+card_slot|Karta %1$s
+card_note_alone|Uloženo na paměťové kartě %1$s. Synchronizace i mazání se týkají celé karty.
+@card_note_others|one=Uloženo na paměťové kartě %1$s spolu s %2$d další uloženou hrou. Synchronizace i mazání se týkají celé karty.|few=Uloženo na paměťové kartě %1$s spolu s %2$d dalšími uloženými hrami. Synchronizace i mazání se týkají celé karty.|many=Uloženo na paměťové kartě %1$s spolu s %2$d další uložené hry. Synchronizace i mazání se týkají celé karty.|other=Uloženo na paměťové kartě %1$s spolu s %2$d dalšími uloženými hrami. Synchronizace i mazání se týkají celé karty.

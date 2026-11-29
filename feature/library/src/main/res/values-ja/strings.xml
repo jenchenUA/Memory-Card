@@ -127,10 +127,15 @@
     <string name="autosync_attention">同期で確認が必要です</string>
     <string name="autosync_setup_note">Google ドライブに接続すると動作を開始します。設定はいつでも ⋮ →「自動同期」で変更できます。</string>
     <string name="autosync_setup_continue">続ける</string>
+    <string name="card_slot">カード %1$s</string>
+    <string name="card_note_alone">メモリーカード %1$s に保存されています。同期と削除はカード全体に適用されます。</string>
     <plurals name="games">
         <item quantity="other">%1$d 本のゲーム</item>
     </plurals>
     <plurals name="saves">
         <item quantity="other">%1$d 件のセーブ</item>
+    </plurals>
+    <plurals name="card_note_others">
+        <item quantity="other">メモリーカード %1$s にほかの %2$d 件のセーブと一緒に保存されています。同期と削除はカード全体に適用されます。</item>
     </plurals>
 </resources>

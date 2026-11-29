@@ -127,6 +127,8 @@
     <string name="autosync_attention">Синхронізація потребує вашої уваги</string>
     <string name="autosync_setup_note">Запрацює, щойно підключите Google Drive. Змінити можна будь-коли: ⋮ → «Автосинхронізація».</string>
     <string name="autosync_setup_continue">Продовжити</string>
+    <string name="card_slot">Карта %1$s</string>
+    <string name="card_note_alone">Лежить на карті пам\'яті %1$s. Синхронізація й видалення стосуються всієї карти.</string>
     <plurals name="games">
         <item quantity="one">%1$d гра</item>
         <item quantity="few">%1$d гри</item>
@@ -138,5 +140,11 @@
         <item quantity="few">%1$d збереження</item>
         <item quantity="many">%1$d збережень</item>
         <item quantity="other">%1$d збереження</item>
+    </plurals>
+    <plurals name="card_note_others">
+        <item quantity="one">Лежить на карті пам\'яті %1$s разом з ще %2$d збереженням. Синхронізація й видалення стосуються всієї карти.</item>
+        <item quantity="few">Лежить на карті пам\'яті %1$s разом з ще %2$d збереженнями. Синхронізація й видалення стосуються всієї карти.</item>
+        <item quantity="many">Лежить на карті пам\'яті %1$s разом з ще %2$d збереженнями. Синхронізація й видалення стосуються всієї карти.</item>
+        <item quantity="other">Лежить на карті пам\'яті %1$s разом з ще %2$d збереження. Синхронізація й видалення стосуються всієї карти.</item>
     </plurals>
 </resources>

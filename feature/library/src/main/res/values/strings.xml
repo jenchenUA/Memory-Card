@@ -129,6 +129,8 @@
     <string name="autosync_attention">Sync needs your attention</string>
     <string name="autosync_setup_note">Starts working once Google Drive is connected. You can change it any time: ⋮ → “Automatic sync”.</string>
     <string name="autosync_setup_continue">Continue</string>
+    <string name="card_slot">Card %1$s</string>
+    <string name="card_note_alone">Saved on memory card %1$s. Sync and deletion apply to the whole card.</string>
     <plurals name="games">
         <item quantity="one">%1$d game</item>
         <item quantity="other">%1$d games</item>
@@ -136,5 +138,9 @@
     <plurals name="saves">
         <item quantity="one">%1$d save</item>
         <item quantity="other">%1$d saves</item>
+    </plurals>
+    <plurals name="card_note_others">
+        <item quantity="one">Saved on memory card %1$s with %2$d other save. Sync and deletion apply to the whole card.</item>
+        <item quantity="other">Saved on memory card %1$s with %2$d other saves. Sync and deletion apply to the whole card.</item>
     </plurals>
 </resources>

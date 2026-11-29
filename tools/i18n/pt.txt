@@ -153,3 +153,6 @@ autosync_done|Saves sincronizados
 autosync_attention|A sincronização precisa da sua atenção
 autosync_setup_note|Começa a funcionar assim que o Google Drive estiver conectado. Você pode mudar a qualquer momento: ⋮ → “Sincronização automática”.
 autosync_setup_continue|Continuar
+card_slot|Cartão %1$s
+card_note_alone|Salvo no cartão de memória %1$s. A sincronização e a exclusão valem para o cartão inteiro.
+@card_note_others|one=Salvo no cartão de memória %1$s com mais %2$d save. A sincronização e a exclusão valem para o cartão inteiro.|many=Salvo no cartão de memória %1$s com mais %2$d saves. A sincronização e a exclusão valem para o cartão inteiro.|other=Salvo no cartão de memória %1$s com mais %2$d saves. A sincronização e a exclusão valem para o cartão inteiro.

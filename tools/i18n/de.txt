@@ -153,3 +153,6 @@ autosync_done|Spielstände synchronisiert
 autosync_attention|Die Synchronisierung braucht deine Aufmerksamkeit
 autosync_setup_note|Funktioniert, sobald Google Drive verbunden ist. Du kannst es jederzeit ändern: ⋮ → „Automatische Synchronisierung“.
 autosync_setup_continue|Weiter
+card_slot|Karte %1$s
+card_note_alone|Gespeichert auf Memory Card %1$s. Synchronisieren und Löschen betreffen die ganze Karte.
+@card_note_others|one=Gespeichert auf Memory Card %1$s mit %2$d weiteren Spielstand. Synchronisieren und Löschen betreffen die ganze Karte.|other=Gespeichert auf Memory Card %1$s mit %2$d weiteren Spielständen. Synchronisieren und Löschen betreffen die ganze Karte.
