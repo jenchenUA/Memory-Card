@@ -59,6 +59,11 @@ data class SaveMeta(
      * game's file uploaded from Citra and from Azahar. Devices that synced it move to the kept save.
      */
     val mergedInto: String? = null,
+    /**
+     * Memory cards: game serial → name of its disc image ("SLUS-20622" → "Silent Hill 3"), from the
+     * devices that have the discs, so the others don't show the saves' own labels.
+     */
+    val gameTitles: Map<String, String> = emptyMap(),
 )
 
 data class RemoteSave(val meta: SaveMeta, val versions: List<VersionMeta>)

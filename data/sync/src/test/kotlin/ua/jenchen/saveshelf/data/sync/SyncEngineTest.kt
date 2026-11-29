@@ -7,6 +7,8 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import ua.jenchen.saveshelf.core.model.ConsoleId
+import ua.jenchen.saveshelf.core.model.Game
 import org.junit.Test
 import ua.jenchen.saveshelf.core.model.SyncStatus
 import ua.jenchen.saveshelf.core.sync.VersionGraph
@@ -199,6 +201,35 @@ class SyncEngineTest {
         b.index.games[key] = b.index.games.getValue(key).copy(title = "Metroid: Fusion")
         b.push()
         assertEquals("Metroid Fusion", cloud.saves().single().meta.title)
+    }
+
+    @Test
+    fun `memory card games take disc names shared by a device that has the discs`() = runTest {
+        a.write(srm, "card"); a.push()
+        b.pull()
+        val saveId = a.index.units.values.single().saveId
+        fun card(title: String, fromDisc: Boolean) = ua.jenchen.saveshelf.core.model.CardContents(
+            formatted = true,
+            saves = listOf(ua.jenchen.saveshelf.core.model.CardSave("BASLUS-20622File", title, "SLUS-20622", titleFromDisc = fromDisc)),
+        )
+        val key = "ps2:SLUS-20622"
+        // A has the disc; B knows the game only by the save's own label.
+        a.index.units[saveId] = a.index.units.getValue(saveId).copy(card = card("Silent Hill 3", fromDisc = true))
+        b.index.units[saveId] = b.index.units.getValue(saveId).copy(card = card("SILENT HILL 3 File", fromDisc = false))
+        b.index.games[key] = Game(key, ConsoleId.PS2, "SILENT HILL 3 File", titleId = "SLUS-20622")
+
+        a.push()
+        assertEquals(mapOf("SLUS-20622" to "Silent Hill 3"), cloud.saves().single().meta.gameTitles)
+        b.pull()
+        val save = b.index.units.getValue(saveId).card!!.saves.single()
+        assertEquals("Silent Hill 3", save.title)
+        assertTrue(save.titleFromDisc)
+        assertEquals("Silent Hill 3", b.index.games.getValue(key).title)
+
+        // A label never goes up, and a name already in the cloud is not replaced.
+        b.index.units[saveId] = b.index.units.getValue(saveId).copy(card = card("Silent Hill 3 (USA) (En,Ja)", fromDisc = true))
+        b.push()
+        assertEquals(mapOf("SLUS-20622" to "Silent Hill 3"), cloud.saves().single().meta.gameTitles)
     }
 
     @Test

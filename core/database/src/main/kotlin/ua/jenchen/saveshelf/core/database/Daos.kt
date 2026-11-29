@@ -81,6 +81,9 @@ interface SaveUnitDao {
     @Query("UPDATE save_units SET lastSyncedVersionId = :versionId, status = :status, localHash = COALESCE(:localHash, localHash) WHERE saveId = :saveId")
     suspend fun updateSync(saveId: String, versionId: String?, status: ua.jenchen.saveshelf.core.model.SyncStatus, localHash: String?)
 
+    @Query("UPDATE save_units SET cardJson = :cardJson WHERE saveId = :saveId")
+    suspend fun updateCard(saveId: String, cardJson: String?)
+
     @Query("UPDATE save_units SET saveId = :newId WHERE saveId = :oldId")
     suspend fun reassign(oldId: String, newId: String)
 

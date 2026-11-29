@@ -1,5 +1,6 @@
 package ua.jenchen.saveshelf.data.sync
 
+import ua.jenchen.saveshelf.core.model.CardContents
 import ua.jenchen.saveshelf.core.model.Game
 import ua.jenchen.saveshelf.core.model.SaveSource
 import ua.jenchen.saveshelf.core.model.SaveUnit
@@ -28,6 +29,9 @@ interface SyncIndex {
 
     /** A better name for a game this device only knew by its ID (from the cloud); its cover is looked up again. */
     suspend fun renameGame(gameKey: String, title: String)
+
+    /** Replaces what a memory card unit lists (names shared through the cloud). */
+    suspend fun updateCard(unit: SaveUnit, card: CardContents)
 
     /** A save downloaded to this device for the first time. */
     suspend fun insertUnit(unit: SaveUnit, game: Game)

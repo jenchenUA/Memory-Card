@@ -20,6 +20,7 @@ import ua.jenchen.saveshelf.data.saves.FolderView
 import ua.jenchen.saveshelf.data.saves.FolderViews
 import ua.jenchen.saveshelf.core.model.SaveFamily
 import ua.jenchen.saveshelf.data.saves.IdGenerator
+import ua.jenchen.saveshelf.data.saves.game
 import ua.jenchen.saveshelf.data.saves.identify.key
 import java.io.ByteArrayInputStream
 import java.io.IOException
@@ -470,14 +471,43 @@ class SyncEngine(
         val units = index.units().associateBy { it.saveId }
         for (r in remote.values) {
             val meta = r.meta
-            val game = index.game(meta.gameKey) ?: continue
-            val cloudBare = isBareName(meta.title, meta.gameKey)
-            val localBare = isBareName(game.title, game.gameKey)
-            when {
-                cloudBare && !localBare && meta.saveId in units ->
-                    runCatching { cloud.putMeta(meta.copy(title = game.title)) }
-                !cloudBare && localBare -> index.renameGame(game.gameKey, meta.title!!)
+            var updated = meta
+            val game = index.game(meta.gameKey)
+            if (game != null) {
+                val cloudBare = isBareName(meta.title, meta.gameKey)
+                val localBare = isBareName(game.title, game.gameKey)
+                when {
+                    cloudBare && !localBare && meta.saveId in units -> updated = updated.copy(title = game.title)
+                    !cloudBare && localBare -> index.renameGame(game.gameKey, meta.title!!)
+                }
             }
+            // Memory cards: names this device has from disc images go up for the devices without them.
+            val discNames = units[meta.saveId]?.card?.saves.orEmpty()
+                .filter { it.titleFromDisc && it.gameCode != null && !it.title.isNullOrBlank() }
+                .associate { it.gameCode!! to it.title!! }
+                .filterKeys { it !in meta.gameTitles }
+            if (discNames.isNotEmpty() && !meta.tombstone) updated = updated.copy(gameTitles = meta.gameTitles + discNames)
+            if (updated != meta) runCatching { cloud.putMeta(updated) }
+        }
+        takeCardNames(remote, units.values)
+    }
+
+    /**
+     * Memory card games named only by their saves' labels ("Pandora Tomorrow SAM") take the disc name
+     * another device shared for the same serial. The scanner keeps it (titleFromDisc).
+     */
+    private suspend fun takeCardNames(remote: Map<String, RemoteSave>, units: Collection<SaveUnit>) {
+        val shared = remote.values.filter { !it.meta.tombstone }.flatMap { it.meta.gameTitles.entries }.associate { it.key to it.value }
+        if (shared.isEmpty()) return
+        for (unit in units) {
+            val card = unit.card ?: continue
+            val taken = card.saves.map { s ->
+                val name = s.gameCode?.let { shared[it] }
+                if (name != null && !s.titleFromDisc) s.copy(title = name, titleFromDisc = true) else s
+            }
+            if (taken == card.saves) continue
+            index.updateCard(unit, card.copy(saves = taken))
+            (taken - card.saves.toSet()).forEach { index.renameGame(it.game().gameKey, it.title!!) }
         }
     }
 

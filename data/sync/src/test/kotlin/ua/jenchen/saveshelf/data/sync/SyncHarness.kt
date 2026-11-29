@@ -85,6 +85,7 @@ class Device(val name: String, val cloud: FakeCloudProvider, clock: TestClock) {
                     slotLabel = null, relativePath = e.relativePath, isFolder = isFolder, sizeBytes = e.sizeBytes,
                     lastModified = e.lastModified, fileCount = 1, localHash = hash, presentLocally = true,
                     lastSyncedVersionId = previous?.lastSyncedVersionId, status = previous?.status ?: SyncStatus.LOCAL_ONLY, scannedAt = 0,
+                    card = previous?.card, // tests set card contents by hand
                 )
                 index.units[unit.saveId] = unit
             }
@@ -121,6 +122,10 @@ class Device(val name: String, val cloud: FakeCloudProvider, clock: TestClock) {
         }
         override suspend fun renameGame(gameKey: String, title: String) {
             games[gameKey]?.let { games[gameKey] = it.copy(title = title) }
+        }
+
+        override suspend fun updateCard(unit: SaveUnit, card: ua.jenchen.saveshelf.core.model.CardContents) {
+            units[unit.saveId]?.let { units[unit.saveId] = it.copy(card = card) }
         }
 
         override suspend fun insertUnit(unit: SaveUnit, game: Game) {

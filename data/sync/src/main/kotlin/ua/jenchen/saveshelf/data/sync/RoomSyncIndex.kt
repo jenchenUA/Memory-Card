@@ -9,6 +9,7 @@ import ua.jenchen.saveshelf.core.database.SaveSourceDao
 import ua.jenchen.saveshelf.core.database.SaveUnitDao
 import ua.jenchen.saveshelf.core.database.SaveVersionDao
 import ua.jenchen.saveshelf.core.database.SaveVersionEntity
+import ua.jenchen.saveshelf.core.model.CardContents
 import ua.jenchen.saveshelf.core.model.Game
 import ua.jenchen.saveshelf.core.model.SaveSource
 import ua.jenchen.saveshelf.core.model.SaveUnit
@@ -48,6 +49,9 @@ class RoomSyncIndex @Inject constructor(
         val game = games.get(gameKey) ?: return
         if (game.title != title) games.upsert(game.copy(title = title, artPath = null))
     }
+
+    override suspend fun updateCard(unit: SaveUnit, card: CardContents) =
+        units.updateCard(unit.saveId, unit.copy(card = card).toEntity().cardJson)
 
     override suspend fun removeUnit(saveId: String) = units.delete(saveId)
     override suspend fun hiddenSaveIds(): Set<String> = hidden.ids().toSet()
