@@ -89,4 +89,24 @@ class GameIdentifierTest {
         assertEquals("A Boy and His Blob", GameIdentifier.cleanTitle("Boy and His Blob, A (USA)"))
         assertEquals("Final Fantasy VI Advance", GameIdentifier.cleanTitle("Final_Fantasy_VI_Advance (USA)"))
     }
+
+    @Test
+    fun `scene ds names get a clean title but keep their key`() {
+        // Real names from melonDS's ROM folder on the AYN Thor.
+        val kh = GameIdentifier.identify(stem, ConsoleId.NDS, "4225 - Kingdom Hearts - 358-2 Days (US)(M2)(XenoPhobia).sav", false)
+        assertEquals("Kingdom Hearts - 358-2 Days", kh.game.title)
+        assertEquals("nds:4225kingdomhearts3582days", kh.game.gameKey) // unchanged: matches other devices
+        assertEquals("Bubble Bobble Double Shot", GameIdentifier.identify(stem, ConsoleId.NDS, "Bubble+Bobble+Double+Shot.sav", false).game.title)
+        assertEquals(
+            "Castlevania - Order of Ecclesia",
+            GameIdentifier.identify(stem, ConsoleId.NDS, "2809 - Castlevania - Order of Ecclesia (U)(Venom).sav", false).game.title,
+        )
+        assertEquals("Final Fantasy XII - Revenant Wings", GameIdentifier.identify(stem, ConsoleId.NDS, "Final Fantasy XII_ Revenant Wings.sav", false).game.title)
+    }
+
+    @Test
+    fun `a number that is part of the title stays`() {
+        assertEquals("1943 - The Battle of Midway", GameIdentifier.identify(stem, ConsoleId.NES, "1943 - The Battle of Midway (USA).srm", false).game.title)
+        assertEquals("Sonic + Knuckles", GameIdentifier.identify(stem, ConsoleId.GENESIS, "Sonic + Knuckles (World).srm", false).game.title)
+    }
 }

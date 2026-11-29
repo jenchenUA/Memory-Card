@@ -40,7 +40,9 @@ object GameIdentifier {
         val stem = name.substringBeforeLast('.', name)
         val resolvedConsole = if (console == ConsoleId.UNKNOWN) consoleFromParentDir(relativePath) else console
         val tags = tags(stem)
-        val title = metadataTitle ?: cleanTitle(stem)
+        val title = metadataTitle ?: displayTitle(stem, resolvedConsole)
+        // The key stays as it always was (it matches saves across devices and versions); only the
+        // shown title is tidied. The save file itself is never renamed.
         val key = normalize(cleanTitle(stem)).ifEmpty { normalize(stem) }
         return Identified(
             Game(
@@ -165,6 +167,22 @@ object GameIdentifier {
         val article = Regex("""^(.*?), (The|A|An)(\s+-\s+.*|$)""").matchEntire(t)
         if (article != null) t = "${article.groupValues[2]} ${article.groupValues[1]}${article.groupValues[3]}"
         return t.replace(Regex("\\s+"), " ").trim()
+    }
+
+    /** Scene release numbers lead handheld ROM names: "4225 - Kingdom Hearts - 358-2 Days (US)(M2)". */
+    private val RELEASE_NUMBER = Regex("""^\d{4}\s+-\s+(?=\S)""")
+    private val NUMBERED_SETS = setOf(ConsoleId.NDS, ConsoleId.GBA, ConsoleId.N3DS)
+
+    /**
+     * The title shown for a save named after its ROM: [cleanTitle], plus what scene and web names add —
+     * a leading release number on handheld sets ("4225 - …") and "+" for spaces ("Bubble+Bobble").
+     * Display only: the game key and the file keep the original name.
+     */
+    fun displayTitle(stem: String, console: ConsoleId): String {
+        var t = stem
+        if (' ' !in t && '+' in t) t = t.replace('+', ' ')
+        if (console in NUMBERED_SETS) t = t.replace(RELEASE_NUMBER, "")
+        return cleanTitle(t).ifEmpty { cleanTitle(stem) }
     }
 
     /** Lowercase alphanumerics only: the stable part of a game key. */
