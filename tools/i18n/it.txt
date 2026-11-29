@@ -116,7 +116,17 @@ setup_grant|Consenti
 setup_no_emulators|Nessun emulatore supportato trovato. Installa RetroArch, PPSSPP, Dolphin… e tocca “Aggiorna”.
 setup_found|Trovati: %1$d
 setup_empty|La cartella esiste ma non ha ancora salvataggi
-setup_unreachable|Non raggiungibile
+setup_card_selected|Salvataggi scelti: %1$d
+setup_card_nothing|Nessun salvataggio trovato finora. Gioca perché l’emulatore li crei, o aggiungi la sua cartella qui sotto.
+setup_other_show|Altri posti (%1$d)
+setup_other_hide|Nascondi altri posti
+setup_sd_card|Scheda SD
+setup_needs_access|Serve l’accesso alla cartella
+setup_missing|Questa cartella non esiste su questo dispositivo
+setup_kind_name_battery|File di salvataggio
+setup_kind_name_memory_card|Memory card
+setup_kind_name_folder|Cartelle di salvataggio dei giochi
+setup_kind_name_state|Save state
 setup_grant_folder|Consenti l'accesso alla cartella
 setup_add_folder|Aggiungi una cartella a mano
 setup_kind_title|Cosa c'è in /%1$s?
@@ -125,9 +135,6 @@ setup_kind_memory_card|Memory card (.mcd, .gci, .ps2…)
 setup_kind_folder|Cartelle dei giochi (PSP SAVEDATA, titoli Wii…)
 setup_cancel|Annulla
 setup_states_hint|I save state dipendono dalla versione dell'emulatore, quindi non vengono seguiti per impostazione predefinita.
-setup_via|tramite %1$s
-setup_reason_missing|nessuna cartella
-setup_reason_needs_access|serve l'accesso
 setup_msg_grant_failed|Impossibile mantenere l'accesso: %1$s
 setup_msg_pick_storage|Scegli una cartella nella memoria interna o sulla scheda SD
 setup_msg_added_unreadable|La cartella è stata aggiunta, ma non è stato possibile leggerla

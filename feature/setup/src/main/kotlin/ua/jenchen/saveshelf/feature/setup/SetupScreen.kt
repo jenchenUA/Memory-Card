@@ -41,17 +41,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ua.jenchen.saveshelf.core.files.Availability
-import ua.jenchen.saveshelf.core.model.AccessMethod
-import ua.jenchen.saveshelf.core.model.ProbeOutcome
 import ua.jenchen.saveshelf.core.model.SaveCandidate
 import ua.jenchen.saveshelf.core.model.SaveKind
 
@@ -196,34 +194,33 @@ private fun EmulatorSetupCard(
     onAddFolder: (String) -> Unit,
 ) {
     val id = e.installed.profile.id
+    val main = e.mainRows()
+    val other = e.otherRows()
+    var showOther by rememberSaveable(id) { mutableStateOf(false) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(vertical = 8.dp)) {
-            Text(e.installed.profile.displayName, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), style = MaterialTheme.typography.titleMedium)
-            e.rows.forEach { row ->
-                HorizontalDivider()
-                Row(
-                    Modifier.fillMaxWidth().clickable(enabled = row.method != null) { onToggle(id, row.candidate) }.padding(horizontal = 8.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Checkbox(checked = row.selected, onCheckedChange = { onToggle(id, row.candidate) }, enabled = row.method != null)
-                    Column(Modifier.weight(1f)) {
-                        Text(row.candidate.displayPath(), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
-                        val status = when {
-                            row.method != null && row.savesFound > 0 ->
-                                stringResource(R.string.setup_found, row.savesFound) + " · " + stringResource(R.string.setup_via, row.method!!.label())
-                            row.method != null -> stringResource(R.string.setup_empty)
-                            else -> stringResource(R.string.setup_unreachable) + reason(row)?.let { " · " + stringResource(it) }.orEmpty()
-                        }
-                        Text(
-                            "${row.candidate.kind.name.lowercase()} · $status",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (row.method == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
-                        )
-                        if (row.needsSafGrant) {
-                            TextButton(onClick = { onGrantFolder(row.candidate.path) }) { Text(stringResource(R.string.setup_grant_folder)) }
-                        }
-                    }
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                Text(e.installed.profile.displayName, style = MaterialTheme.typography.titleMedium)
+                val summary = when {
+                    e.rows.any { it.selected } -> stringResource(R.string.setup_card_selected, e.selectedSaves())
+                    main.isEmpty() -> stringResource(R.string.setup_card_nothing)
+                    else -> null
                 }
+                summary?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
+            main.forEach { row ->
+                HorizontalDivider()
+                FolderRow(id, row, onToggle, onGrantFolder)
+            }
+            if (other.isNotEmpty()) {
+                HorizontalDivider()
+                TextButton(onClick = { showOther = !showOther }, Modifier.padding(horizontal = 8.dp)) {
+                    Text(
+                        if (showOther) stringResource(R.string.setup_other_hide)
+                        else stringResource(R.string.setup_other_show, other.size),
+                    )
+                }
+                if (showOther) other.forEach { row -> FolderRow(id, row, onToggle, onGrantFolder) }
             }
             HorizontalDivider()
             OutlinedButton(onClick = { onAddFolder(id) }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -234,21 +231,50 @@ private fun EmulatorSetupCard(
     }
 }
 
-private fun reason(row: SetupRow): Int? {
-    val outcomes = row.results.values.map { it.outcome }.toSet()
-    return when {
-        row.results[AccessMethod.ALL_FILES]?.outcome == ProbeOutcome.NOT_FOUND ||
-            (ProbeOutcome.NOT_FOUND in outcomes && outcomes.none { it == ProbeOutcome.PERMISSION_DENIED }) -> R.string.setup_reason_missing
-        row.needsSafGrant -> R.string.setup_reason_needs_access
-        else -> null
+/** One folder: what it holds in plain words, where it is, and whether it can be tracked. */
+@Composable
+private fun FolderRow(
+    emulatorId: String,
+    row: SetupRow,
+    onToggle: (String, ua.jenchen.saveshelf.core.model.SaveCandidate) -> Unit,
+    onGrantFolder: (String) -> Unit,
+) {
+    val usable = row.method != null
+    Row(
+        Modifier.fillMaxWidth().clickable(enabled = usable) { onToggle(emulatorId, row.candidate) }.padding(horizontal = 8.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Checkbox(checked = row.selected, onCheckedChange = { onToggle(emulatorId, row.candidate) }, enabled = usable)
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(row.candidate.kind.label()),
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (usable) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            val where = row.candidate.volume?.let { stringResource(R.string.setup_sd_card) + " · " }.orEmpty() + row.candidate.shortPath()
+            Text(where, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+            val (status, good) = when {
+                usable && row.savesFound > 0 -> stringResource(R.string.setup_found, row.savesFound) to true
+                usable -> stringResource(R.string.setup_empty) to true
+                row.needsSafGrant -> stringResource(R.string.setup_needs_access) to false
+                else -> stringResource(R.string.setup_missing) to false
+            }
+            Text(
+                status,
+                style = MaterialTheme.typography.labelMedium,
+                color = if (good) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (row.needsSafGrant) {
+                TextButton(onClick = { onGrantFolder(row.candidate.path) }) { Text(stringResource(R.string.setup_grant_folder)) }
+            }
+        }
     }
 }
 
-private fun AccessMethod.label() = when (this) {
-    AccessMethod.SAF -> "SAF"
-    AccessMethod.ALL_FILES -> "All files"
-    AccessMethod.SHIZUKU -> "Shizuku"
+private fun SaveKind.label(): Int = when (this) {
+    SaveKind.BATTERY -> R.string.setup_kind_name_battery
+    SaveKind.MEMORY_CARD -> R.string.setup_kind_name_memory_card
+    SaveKind.FOLDER -> R.string.setup_kind_name_folder
+    SaveKind.STATE -> R.string.setup_kind_name_state
 }
 
-/** "/PSP/SAVEDATA" on internal storage, "SD 7DFF-AB72: /Games /PSP /PSP/SAVEDATA" on a card. */
-internal fun SaveCandidate.displayPath(): String = (volume?.let { "SD $it: " } ?: "") + "/" + path

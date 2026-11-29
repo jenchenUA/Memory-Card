@@ -116,7 +116,17 @@ setup_grant|Permite
 setup_no_emulators|Nu s-a găsit niciun emulator acceptat. Instalează RetroArch, PPSSPP, Dolphin… și atinge „Reîmprospătează”.
 setup_found|Găsite: %1$d
 setup_empty|Dosarul există, dar nu are încă salvări
-setup_unreachable|Inaccesibil
+setup_card_selected|Salvări alese: %1$d
+setup_card_nothing|Încă nu s-au găsit salvări. Joacă ca emulatorul să le creeze sau adaugă-i folderul mai jos.
+setup_other_show|Alte locuri (%1$d)
+setup_other_hide|Ascunde alte locuri
+setup_sd_card|Card SD
+setup_needs_access|E nevoie de acces la folder
+setup_missing|Acest folder nu există pe acest dispozitiv
+setup_kind_name_battery|Fișiere de salvare
+setup_kind_name_memory_card|Carduri de memorie
+setup_kind_name_folder|Foldere de salvări ale jocurilor
+setup_kind_name_state|Save states
 setup_grant_folder|Permite accesul la dosar
 setup_add_folder|Adaugă manual un dosar
 setup_kind_title|Ce se află în /%1$s?
@@ -125,9 +135,6 @@ setup_kind_memory_card|Carduri de memorie (.mcd, .gci, .ps2…)
 setup_kind_folder|Dosare de jocuri (PSP SAVEDATA, titluri Wii…)
 setup_cancel|Anulează
 setup_states_hint|Save states depind de versiunea emulatorului, așa că nu sunt urmărite implicit.
-setup_via|prin %1$s
-setup_reason_missing|nu există dosar
-setup_reason_needs_access|necesită acces
 setup_msg_grant_failed|Accesul nu a putut fi păstrat: %1$s
 setup_msg_pick_storage|Alege un dosar din memoria internă sau de pe cardul SD
 setup_msg_added_unreadable|Dosarul a fost adăugat, dar nu a putut fi citit

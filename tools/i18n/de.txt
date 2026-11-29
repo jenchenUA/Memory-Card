@@ -116,7 +116,17 @@ setup_grant|Erlauben
 setup_no_emulators|Kein unterstützter Emulator gefunden. Installiere RetroArch, PPSSPP, Dolphin… und tippe auf „Aktualisieren“.
 setup_found|Gefunden: %1$d
 setup_empty|Der Ordner existiert, hat aber noch keine Spielstände
-setup_unreachable|Nicht erreichbar
+setup_card_selected|Ausgewählte Spielstände: %1$d
+setup_card_nothing|Noch keine Spielstände gefunden. Spiele etwas, damit der Emulator sie anlegt, oder füge seinen Ordner unten hinzu.
+setup_other_show|Weitere Orte (%1$d)
+setup_other_hide|Weitere Orte ausblenden
+setup_sd_card|SD-Karte
+setup_needs_access|Zugriff auf den Ordner nötig
+setup_missing|Diesen Ordner gibt es auf diesem Gerät nicht
+setup_kind_name_battery|Spielstanddateien
+setup_kind_name_memory_card|Memory Cards
+setup_kind_name_folder|Spielstand-Ordner der Spiele
+setup_kind_name_state|Save States
 setup_grant_folder|Ordnerzugriff erlauben
 setup_add_folder|Ordner manuell hinzufügen
 setup_kind_title|Was liegt in /%1$s?
@@ -125,9 +135,6 @@ setup_kind_memory_card|Memory Cards (.mcd, .gci, .ps2…)
 setup_kind_folder|Spielordner (PSP SAVEDATA, Wii-Titel…)
 setup_cancel|Abbrechen
 setup_states_hint|Save States hängen von der Emulator-Version ab und werden daher standardmäßig nicht verfolgt.
-setup_via|über %1$s
-setup_reason_missing|kein Ordner
-setup_reason_needs_access|Zugriff nötig
 setup_msg_grant_failed|Zugriff konnte nicht gespeichert werden: %1$s
 setup_msg_pick_storage|Wähle einen Ordner im internen Speicher oder auf der SD-Karte
 setup_msg_added_unreadable|Der Ordner wurde hinzugefügt, konnte aber nicht gelesen werden

@@ -116,7 +116,17 @@ setup_grant|Дазволіць
 setup_no_emulators|Не знойдзена ніводнага падтрымліванага эмулятара. Усталюйце RetroArch, PPSSPP, Dolphin… і націсніце «Абнавіць».
 setup_found|Знойдзена: %1$d
 setup_empty|Папка ёсць, захаванняў пакуль няма
-setup_unreachable|Недаступна
+setup_card_selected|Выбрана захаванняў: %1$d
+setup_card_nothing|Захаванняў пакуль не знойдзена. Пагуляй, каб эмулятар іх стварыў, або дадай яго тэчку ніжэй.
+setup_other_show|Іншыя месцы (%1$d)
+setup_other_hide|Схаваць іншыя месцы
+setup_sd_card|SD-карта
+setup_needs_access|Патрэбны доступ да тэчкі
+setup_missing|Такой тэчкі на гэтай прыладзе няма
+setup_kind_name_battery|Файлы захаванняў
+setup_kind_name_memory_card|Карты памяці
+setup_kind_name_folder|Тэчкі захаванняў гульняў
+setup_kind_name_state|Save states
 setup_grant_folder|Дазволіць доступ да папкі
 setup_add_folder|Дадаць папку ўручную
 setup_kind_title|Што ляжыць у /%1$s?
@@ -125,9 +135,6 @@ setup_kind_memory_card|Карты памяці (.mcd, .gci, .ps2…)
 setup_kind_folder|Папкі гульняў (PSP SAVEDATA, Wii title…)
 setup_cancel|Скасаваць
 setup_states_hint|Save states залежаць ад версіі эмулятара — па змаўчанні не адсочваем.
-setup_via|праз %1$s
-setup_reason_missing|папкі няма
-setup_reason_needs_access|патрэбны доступ
 setup_msg_grant_failed|Не ўдалося захаваць доступ: %1$s
 setup_msg_pick_storage|Выберыце папку ва ўнутранай памяці або на SD-карце
 setup_msg_added_unreadable|Папку дададзена, але прачытаць яе не ўдалося

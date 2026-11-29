@@ -9,7 +9,17 @@
     <string name="setup_no_emulators">No supported emulator found. Install RetroArch, PPSSPP, Dolphin… and tap “Refresh”.</string>
     <string name="setup_found">Found: %1$d</string>
     <string name="setup_empty">The folder exists but has no saves yet</string>
-    <string name="setup_unreachable">Not reachable</string>
+    <string name="setup_card_selected">Selected saves: %1$d</string>
+    <string name="setup_card_nothing">No saves found yet. Play a game so the emulator creates them, or add its folder below.</string>
+    <string name="setup_other_show">Other places (%1$d)</string>
+    <string name="setup_other_hide">Hide other places</string>
+    <string name="setup_sd_card">SD card</string>
+    <string name="setup_needs_access">Needs access to the folder</string>
+    <string name="setup_missing">No such folder on this device</string>
+    <string name="setup_kind_name_battery">Save files</string>
+    <string name="setup_kind_name_memory_card">Memory cards</string>
+    <string name="setup_kind_name_folder">Game save folders</string>
+    <string name="setup_kind_name_state">Save states</string>
     <string name="setup_grant_folder">Grant folder access</string>
     <string name="setup_add_folder">Add a folder manually</string>
     <string name="setup_kind_title">What is in /%1$s?</string>
@@ -19,9 +29,6 @@
     <string name="setup_kind_state" translatable="false">Save states</string>
     <string name="setup_cancel">Cancel</string>
     <string name="setup_states_hint">Save states depend on the emulator version, so they are not tracked by default.</string>
-    <string name="setup_via">via %1$s</string>
-    <string name="setup_reason_missing">no folder</string>
-    <string name="setup_reason_needs_access">needs access</string>
     <string name="setup_msg_grant_failed">Could not keep the access: %1$s</string>
     <string name="setup_msg_pick_storage">Choose a folder in internal storage or on the SD card</string>
     <string name="setup_msg_added_unreadable">The folder was added, but it could not be read</string>

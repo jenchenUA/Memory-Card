@@ -116,7 +116,17 @@ setup_grant|Povolit
 setup_no_emulators|Nebyl nalezen žádný podporovaný emulátor. Nainstalujte RetroArch, PPSSPP, Dolphin… a klepněte na „Obnovit“.
 setup_found|Nalezeno: %1$d
 setup_empty|Složka existuje, ale zatím v ní nejsou uložené hry
-setup_unreachable|Nedostupné
+setup_card_selected|Vybrané pozice: %1$d
+setup_card_nothing|Zatím nebyly nalezeny žádné uložené pozice. Zahraj si, aby je emulátor vytvořil, nebo přidej jeho složku níže.
+setup_other_show|Další místa (%1$d)
+setup_other_hide|Skrýt další místa
+setup_sd_card|SD karta
+setup_needs_access|Je potřeba přístup ke složce
+setup_missing|Tato složka na tomto zařízení není
+setup_kind_name_battery|Soubory uložených pozic
+setup_kind_name_memory_card|Paměťové karty
+setup_kind_name_folder|Složky uložených pozic her
+setup_kind_name_state|Save states
 setup_grant_folder|Povolit přístup ke složce
 setup_add_folder|Přidat složku ručně
 setup_kind_title|Co je v /%1$s?
@@ -125,9 +135,6 @@ setup_kind_memory_card|Paměťové karty (.mcd, .gci, .ps2…)
 setup_kind_folder|Složky her (PSP SAVEDATA, tituly Wii…)
 setup_cancel|Zrušit
 setup_states_hint|Save states závisí na verzi emulátoru, proto se ve výchozím nastavení nesledují.
-setup_via|přes %1$s
-setup_reason_missing|složka chybí
-setup_reason_needs_access|je potřeba přístup
 setup_msg_grant_failed|Přístup se nepodařilo zachovat: %1$s
 setup_msg_pick_storage|Vyberte složku ve vnitřním úložišti nebo na SD kartě
 setup_msg_added_unreadable|Složka byla přidána, ale nepodařilo se ji přečíst

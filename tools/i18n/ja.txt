@@ -116,7 +116,17 @@ setup_grant|許可
 setup_no_emulators|対応するエミュレータが見つかりません。RetroArch、PPSSPP、Dolphin… をインストールして「更新」をタップしてください。
 setup_found|検出：%1$d
 setup_empty|フォルダはありますが、まだセーブがありません
-setup_unreachable|アクセスできません
+setup_card_selected|選択したセーブ: %1$d
+setup_card_nothing|まだセーブが見つかりません。エミュレーターがセーブを作るようにプレイするか、下でフォルダーを追加してください。
+setup_other_show|その他の場所 (%1$d)
+setup_other_hide|その他の場所を隠す
+setup_sd_card|SD カード
+setup_needs_access|フォルダーへのアクセスが必要
+setup_missing|このフォルダーはこの端末にありません
+setup_kind_name_battery|セーブファイル
+setup_kind_name_memory_card|メモリーカード
+setup_kind_name_folder|ゲームのセーブフォルダー
+setup_kind_name_state|ステートセーブ
 setup_grant_folder|フォルダへのアクセスを許可
 setup_add_folder|フォルダを手動で追加
 setup_kind_title|/%1$s には何がありますか？
@@ -125,9 +135,6 @@ setup_kind_memory_card|メモリーカード（.mcd、.gci、.ps2…）
 setup_kind_folder|ゲームフォルダ（PSP SAVEDATA、Wii タイトル…）
 setup_cancel|キャンセル
 setup_states_hint|ステートセーブはエミュレータのバージョンに依存するため、既定では追跡しません。
-setup_via|%1$s 経由
-setup_reason_missing|フォルダなし
-setup_reason_needs_access|アクセスが必要
 setup_msg_grant_failed|アクセス権を保存できませんでした：%1$s
 setup_msg_pick_storage|内部ストレージまたは SD カードのフォルダを選んでください
 setup_msg_added_unreadable|フォルダを追加しましたが、読み取れませんでした

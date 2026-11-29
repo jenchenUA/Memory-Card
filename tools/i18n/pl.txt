@@ -116,7 +116,17 @@ setup_grant|Zezwól
 setup_no_emulators|Nie znaleziono obsługiwanego emulatora. Zainstaluj RetroArch, PPSSPP, Dolphin… i dotknij „Odśwież”.
 setup_found|Znaleziono: %1$d
 setup_empty|Folder istnieje, ale nie ma jeszcze zapisów
-setup_unreachable|Niedostępny
+setup_card_selected|Wybrane zapisy: %1$d
+setup_card_nothing|Nie znaleziono jeszcze zapisów. Zagraj, żeby emulator je utworzył, albo dodaj jego folder poniżej.
+setup_other_show|Inne miejsca (%1$d)
+setup_other_hide|Ukryj inne miejsca
+setup_sd_card|Karta SD
+setup_needs_access|Potrzebny dostęp do folderu
+setup_missing|Takiego folderu nie ma na tym urządzeniu
+setup_kind_name_battery|Pliki zapisów
+setup_kind_name_memory_card|Karty pamięci
+setup_kind_name_folder|Foldery zapisów gier
+setup_kind_name_state|Save states
 setup_grant_folder|Zezwól na dostęp do folderu
 setup_add_folder|Dodaj folder ręcznie
 setup_kind_title|Co jest w /%1$s?
@@ -125,9 +135,6 @@ setup_kind_memory_card|Karty pamięci (.mcd, .gci, .ps2…)
 setup_kind_folder|Foldery gier (PSP SAVEDATA, tytuły Wii…)
 setup_cancel|Anuluj
 setup_states_hint|Save states zależą od wersji emulatora, więc domyślnie nie są śledzone.
-setup_via|przez %1$s
-setup_reason_missing|brak folderu
-setup_reason_needs_access|potrzebny dostęp
 setup_msg_grant_failed|Nie udało się zachować dostępu: %1$s
 setup_msg_pick_storage|Wybierz folder w pamięci wewnętrznej lub na karcie SD
 setup_msg_added_unreadable|Folder dodano, ale nie udało się go odczytać

@@ -116,7 +116,17 @@ setup_grant|Permitir
 setup_no_emulators|Nenhum emulador compatível encontrado. Instale RetroArch, PPSSPP, Dolphin… e toque em “Atualizar”.
 setup_found|Encontrados: %1$d
 setup_empty|A pasta existe, mas ainda não tem saves
-setup_unreachable|Inacessível
+setup_card_selected|Saves escolhidos: %1$d
+setup_card_nothing|Ainda não foram encontrados saves. Joga para o emulador os criar, ou adiciona a pasta dele abaixo.
+setup_other_show|Outros locais (%1$d)
+setup_other_hide|Ocultar outros locais
+setup_sd_card|Cartão SD
+setup_needs_access|É preciso acesso à pasta
+setup_missing|Esta pasta não existe neste dispositivo
+setup_kind_name_battery|Ficheiros de save
+setup_kind_name_memory_card|Cartões de memória
+setup_kind_name_folder|Pastas de saves dos jogos
+setup_kind_name_state|Save states
 setup_grant_folder|Permitir acesso à pasta
 setup_add_folder|Adicionar uma pasta manualmente
 setup_kind_title|O que há em /%1$s?
@@ -125,9 +135,6 @@ setup_kind_memory_card|Cartões de memória (.mcd, .gci, .ps2…)
 setup_kind_folder|Pastas de jogos (PSP SAVEDATA, títulos de Wii…)
 setup_cancel|Cancelar
 setup_states_hint|Save states dependem da versão do emulador, por isso não são acompanhados por padrão.
-setup_via|via %1$s
-setup_reason_missing|sem pasta
-setup_reason_needs_access|precisa de acesso
 setup_msg_grant_failed|Não foi possível manter o acesso: %1$s
 setup_msg_pick_storage|Escolha uma pasta no armazenamento interno ou no cartão SD
 setup_msg_added_unreadable|A pasta foi adicionada, mas não foi possível lê-la

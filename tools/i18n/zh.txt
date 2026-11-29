@@ -116,7 +116,17 @@ setup_grant|授予
 setup_no_emulators|未找到受支持的模拟器。请安装 RetroArch、PPSSPP、Dolphin… 后点按“刷新”。
 setup_found|找到：%1$d
 setup_empty|文件夹存在，但还没有存档
-setup_unreachable|无法访问
+setup_card_selected|已选存档：%1$d
+setup_card_nothing|尚未找到存档。玩一会儿让模拟器创建存档，或在下方添加它的文件夹。
+setup_other_show|其他位置（%1$d）
+setup_other_hide|隐藏其他位置
+setup_sd_card|SD 卡
+setup_needs_access|需要文件夹访问权限
+setup_missing|此设备上没有这个文件夹
+setup_kind_name_battery|存档文件
+setup_kind_name_memory_card|记忆卡
+setup_kind_name_folder|游戏存档文件夹
+setup_kind_name_state|即时存档
 setup_grant_folder|授予文件夹访问权限
 setup_add_folder|手动添加文件夹
 setup_kind_title|/%1$s 中是什么？
@@ -125,9 +135,6 @@ setup_kind_memory_card|记忆卡（.mcd、.gci、.ps2…）
 setup_kind_folder|游戏文件夹（PSP SAVEDATA、Wii 游戏…）
 setup_cancel|取消
 setup_states_hint|即时存档取决于模拟器版本，因此默认不跟踪。
-setup_via|通过 %1$s
-setup_reason_missing|没有文件夹
-setup_reason_needs_access|需要访问权限
 setup_msg_grant_failed|无法保留访问权限：%1$s
 setup_msg_pick_storage|请选择内部存储或 SD 卡中的文件夹
 setup_msg_added_unreadable|已添加文件夹，但无法读取

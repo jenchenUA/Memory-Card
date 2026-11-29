@@ -116,7 +116,17 @@ setup_grant|Autoriser
 setup_no_emulators|Aucun émulateur pris en charge trouvé. Installez RetroArch, PPSSPP, Dolphin… et touchez « Actualiser ».
 setup_found|Trouvées : %1$d
 setup_empty|Le dossier existe mais ne contient pas encore de sauvegardes
-setup_unreachable|Inaccessible
+setup_card_selected|Sauvegardes choisies : %1$d
+setup_card_nothing|Aucune sauvegarde trouvée pour l’instant. Joue un peu pour que l’émulateur les crée, ou ajoute son dossier ci-dessous.
+setup_other_show|Autres emplacements (%1$d)
+setup_other_hide|Masquer les autres emplacements
+setup_sd_card|Carte SD
+setup_needs_access|Accès au dossier nécessaire
+setup_missing|Ce dossier n’existe pas sur cet appareil
+setup_kind_name_battery|Fichiers de sauvegarde
+setup_kind_name_memory_card|Cartes mémoire
+setup_kind_name_folder|Dossiers de sauvegarde des jeux
+setup_kind_name_state|Save states
 setup_grant_folder|Autoriser l'accès au dossier
 setup_add_folder|Ajouter un dossier manuellement
 setup_kind_title|Que contient /%1$s ?
@@ -125,9 +135,6 @@ setup_kind_memory_card|Cartes mémoire (.mcd, .gci, .ps2…)
 setup_kind_folder|Dossiers de jeux (PSP SAVEDATA, titres Wii…)
 setup_cancel|Annuler
 setup_states_hint|Les save states dépendent de la version de l'émulateur ; ils ne sont donc pas suivis par défaut.
-setup_via|via %1$s
-setup_reason_missing|pas de dossier
-setup_reason_needs_access|accès requis
 setup_msg_grant_failed|Impossible de conserver l'accès : %1$s
 setup_msg_pick_storage|Choisissez un dossier dans la mémoire interne ou sur la carte SD
 setup_msg_added_unreadable|Le dossier a été ajouté, mais il n'a pas pu être lu
