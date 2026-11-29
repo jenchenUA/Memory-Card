@@ -25,19 +25,18 @@ _Working name of the project: SaveShelf (repository history, `applicationId` `ua
 | PPSSPP | PSP | `SAVEDATA` game folders | ✅ tested |
 | Dolphin | GameCube, Wii | GameCube `.gci` saves, Wii title folders | ✅ tested |
 | DuckStation | PS1 | memory cards, one tile per game | ⏸ off in releases for now, see below |
-| NetherSX2 / AetherSX2 | PS2 | memory cards | 🧪 in testing |
+| NetherSX2 / AetherSX2 | PS2 | memory cards, one tile per game | 🧪 in testing |
+| ARMSX2 | PS2 | the same memory cards, shared with NetherSX2 | 🧪 in testing |
 | Citra / Citra MMJ / Lime3DS | 3DS | game save folders (`title/00040000/<title ID>`), named from the game's extra data | 🧪 in testing |
 | Azahar | 3DS | the same save folders, shared with Citra; also a user folder such as `Games/3DS` | 🧪 in testing |
 | melonDS | DS | battery saves, also from the ROM folder (only `.sav`/`.dsv`, never ROMs) | 🧪 in testing |
 | WatermelonDS | DS | battery saves, shared with melonDS | 🧪 in testing |
 
-DuckStation on Android 11+ creates its files readable by itself only, so no other app can open them, even with "All files access" (checked on the AYN Odin3); So release builds leave DuckStation out for now; debug builds still offer it, list its files and say why they can’t be read.
+DuckStation on Android 11+ creates its files readable by itself only, so no other app can open them, even with "All files access" (checked on the AYN Odin3), so release builds leave DuckStation out for now; debug builds still offer it, list its files and say why they can’t be read.
 
-Sync with RetroArch, DuckStation, NetherSX2 / AetherSX2, Citra / Lime3DS / Azahar, melonDS and WatermelonDS is still being tested: it should work, but expect rough edges and keep your own backups for now.
+Sync with RetroArch, DuckStation, NetherSX2 / AetherSX2, ARMSX2, Citra / Lime3DS / Azahar, melonDS and WatermelonDS is still being tested: it should work, but expect rough edges and keep your own backups for now.
 
-Azahar continues Citra and writes the same save files, so a 3DS save syncs between them too.
-
-WatermelonDS is a melonDS fork with the same save files, so a DS save syncs between the two on different devices. When both read the same ROM folder, it belongs to one of them only, so no save is synced twice.
+Some emulators write the same save files: Citra and Azahar (3DS), melonDS and WatermelonDS (DS), NetherSX2 / AetherSX2 and ARMSX2 (PS2). Each pair syncs as one save per game, so a save made in one on a phone continues in the other on a handheld. On each device one of them syncs (the folder wizard keeps to that), and a ROM folder two emulators share belongs to one of them only, so no save is synced twice.
 
 Tested on AYN Odin3, AYN Thor and the Android emulator (Android 13 and newer). Save states are not synced by default: they depend on the emulator version.
 
@@ -106,4 +105,4 @@ GitHub Actions ([release.yml](.github/workflows/release.yml)) builds, signs and 
 
 ## Status
 
-Version 0.8 completes the first phase (MVP): local library, Google Drive sync, conflicts, backups, deletion, covers, handheld UI. Next: automatic sync in the background, a full conflict comparison screen, "keep both", version history; later Shizuku for `Android/data`, client-side encryption and other storage providers.
+Version 0.8 completed the first phase (MVP): local library, Google Drive sync, conflicts, backups, deletion, covers, handheld UI. Version 0.9 adds automatic sync (when the app opens, after an emulator closes, on a schedule), conflicts settled by the saves' own dates, one tile per game on PS1/PS2 memory cards, Citra MMJ, Azahar, WatermelonDS and ARMSX2, emulators that share saves, and game names and covers for 3DS and DS. Next: a full conflict comparison screen, "keep both", version history; later Shizuku for `Android/data`, client-side encryption and other storage providers.
