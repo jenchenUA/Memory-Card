@@ -146,4 +146,39 @@ class SyncEngineTest {
         assertEquals(1, report.count(Outcome.SKIPPED_BUSY))
         assertEquals(10_000L, currentTime) // one window for the whole batch, not one per save
     }
+
+    @Test
+    fun `a conflict where this device has the newer save is settled by Upload`() = runTest {
+        a.write(srm, "a1", modified = 100); a.push(); b.pull()
+        b.write(srm, "b2", modified = 1_000); b.push()
+        a.write(srm, "a2", modified = 2_000)
+
+        val r = a.push().results.single()
+        assertEquals(Outcome.RESOLVED, r.outcome)
+        assertEquals(RESOLVED_BY_DATE, r.message)
+        b.pull()
+        assertEquals("a2", b.read(srm))
+    }
+
+    @Test
+    fun `a conflict where the cloud has the newer save waits for Download, which takes it with a backup`() = runTest {
+        a.write(srm, "a1", modified = 100); a.push(); b.pull()
+        a.write(srm, "a2", modified = 3_000); a.push()
+        b.write(srm, "b2", modified = 1_000)
+
+        assertEquals(Outcome.SKIPPED_CONFLICT, b.push().results.single().outcome) // Upload never takes the cloud side
+        assertEquals("b2", b.read(srm))
+        assertEquals(Outcome.RESOLVED, b.pull().results.single().outcome)
+        assertEquals("a2", b.read(srm))
+        assertTrue(b.backups.all.any { it.second.bytes.toString(Charsets.UTF_8) == "b2" })
+    }
+
+    @Test
+    fun `equal or unknown dates leave the conflict to the user`() = runTest {
+        a.write(srm, "a1", modified = 100); a.push(); b.pull()
+        a.write(srm, "a2", modified = 500); a.push()
+        b.write(srm, "b2", modified = 500)
+        assertEquals(Outcome.SKIPPED_CONFLICT, b.pull().results.single().outcome)
+        assertEquals(Outcome.SKIPPED_CONFLICT, b.push().results.single().outcome)
+    }
 }

@@ -45,6 +45,9 @@ data class SyncItem(
         }
 }
 
+/** [ItemResult.message] of a conflict the newer save's date settled automatically. */
+const val RESOLVED_BY_DATE = "resolved by date"
+
 enum class Outcome { UPLOADED, DOWNLOADED, MARKED_SYNCED, RESOLVED, DELETED, SKIPPED_CONFLICT, SKIPPED_BUSY, SKIPPED_NO_TARGET, FAILED }
 
 data class ItemResult(val saveId: String, val outcome: Outcome, val message: String? = null)
@@ -139,7 +142,8 @@ class SyncEngine(
                 if (item.saveId in busy) ItemResult(item.saveId, Outcome.SKIPPED_BUSY, "The file is changing, try again later")
                 else attempt(item) { upload(item.unit!!, item.remote, a.parents, stableChecked = true) }
             is SyncAction.InSync -> attempt(item) { markSynced(item.saveId, a.head) }
-            is SyncAction.Conflict -> ItemResult(item.saveId, Outcome.SKIPPED_CONFLICT)
+            // Upload settles a conflict only when this device has the newer save; Download does the reverse.
+            is SyncAction.Conflict -> resolveByDate(item, wantLocal = true) ?: ItemResult(item.saveId, Outcome.SKIPPED_CONFLICT)
             else -> null
         }
 
@@ -166,7 +170,7 @@ class SyncEngine(
                 if (item.saveId in busy) ItemResult(item.saveId, Outcome.SKIPPED_BUSY, "The file is changing, try again later")
                 else attempt(item) { download(item, a.head, stableChecked = true) }
             is SyncAction.InSync -> attempt(item) { markSynced(item.saveId, a.head) }
-            is SyncAction.Conflict -> ItemResult(item.saveId, Outcome.SKIPPED_CONFLICT)
+            is SyncAction.Conflict -> resolveByDate(item, wantLocal = false) ?: ItemResult(item.saveId, Outcome.SKIPPED_CONFLICT)
             else -> null
         }
 
@@ -184,6 +188,54 @@ class SyncEngine(
     /** Resolves a conflict on one save so the cloud ends up with a single head. */
     suspend fun resolve(saveId: String, choice: ConflictChoice): ItemResult {
         val item = plan().firstOrNull { it.saveId == saveId } ?: return ItemResult(saveId, Outcome.FAILED, "Save not found")
+        return resolveItem(item, choice)
+    }
+
+    /**
+     * The newer save wins a conflict (by the saves' own dates; for memory cards game by game). Only
+     * the side [wantLocal] asks for is applied here, so Upload never writes local files. Null when the
+     * dates do not settle it: the conflict then waits for the user.
+     */
+    private suspend fun resolveByDate(item: SyncItem, wantLocal: Boolean): ItemResult? {
+        val unit = item.unit ?: return null
+        val heads = (item.action as? SyncAction.Conflict)?.heads ?: return null
+        val winner = try {
+            val card = unit.card
+            if (card != null && card.formatted) {
+                val head = heads.singleOrNull() ?: return null
+                val cloudCard = cloudCardOf(item, head) ?: return null
+                when (NewerSide.ofCards(card.saves, cloudCard.saves)) {
+                    NewerSide.Side.LOCAL -> NewerSide.Winner.Local
+                    NewerSide.Side.CLOUD -> NewerSide.Winner.Cloud(head)
+                    null -> null
+                }
+            } else {
+                NewerSide.ofFiles(unit.savedAt(), heads)
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null // offline, damaged blob…: leave it to the user
+        } ?: return null
+        val choice = when (winner) {
+            NewerSide.Winner.Local -> if (wantLocal) ConflictChoice.KeepLocal else return null
+            is NewerSide.Winner.Cloud -> if (!wantLocal) ConflictChoice.KeepCloud(winner.head.versionId) else return null
+        }
+        val result = resolveItem(item, choice)
+        return if (result.outcome == Outcome.RESOLVED) result.copy(message = RESOLVED_BY_DATE) else result
+    }
+
+    /** The games on the cloud copy of a memory card: the blob, verified, then read like a local card. */
+    private suspend fun cloudCardOf(item: SyncItem, head: VersionMeta): ua.jenchen.saveshelf.core.model.CardContents? {
+        val meta = item.remote?.meta ?: return null
+        if (meta.isFolder) return null
+        val bytes = cloud.download(meta.saveId, head.versionId).use { it.readBytes() }
+        if (PackedSave(bytes, head.contentHash, false).blobSha256 != head.blobSha256) return null
+        return ua.jenchen.saveshelf.data.saves.identify.Ps2MemoryCard.read(bytes)?.takeIf { it.formatted }
+    }
+
+    private suspend fun resolveItem(item: SyncItem, choice: ConflictChoice): ItemResult {
+        val saveId = item.saveId
         val heads = VersionGraph(item.remote?.versions.orEmpty()).heads
         val result = attempt(item) {
             when (choice) {
@@ -396,6 +448,7 @@ class SyncEngine(
             sizeBytes = packed.bytes.size.toLong(),
             deviceId = device.deviceId(),
             createdAt = clock.millis(),
+            savedAt = unit.savedAt(),
         )
         cloud.upload(version, ByteArrayInputStream(packed.bytes))
         index.recordVersions(parents + version)

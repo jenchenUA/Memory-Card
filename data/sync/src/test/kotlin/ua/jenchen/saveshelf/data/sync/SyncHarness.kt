@@ -51,7 +51,7 @@ class Device(val name: String, val cloud: FakeCloudProvider, clock: TestClock) {
         { "$name-${++nextId}" }, { name },
     )
 
-    fun write(path: String, text: String) = fs.addFile(path, text)
+    fun write(path: String, text: String, modified: Long = 0) = fs.addFile(path, text, lastModified = modified)
 
     fun read(path: String): String? = fs.read(path)?.toString(Charsets.UTF_8)
 
