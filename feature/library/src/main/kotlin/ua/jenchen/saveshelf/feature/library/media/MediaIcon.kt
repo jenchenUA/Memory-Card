@@ -61,6 +61,7 @@ fun MediaIcon(kind: MediaKind, title: String, seed: String, modifier: Modifier =
             MediaKind.JEWEL_CASE -> jewelCase(l)
             MediaKind.DVD_CASE -> keepCase(Color(0xFF16171C), Color(0xFF2A2C33), l)
             MediaKind.DVD_CASE_WHITE -> keepCase(Color(0xFFE9ECF1), Color(0xFFC9CED6), l)
+            MediaKind.DVD_CASE_BLUE -> keepCase(Color(0xFF1E9BD7), Color(0xFF137AB0), l)
             MediaKind.MINI_DISC -> miniDisc(l)
             MediaKind.UMD -> umd(l)
             MediaKind.GENERIC -> generic(l)

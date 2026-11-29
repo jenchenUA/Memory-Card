@@ -6,6 +6,7 @@ import ua.jenchen.saveshelf.core.files.FileAccess
 import ua.jenchen.saveshelf.core.files.FileRef
 import ua.jenchen.saveshelf.core.files.replaceDir
 import ua.jenchen.saveshelf.core.files.replaceFile
+import ua.jenchen.saveshelf.data.saves.FolderView
 import ua.jenchen.saveshelf.data.saves.hash.ContentHasher
 import ua.jenchen.saveshelf.data.saves.hash.DeterministicZip
 import java.io.ByteArrayInputStream
@@ -27,13 +28,15 @@ class PackedSave(val bytes: ByteArray, val contentHash: String, val isFolder: Bo
  */
 class SavePackager(private val folderDepth: Int = 8) {
 
-    suspend fun pack(access: FileAccess, ref: FileRef, isFolder: Boolean): PackedSave {
+    /** [view]: which files of a folder belong to the save, and under which cloud paths (see FolderView). */
+    suspend fun pack(access: FileAccess, ref: FileRef, isFolder: Boolean, view: FolderView = FolderView.Identity): PackedSave {
         if (!isFolder) {
             val bytes = access.openRead(ref).use { it.readBytes() }
             return PackedSave(bytes, ContentHasher.sha256(bytes), isFolder = false)
         }
         val files = access.walk(ref, folderDepth).filter { !it.isDirectory }.toList()
-        val contents = files.associate { it.relativePath to access.openRead(it.ref).use { s -> s.readBytes() } }
+        val contents = files.mapNotNull { f -> view.toCloud(f.relativePath)?.let { it to f } }
+            .associate { (cloudPath, f) -> cloudPath to access.openRead(f.ref).use { s -> s.readBytes() } }
         val out = ByteArrayOutputStream()
         DeterministicZip.write(contents.map { (path, bytes) -> DeterministicZip.Entry(path) { ByteArrayInputStream(bytes) } }, out)
         return PackedSave(out.toByteArray(), treeHash(contents), isFolder = true)
@@ -43,10 +46,18 @@ class SavePackager(private val folderDepth: Int = 8) {
     fun contentHashOf(bytes: ByteArray, isFolder: Boolean): String =
         if (isFolder) treeHash(unzip(bytes)) else ContentHasher.sha256(bytes)
 
-    /** Writes [packed] as [name] inside [parent], replacing the existing file/folder atomically. */
-    suspend fun unpack(access: FileAccess, parent: FileRef, name: String, packed: PackedSave): FileRef {
+    /**
+     * Writes [packed] as [name] inside [parent], replacing the existing file/folder atomically. With a
+     * [view], cloud paths go to their local places, and the folder's files outside the view (another
+     * Cemu account's) are carried over unchanged.
+     */
+    suspend fun unpack(access: FileAccess, parent: FileRef, name: String, packed: PackedSave, view: FolderView = FolderView.Identity): FileRef {
         if (!packed.isFolder) return access.replaceFile(parent, name) { it.write(packed.bytes) }
-        val entries = unzip(packed.bytes)
+        val kept = if (view === FolderView.Identity) emptyMap() else access.child(parent, name)?.takeIf { it.isDirectory }?.let { old ->
+            access.walk(old.ref, folderDepth).filter { !it.isDirectory && view.toCloud(it.relativePath) == null }.toList()
+                .associate { it.relativePath to access.openRead(it.ref).use { s -> s.readBytes() } }
+        }.orEmpty()
+        val entries = unzip(packed.bytes).mapKeys { (cloudPath, _) -> view.toLocal(cloudPath) } + kept
         return access.replaceDir(parent, name) { tmp ->
             val dirs = HashMap<String, FileRef>().apply { put("", tmp) }
             suspend fun dirFor(path: String): FileRef = dirs[path] ?: run {
@@ -59,6 +70,12 @@ class SavePackager(private val folderDepth: Int = 8) {
                 access.openWrite(file).use { it.write(bytes) }
             }
         }
+    }
+
+    /** Deletes a folder save: the whole folder, or with a [view] only its files (others stay). */
+    suspend fun delete(access: FileAccess, ref: FileRef, view: FolderView = FolderView.Identity) {
+        if (view === FolderView.Identity) return access.delete(ref)
+        access.walk(ref, folderDepth).filter { !it.isDirectory && view.toCloud(it.relativePath) != null }.toList().forEach { access.delete(it.ref) }
     }
 
     private fun treeHash(contents: Map<String, ByteArray>): String =

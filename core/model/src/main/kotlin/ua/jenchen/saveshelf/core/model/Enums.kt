@@ -16,6 +16,7 @@ enum class ConsoleId {
     @SerialName("n3ds") N3DS,
     @SerialName("gamecube") GAMECUBE,
     @SerialName("wii") WII,
+    @SerialName("wiiu") WIIU,
     @SerialName("switch") SWITCH,
     @SerialName("ps1") PS1,
     @SerialName("ps2") PS2,

@@ -26,6 +26,8 @@ enum class MediaKind(val aspect: Float) {
     MINI_DISC(1.0f),
     /** White DVD keep case (Wii). */
     DVD_CASE_WHITE(0.72f),
+    /** Blue keep case (Wii U). */
+    DVD_CASE_BLUE(0.72f),
     /** UMD: disc in a shell with a rounded top (PSP). */
     UMD(0.92f),
     /** No known medium: a neutral data block. */
@@ -44,6 +46,7 @@ fun ConsoleId.media(): MediaKind = when (this) {
     ConsoleId.PS2 -> MediaKind.DVD_CASE
     ConsoleId.GAMECUBE -> MediaKind.MINI_DISC
     ConsoleId.WII -> MediaKind.DVD_CASE_WHITE
+    ConsoleId.WIIU -> MediaKind.DVD_CASE_BLUE
     ConsoleId.PSP -> MediaKind.UMD
     ConsoleId.UNKNOWN -> MediaKind.GENERIC
 }

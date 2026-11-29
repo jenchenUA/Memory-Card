@@ -15,6 +15,7 @@
         <package android:name="com.github.stenzek.duckstation" />
         <package android:name="org.dolphinemu.dolphinemu" />
         <package android:name="org.dolphinemu.mmjr" />
+        <package android:name="info.cemu.cemu" />
         <package android:name="xyz.aethersx2.android" />
         <package android:name="com.armsx2" />
         <package android:name="org.citra.citra_emu" />

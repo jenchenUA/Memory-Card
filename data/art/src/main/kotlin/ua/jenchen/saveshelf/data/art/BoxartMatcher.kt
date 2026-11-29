@@ -36,6 +36,7 @@ fun ConsoleId.libretroRepo(): String? = when (this) {
     ConsoleId.N3DS -> "Nintendo - Nintendo 3DS"
     ConsoleId.GAMECUBE -> "Nintendo - GameCube"
     ConsoleId.WII -> "Nintendo - Wii"
+    ConsoleId.WIIU -> "Nintendo - Wii U"
     ConsoleId.SWITCH -> null
     ConsoleId.PS1 -> "Sony - PlayStation"
     ConsoleId.PS2 -> "Sony - PlayStation 2"

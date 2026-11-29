@@ -16,6 +16,8 @@ import ua.jenchen.saveshelf.core.sync.SyncDecider
 import ua.jenchen.saveshelf.core.sync.VersionGraph
 import ua.jenchen.saveshelf.core.sync.VersionMeta
 import ua.jenchen.saveshelf.core.sync.matchKey
+import ua.jenchen.saveshelf.data.saves.FolderView
+import ua.jenchen.saveshelf.data.saves.FolderViews
 import ua.jenchen.saveshelf.core.model.SaveFamily
 import ua.jenchen.saveshelf.data.saves.IdGenerator
 import ua.jenchen.saveshelf.data.saves.identify.key
@@ -323,7 +325,7 @@ class SyncEngine(
         index.insertUnit(unit, deletion.game ?: Game(unit.gameKey, ConsoleId.UNKNOWN, unit.gameKey))
         deletion.backup?.let { backup ->
             val place = locate(unit, create = true) ?: error("Source folder not found")
-            packager.unpack(place.access, place.parent, place.name, backups.read(backup))
+            packager.unpack(place.access, place.parent, place.name, backups.read(backup), place.view)
         }
         index.unhide(unit.saveId)
     }
@@ -347,7 +349,8 @@ class SyncEngine(
     private suspend fun removeLocal(unit: SaveUnit): Backup? {
         val place = locate(unit, create = false)
         val backup = place?.existing?.let { existing ->
-            backups.backup(unit.saveId, packager.pack(place.access, existing, unit.isFolder)).also { place.access.delete(existing) }
+            backups.backup(unit.saveId, packager.pack(place.access, existing, unit.isFolder, place.view))
+                .also { if (unit.isFolder) packager.delete(place.access, existing, place.view) else place.access.delete(existing) }
         }
         index.removeUnit(unit.saveId)
         return backup
@@ -508,7 +511,7 @@ class SyncEngine(
         if (!stableChecked && !stability.isStable(place.access, place.parent, place.name, unit.isFolder)) {
             return ItemResult(unit.saveId, Outcome.SKIPPED_BUSY, "The file is changing, try again later")
         }
-        val packed = packager.pack(place.access, existing, unit.isFolder)
+        val packed = packager.pack(place.access, existing, unit.isFolder, place.view)
         var parents = parents
         if (!force && packed.contentHash != unit.localHash) {
             // Changed since the last scan: decide again with the fresh hash rather than upload blindly.
@@ -576,9 +579,9 @@ class SyncEngine(
             if (!stableChecked && !stability.isStable(place.access, place.parent, place.name, meta.isFolder)) {
                 return ItemResult(item.saveId, Outcome.SKIPPED_BUSY, "The file is changing, try again later")
             }
-            backups.backup(unit.saveId, packager.pack(place.access, existing, meta.isFolder))
+            backups.backup(unit.saveId, packager.pack(place.access, existing, meta.isFolder, place.view))
         }
-        packager.unpack(place.access, place.parent, place.name, incoming)
+        packager.unpack(place.access, place.parent, place.name, incoming, place.view)
 
         if (item.unit == null) index.insertUnit(unit.copy(localHash = head.contentHash), gameFor(meta))
         index.recordVersions(listOf(head))
@@ -588,7 +591,7 @@ class SyncEngine(
 
     // --- locating files ---
 
-    private class Place(val access: FileAccess, val parent: FileRef, val name: String, val existing: FileRef?)
+    private class Place(val access: FileAccess, val parent: FileRef, val name: String, val existing: FileRef?, val view: FolderView)
 
     private suspend fun locate(unit: SaveUnit, create: Boolean): Place? {
         val source = index.enabledSources().firstOrNull { it.id == unit.sourceId } ?: return null
@@ -600,7 +603,7 @@ class SyncEngine(
             dir = access.child(dir, segment)?.ref ?: if (create) access.createDir(dir, segment) else return null
         }
         val name = segments.last()
-        return Place(access, dir, name, access.child(dir, name)?.ref)
+        return Place(access, dir, name, access.child(dir, name)?.ref, FolderViews.forSource(access, source.emulatorId, c))
     }
 
     /**

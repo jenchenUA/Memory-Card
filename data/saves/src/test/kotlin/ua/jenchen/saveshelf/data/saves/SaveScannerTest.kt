@@ -25,7 +25,7 @@ import java.time.ZoneOffset
 
 class SaveScannerTest {
 
-    private class FakeIndex(val sources: MutableList<SaveSource>) : SaveIndex {
+    class FakeIndex(val sources: MutableList<SaveSource>) : SaveIndex {
         val units = linkedMapOf<String, SaveUnit>()
         val games = linkedMapOf<String, Game>()
         override suspend fun enabledSources() = sources.filter { it.enabled }

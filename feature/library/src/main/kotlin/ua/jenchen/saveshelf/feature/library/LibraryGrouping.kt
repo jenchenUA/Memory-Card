@@ -16,7 +16,7 @@ data class ConsoleShelf(val console: ConsoleId, val games: List<GameGroup>)
 object LibraryGrouping {
     private val ORDER = listOf(
         ConsoleId.NES, ConsoleId.SNES, ConsoleId.GENESIS, ConsoleId.GB, ConsoleId.GBC, ConsoleId.GBA, ConsoleId.N64,
-        ConsoleId.NDS, ConsoleId.N3DS, ConsoleId.GAMECUBE, ConsoleId.WII, ConsoleId.SWITCH,
+        ConsoleId.NDS, ConsoleId.N3DS, ConsoleId.GAMECUBE, ConsoleId.WII, ConsoleId.WIIU, ConsoleId.SWITCH,
         ConsoleId.PS1, ConsoleId.PS2, ConsoleId.PSP, ConsoleId.DREAMCAST, ConsoleId.UNKNOWN,
     )
 
@@ -46,6 +46,7 @@ fun ConsoleId.displayName(): String = when (this) {
     ConsoleId.N3DS -> "Nintendo 3DS"
     ConsoleId.GAMECUBE -> "GameCube"
     ConsoleId.WII -> "Wii"
+    ConsoleId.WIIU -> "Wii U"
     ConsoleId.SWITCH -> "Nintendo Switch"
     ConsoleId.PS1 -> "PlayStation"
     ConsoleId.PS2 -> "PlayStation 2"

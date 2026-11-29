@@ -61,4 +61,26 @@ class SavePackagerTest {
         val fs = FakeFileAccess().addDir("SAVEDATA")
         packager.unpack(fs, fs.ref("SAVEDATA"), "X", PackedSave(out.toByteArray(), "h", isFolder = true))
     }
+
+    @Test
+    fun `a cemu save moves between accounts and leaves other accounts alone`() = runTest {
+        // The Thor plays as 80000002 …
+        val thor = FakeFileAccess().addFile("save/10143500/meta/meta.xml", "m").addFile("save/10143500/user/80000002/cking.sav", "new")
+            .addFile("save/10143500/user/80000001/cking.sav", "other profile")
+        val packed = packager.pack(thor, thor.ref("save/10143500"), isFolder = true, view = ua.jenchen.saveshelf.data.saves.CemuAccountView("80000002"))
+
+        // … the Odin3 as 80000001, with an older save of its own and a third profile.
+        val odin = FakeFileAccess().addFile("save/10143500/user/80000001/cking.sav", "old").addFile("save/10143500/user/80000003/x.sav", "keep me")
+        val view = ua.jenchen.saveshelf.data.saves.CemuAccountView("80000001")
+        packager.unpack(odin, odin.ref("save"), "10143500", packed, view)
+
+        assertEquals("new", odin.read("save/10143500/user/80000001/cking.sav")!!.toString(Charsets.UTF_8))
+        assertEquals("keep me", odin.read("save/10143500/user/80000003/x.sav")!!.toString(Charsets.UTF_8))
+        assertNull(odin.read("save/10143500/user/80000002/cking.sav"))
+        assertEquals(packed.contentHash, packager.pack(odin, odin.ref("save/10143500"), isFolder = true, view = view).contentHash)
+
+        packager.delete(odin, odin.ref("save/10143500"), view) // "delete from this device": only the synced part
+        assertNull(odin.read("save/10143500/user/80000001/cking.sav"))
+        assertEquals("keep me", odin.read("save/10143500/user/80000003/x.sav")!!.toString(Charsets.UTF_8))
+    }
 }

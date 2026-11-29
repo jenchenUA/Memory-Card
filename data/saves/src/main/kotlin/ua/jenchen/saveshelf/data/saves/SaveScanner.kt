@@ -124,8 +124,13 @@ class SaveScanner(
                 .filter { it.isDirectory && (pattern == null || pattern.containsMatchIn(it.name)) }
                 .take(limits.maxUnitsPerSource)
                 .let { dirs ->
-                    val romTitles = if (console == ConsoleId.N3DS) threeDsRomTitles(access, c) else emptyMap()
-                    dirs.map { dir -> dir.relativePath to readable { scanFolder(access, source, dir, strategy, console, existing[dir.relativePath], now, romTitles) } }
+                    val romTitles = when (console) {
+                        ConsoleId.N3DS -> threeDsRomTitles(access, c)
+                        ConsoleId.WIIU -> wiiuRomTitles(access, c)
+                        else -> emptyMap()
+                    }
+                    val view = FolderViews.forSource(access, source.emulatorId, c)
+                    dirs.map { dir -> dir.relativePath to readable { scanFolder(access, source, dir, strategy, console, existing[dir.relativePath], now, romTitles, view) } }
                 }
         } else {
             val extensions = c.extensions.map { it.lowercase() }.toSet().ifEmpty { KnownSaveExtensions.all }
@@ -213,16 +218,19 @@ class SaveScanner(
 
     private suspend fun scanFolder(
         access: FileAccess, source: SaveSource, dir: FileEntry, strategy: GameIdStrategy, console: ConsoleId,
-        previous: SaveUnit?, now: Long, romTitles: Map<String, String> = emptyMap(),
+        previous: SaveUnit?, now: Long, romTitles: Map<String, String> = emptyMap(), view: FolderView = FolderView.Identity,
     ): Scanned {
-        val files = access.walk(dir.ref, limits.folderDepth).filter { !it.isDirectory }.toList()
+        // Only the files of the cloud view count (Cemu: not other accounts' folders), under their cloud paths.
+        val inView = access.walk(dir.ref, limits.folderDepth).filter { !it.isDirectory }.toList()
+            .mapNotNull { f -> view.toCloud(f.relativePath)?.let { f to it } }
+        val files = inView.map { it.first }
         val size = files.sumOf { it.sizeBytes }
         val mtime = files.maxOfOrNull { it.lastModified } ?: dir.lastModified
         val sameFingerprint = previous != null && previous.sizeBytes == size && previous.lastModified == mtime && previous.fileCount == files.size
         val hash = if (sameFingerprint) {
             previous!!.localHash
         } else {
-            ContentHasher.treeHash(files.map { ContentHasher.TreeFile(it.relativePath, it.sizeBytes, ContentHasher.sha256(access.openRead(it.ref))) })
+            ContentHasher.treeHash(inView.map { (f, cloudPath) -> ContentHasher.TreeFile(cloudPath, f.sizeBytes, ContentHasher.sha256(access.openRead(f.ref))) })
         }
         val sfoTitle = files.firstOrNull { it.relativePath.equals("PARAM.SFO", ignoreCase = true) }
             ?.let { sfo -> runCatching { access.openRead(sfo.ref).use { it.readUpTo(64 * 1024) } }.getOrNull() }
@@ -232,11 +240,32 @@ class SaveScanner(
             ?.let(NintendoSaveMeta::wiiBannerTitle)
         // 3DS: the ROM's file name ("Fire Emblem - Awakening (Europe)") reads best and finds covers;
         // the SMDH name from the game's extra data is next; else the title ID.
-        val romTitle = romTitles[dir.name.lowercase()]?.let { GameIdentifier.displayTitle(it, ConsoleId.N3DS) }
+        val romTitle = romTitles[dir.name.lowercase()]?.let { GameIdentifier.displayTitle(it, console) }
         val smdhTitle = if (console == ConsoleId.N3DS && romTitle == null) threeDsTitle(access, source.candidate, dir.name) else null
-        val id = GameIdentifier.identify(strategy, console, dir.relativePath, isFolder = true, metadataTitle = sfoTitle ?: bannerTitle ?: romTitle ?: smdhTitle)
+        // Wii U: the save's own meta/meta.xml names the game ("THE LEGEND OF ZELDA The Wind Waker HD").
+        val wiiuTitle = if (console == ConsoleId.WIIU && romTitle == null) {
+            files.firstOrNull { it.relativePath.equals("meta/meta.xml", ignoreCase = true) }
+                ?.let { m -> runCatching { access.openRead(m.ref).use { it.readUpTo(64 * 1024) } }.getOrNull() }
+                ?.let(NintendoSaveMeta::wiiuMetaTitle)
+        } else {
+            null
+        }
+        val id = GameIdentifier.identify(strategy, console, dir.relativePath, isFolder = true, metadataTitle = sfoTitle ?: bannerTitle ?: romTitle ?: smdhTitle ?: wiiuTitle)
         return build(source, id.game, id.slotLabel, dir.relativePath, isFolder = true, size, mtime, files.size, hash, previous, now)
     }
+
+    /**
+     * Wii U save folder ("10143500") → the game file's name, from Cemu's title_list_cache.xml next to
+     * mlc01: each title's titleId and the path of its .wua/.wux/.rpx ("…/The Legend of Zelda - The Wind
+     * Waker HD (USA).wua"). File names read and find covers better than the save's all-caps meta name.
+     */
+    private suspend fun wiiuRomTitles(access: FileAccess, c: SaveCandidate): Map<String, String> = runCatching {
+        val base = c.path.trim('/').substringBefore("/mlc01", missingDelimiterValue = "").ifEmpty { return@runCatching emptyMap() }
+        val found = (access.resolve(c.root, "$base/title_list_cache.xml", c.volume) as? Resolution.Found)?.takeIf { !it.isDirectory }
+            ?: return@runCatching emptyMap()
+        val xml = access.openRead(found.ref).use { it.readUpTo(1 shl 20) }.toString(Charsets.UTF_8)
+        NintendoSaveMeta.wiiuTitleList(xml)
+    }.getOrDefault(emptyMap())
 
     /**
      * PS2 serial ("SLUS-20622") → disc image name without extension, for the .iso images this device

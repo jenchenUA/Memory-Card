@@ -330,6 +330,31 @@
       }
     },
     {
+      "id": "cemu",
+      "displayName": "Cemu",
+      "packages": [
+        "info.cemu.cemu"
+      ],
+      "consoles": [
+        "wiiu"
+      ],
+      "saveCandidates": [
+        {
+          "path": "Android/data/info.cemu.cemu/files/mlc01/usr/save/00050000",
+          "root": "appSpecificExternal",
+          "kind": "folder",
+          "needs": "allFiles",
+          "verification": "verified",
+          "note": "Перевірено: AYN Thor і AYN Odin3 (Cemu 0.5.2): <titleId>/{meta,user/common,user/<обліковий запис>}, файли 0660; облікові записи на пристроях різні (80000001/80000002), тож синхронізується тека активного запису (FolderView)"
+        }
+      ],
+      "gameId": {
+        "strategy": "titleIdFolder",
+        "pattern": "^[0-9a-fA-F]{8}$"
+      },
+      "notes": "Назва гри: з title_list_cache.xml (ім'я файлу .wua) або meta/meta.xml (longname_en). Активний обліковий запис — PersistentId у settings.xml."
+    },
+    {
       "id": "nethersx2",
       "displayName": "NetherSX2 / AetherSX2",
       "packages": [

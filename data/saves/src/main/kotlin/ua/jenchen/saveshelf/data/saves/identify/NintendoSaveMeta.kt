@@ -55,6 +55,36 @@ object NintendoSaveMeta {
         return short(1) ?: short(0) ?: (2 until 16).firstNotNullOfOrNull(::short)
     }
 
+    /**
+     * The game's English name from a Wii U save's meta/meta.xml: longname_en (two lines on the console,
+     * joined), else shortname_en. Null when neither has text.
+     */
+    fun wiiuMetaTitle(bytes: ByteArray): String? {
+        val xml = bytes.toString(Charsets.UTF_8)
+        fun tag(name: String) = Regex("<$name[^>]*>(.*?)</$name>", RegexOption.DOT_MATCHES_ALL).find(xml)?.groupValues?.get(1)
+            ?.let(::xmlText)?.replace(Regex("\\s+"), " ")?.trim()?.ifEmpty { null }
+        return tag("longname_en") ?: tag("shortname_en")
+    }
+
+    private val TITLE_ENTRY = Regex("""<title\s+titleId="([0-9a-fA-F]{16})"[^>]*>(.*?)</title>""", RegexOption.DOT_MATCHES_ALL)
+    private val PATH = Regex("""<path>(.*?)</path>""", RegexOption.DOT_MATCHES_ALL)
+
+    /**
+     * Cemu's title_list_cache.xml → save folder ("10143500", the titleId's low half) → the game file's
+     * name without extension, URL-decoded from its path (a content:// URI or a plain path). Games only
+     * (00050000…): updates and DLC have no save folder of their own.
+     */
+    fun wiiuTitleList(xml: String): Map<String, String> = TITLE_ENTRY.findAll(xml).mapNotNull { m ->
+        val titleId = m.groupValues[1].lowercase()
+        if (!titleId.startsWith("00050000")) return@mapNotNull null
+        val path = PATH.find(m.groupValues[2])?.groupValues?.get(1)?.let(::xmlText) ?: return@mapNotNull null
+        val decoded = runCatching { java.net.URLDecoder.decode(path.replace("+", "%2B"), "UTF-8") }.getOrDefault(path)
+        val name = decoded.substringAfterLast('/').substringBeforeLast('.').trim()
+        if (name.isEmpty()) null else titleId.substring(8) to name
+    }.toMap()
+
+    private fun xmlText(s: String) = s.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'").replace("&amp;", "&")
+
     private fun readIntBE(b: ByteArray, at: Int): Int =
         ((b[at].toInt() and 0xFF) shl 24) or ((b[at + 1].toInt() and 0xFF) shl 16) or
             ((b[at + 2].toInt() and 0xFF) shl 8) or (b[at + 3].toInt() and 0xFF)
