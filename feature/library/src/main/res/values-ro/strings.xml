@@ -125,6 +125,8 @@
     <string name="autosync_watching">Gata de sincronizare când ieși dintr-un joc</string>
     <string name="autosync_done">Salvări sincronizate</string>
     <string name="autosync_attention">Sincronizarea are nevoie de atenția ta</string>
+    <string name="autosync_setup_note">Începe să funcționeze după ce conectezi Google Drive. Poți schimba oricând: ⋮ → „Sincronizare automată”.</string>
+    <string name="autosync_setup_continue">Continuă</string>
     <plurals name="games">
         <item quantity="one">%1$d joc</item>
         <item quantity="few">%1$d jocuri</item>

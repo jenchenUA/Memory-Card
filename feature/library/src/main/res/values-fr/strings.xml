@@ -125,6 +125,8 @@
     <string name="autosync_watching">Prêt à synchroniser dès que vous quittez un jeu</string>
     <string name="autosync_done">Sauvegardes synchronisées</string>
     <string name="autosync_attention">La synchronisation demande votre attention</string>
+    <string name="autosync_setup_note">Fonctionne dès que Google Drive est connecté. Vous pouvez le modifier à tout moment : ⋮ → « Synchronisation automatique ».</string>
+    <string name="autosync_setup_continue">Continuer</string>
     <plurals name="games">
         <item quantity="one">%1$d jeu</item>
         <item quantity="many">%1$d jeux</item>

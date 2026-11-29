@@ -151,3 +151,5 @@ autosync_channel_result|Sincronización automática
 autosync_watching|Listo para sincronizar en cuanto salgas de un juego
 autosync_done|Partidas sincronizadas
 autosync_attention|La sincronización necesita tu atención
+autosync_setup_note|Empieza a funcionar en cuanto conectes Google Drive. Puedes cambiarlo cuando quieras: ⋮ → «Sincronización automática».
+autosync_setup_continue|Continuar

@@ -151,3 +151,5 @@ autosync_channel_result|Аўтасінхранізацыя
 autosync_watching|Гатовы сінхранізаваць, як толькі вы выйдзеце з гульні
 autosync_done|Захаванні сінхранізаваны
 autosync_attention|Сінхранізацыя патрабуе вашай увагі
+autosync_setup_note|Запрацуе, як толькі падключыце Google Drive. Змяніць можна ў любы час: ⋮ → «Аўтасінхранізацыя».
+autosync_setup_continue|Працягнуць

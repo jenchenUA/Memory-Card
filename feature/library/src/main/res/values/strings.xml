@@ -127,6 +127,8 @@
     <string name="autosync_watching">Ready to sync when you leave a game</string>
     <string name="autosync_done">Saves synced</string>
     <string name="autosync_attention">Sync needs your attention</string>
+    <string name="autosync_setup_note">Starts working once Google Drive is connected. You can change it any time: ⋮ → “Automatic sync”.</string>
+    <string name="autosync_setup_continue">Continue</string>
     <plurals name="games">
         <item quantity="one">%1$d game</item>
         <item quantity="other">%1$d games</item>

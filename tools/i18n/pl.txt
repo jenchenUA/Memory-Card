@@ -151,3 +151,5 @@ autosync_channel_result|Automatyczna synchronizacja
 autosync_watching|Gotowy do synchronizacji, gdy wyjdziesz z gry
 autosync_done|Zapisy zsynchronizowane
 autosync_attention|Synchronizacja wymaga twojej uwagi
+autosync_setup_note|Zacznie działać po połączeniu Dysku Google. Możesz to zmienić w każdej chwili: ⋮ → „Automatyczna synchronizacja”.
+autosync_setup_continue|Dalej

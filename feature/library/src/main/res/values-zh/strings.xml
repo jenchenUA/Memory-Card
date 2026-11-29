@@ -125,6 +125,8 @@
     <string name="autosync_watching">离开游戏后即可同步</string>
     <string name="autosync_done">存档已同步</string>
     <string name="autosync_attention">同步需要您处理</string>
+    <string name="autosync_setup_note">连接 Google 云端硬盘后即可开始工作。您可以随时在 ⋮ →“自动同步”中更改。</string>
+    <string name="autosync_setup_continue">继续</string>
     <plurals name="games">
         <item quantity="other">%1$d 款游戏</item>
     </plurals>

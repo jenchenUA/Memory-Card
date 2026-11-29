@@ -125,6 +125,8 @@
     <string name="autosync_watching">Готовий синхронізувати, щойно ви вийдете з гри</string>
     <string name="autosync_done">Збереження синхронізовано</string>
     <string name="autosync_attention">Синхронізація потребує вашої уваги</string>
+    <string name="autosync_setup_note">Запрацює, щойно підключите Google Drive. Змінити можна будь-коли: ⋮ → «Автосинхронізація».</string>
+    <string name="autosync_setup_continue">Продовжити</string>
     <plurals name="games">
         <item quantity="one">%1$d гра</item>
         <item quantity="few">%1$d гри</item>

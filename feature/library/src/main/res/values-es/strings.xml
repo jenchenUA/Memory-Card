@@ -125,6 +125,8 @@
     <string name="autosync_watching">Listo para sincronizar en cuanto salgas de un juego</string>
     <string name="autosync_done">Partidas sincronizadas</string>
     <string name="autosync_attention">La sincronización necesita tu atención</string>
+    <string name="autosync_setup_note">Empieza a funcionar en cuanto conectes Google Drive. Puedes cambiarlo cuando quieras: ⋮ → «Sincronización automática».</string>
+    <string name="autosync_setup_continue">Continuar</string>
     <plurals name="games">
         <item quantity="one">%1$d juego</item>
         <item quantity="many">%1$d juegos</item>

@@ -151,3 +151,5 @@ autosync_channel_result|自動同期
 autosync_watching|ゲームを離れたらすぐに同期します
 autosync_done|セーブを同期しました
 autosync_attention|同期で確認が必要です
+autosync_setup_note|Google ドライブに接続すると動作を開始します。設定はいつでも ⋮ →「自動同期」で変更できます。
+autosync_setup_continue|続ける

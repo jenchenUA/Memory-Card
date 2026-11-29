@@ -125,6 +125,8 @@
     <string name="autosync_watching">Gotowy do synchronizacji, gdy wyjdziesz z gry</string>
     <string name="autosync_done">Zapisy zsynchronizowane</string>
     <string name="autosync_attention">Synchronizacja wymaga twojej uwagi</string>
+    <string name="autosync_setup_note">Zacznie działać po połączeniu Dysku Google. Możesz to zmienić w każdej chwili: ⋮ → „Automatyczna synchronizacja”.</string>
+    <string name="autosync_setup_continue">Dalej</string>
     <plurals name="games">
         <item quantity="one">%1$d gra</item>
         <item quantity="few">%1$d gry</item>

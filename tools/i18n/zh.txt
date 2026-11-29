@@ -151,3 +151,5 @@ autosync_channel_result|自动同步
 autosync_watching|离开游戏后即可同步
 autosync_done|存档已同步
 autosync_attention|同步需要您处理
+autosync_setup_note|连接 Google 云端硬盘后即可开始工作。您可以随时在 ⋮ →“自动同步”中更改。
+autosync_setup_continue|继续

@@ -151,3 +151,5 @@ autosync_channel_result|Sincronizare automată
 autosync_watching|Gata de sincronizare când ieși dintr-un joc
 autosync_done|Salvări sincronizate
 autosync_attention|Sincronizarea are nevoie de atenția ta
+autosync_setup_note|Începe să funcționeze după ce conectezi Google Drive. Poți schimba oricând: ⋮ → „Sincronizare automată”.
+autosync_setup_continue|Continuă

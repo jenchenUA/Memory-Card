@@ -36,6 +36,28 @@ import ua.jenchen.saveshelf.feature.library.R
 /** ⋮ → Automatic sync: when the app opens, and after an emulator closes (needs Usage access). */
 @Composable
 internal fun AutoSyncDialog(prefs: AutoSyncPrefs, driveConnected: Boolean, onChange: (AutoSyncPrefs) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.autosync_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.autosync_text), style = MaterialTheme.typography.bodyMedium)
+                if (!driveConnected) {
+                    Text(stringResource(R.string.autosync_needs_drive), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
+                AutoSyncOptions(prefs, onChange)
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.autosync_done_button)) } },
+    )
+}
+
+/**
+ * The two switches, shared by the menu dialog and the first-run step. Turning on "after an emulator
+ * closes" asks for notifications (Android 13+) and offers to grant Usage access until it is granted.
+ */
+@Composable
+internal fun AutoSyncOptions(prefs: AutoSyncPrefs, onChange: (AutoSyncPrefs) -> Unit) {
     val context = LocalContext.current
     var usageGranted by remember { mutableStateOf(UsageAccess.granted(context)) }
     LifecycleResumeEffect(Unit) {
@@ -46,43 +68,34 @@ internal fun AutoSyncDialog(prefs: AutoSyncPrefs, driveConnected: Boolean, onCha
     val usageSettings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         usageGranted = UsageAccess.granted(context)
     }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.autosync_title)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.autosync_text), style = MaterialTheme.typography.bodyMedium)
-                if (!driveConnected) {
-                    Text(stringResource(R.string.autosync_needs_drive), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                }
-                SwitchRow(
-                    title = stringResource(R.string.autosync_on_open),
-                    subtitle = stringResource(R.string.autosync_on_open_text),
-                    checked = prefs.onAppOpen,
-                    onChange = { onChange(prefs.copy(onAppOpen = it)) },
-                )
-                SwitchRow(
-                    title = stringResource(R.string.autosync_after_emulator),
-                    subtitle = stringResource(R.string.autosync_after_emulator_text),
-                    checked = prefs.afterEmulator,
-                    onChange = { on ->
-                        onChange(prefs.copy(afterEmulator = on))
-                        if (on && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        }
-                    },
-                )
-                if (prefs.afterEmulator && !usageGranted) {
-                    Text(stringResource(R.string.autosync_usage_needed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-                    OutlinedButton(onClick = {
-                        runCatching { usageSettings.launch(UsageAccess.settingsIntent(context)) }
-                            .onFailure { usageSettings.launch(UsageAccess.fallbackIntent()) }
-                    }) { Text(stringResource(R.string.autosync_usage_grant)) }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.autosync_done_button)) } },
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SwitchRow(
+            title = stringResource(R.string.autosync_on_open),
+            subtitle = stringResource(R.string.autosync_on_open_text),
+            checked = prefs.onAppOpen,
+            onChange = { onChange(prefs.copy(onAppOpen = it)) },
+        )
+        SwitchRow(
+            title = stringResource(R.string.autosync_after_emulator),
+            subtitle = stringResource(R.string.autosync_after_emulator_text),
+            checked = prefs.afterEmulator,
+            onChange = { on ->
+                onChange(prefs.copy(afterEmulator = on))
+                if (on) askForNotifications(notifications)
+            },
+        )
+        if (prefs.afterEmulator && !usageGranted) {
+            Text(stringResource(R.string.autosync_usage_needed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            OutlinedButton(onClick = {
+                runCatching { usageSettings.launch(UsageAccess.settingsIntent(context)) }
+                    .onFailure { usageSettings.launch(UsageAccess.fallbackIntent()) }
+            }) { Text(stringResource(R.string.autosync_usage_grant)) }
+        }
+    }
+}
+
+internal fun askForNotifications(launcher: androidx.activity.result.ActivityResultLauncher<String>) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
 }
 
 @Composable

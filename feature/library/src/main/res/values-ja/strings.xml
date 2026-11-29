@@ -125,6 +125,8 @@
     <string name="autosync_watching">ゲームを離れたらすぐに同期します</string>
     <string name="autosync_done">セーブを同期しました</string>
     <string name="autosync_attention">同期で確認が必要です</string>
+    <string name="autosync_setup_note">Google ドライブに接続すると動作を開始します。設定はいつでも ⋮ →「自動同期」で変更できます。</string>
+    <string name="autosync_setup_continue">続ける</string>
     <plurals name="games">
         <item quantity="other">%1$d 本のゲーム</item>
     </plurals>

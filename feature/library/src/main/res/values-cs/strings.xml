@@ -125,6 +125,8 @@
     <string name="autosync_watching">Připraveno synchronizovat, jakmile opustíte hru</string>
     <string name="autosync_done">Uložené hry synchronizovány</string>
     <string name="autosync_attention">Synchronizace vyžaduje vaši pozornost</string>
+    <string name="autosync_setup_note">Začne fungovat po připojení Disku Google. Změnit to můžete kdykoli: ⋮ → „Automatická synchronizace“.</string>
+    <string name="autosync_setup_continue">Pokračovat</string>
     <plurals name="games">
         <item quantity="one">%1$d hra</item>
         <item quantity="few">%1$d hry</item>

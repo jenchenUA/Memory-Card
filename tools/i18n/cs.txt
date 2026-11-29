@@ -151,3 +151,5 @@ autosync_channel_result|Automatická synchronizace
 autosync_watching|Připraveno synchronizovat, jakmile opustíte hru
 autosync_done|Uložené hry synchronizovány
 autosync_attention|Synchronizace vyžaduje vaši pozornost
+autosync_setup_note|Začne fungovat po připojení Disku Google. Změnit to můžete kdykoli: ⋮ → „Automatická synchronizace“.
+autosync_setup_continue|Pokračovat
