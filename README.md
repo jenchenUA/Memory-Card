@@ -24,6 +24,7 @@ _Working name of the project: SaveShelf (repository history, `applicationId` `ua
 | RetroArch | NES, SNES, Genesis, GB/GBC/GBA, N64, DS, PS1, PSP | battery saves (`.srm`, `.sav`); PS1 memory cards show one tile per game | 🧪 in testing |
 | PPSSPP | PSP | `SAVEDATA` game folders | ✅ tested |
 | Dolphin | GameCube, Wii | GameCube `.gci` saves, Wii title folders | ✅ tested |
+| Cemu | Wii U | game save folders (`mlc01/usr/save/00050000/<title ID>`); the active Cemu account's save moves to the active account on another device | 🧪 in testing |
 | DuckStation | PS1 | memory cards, one tile per game | ⏸ off in releases for now, see below |
 | NetherSX2 / AetherSX2 | PS2 | memory cards, one tile per game | 🧪 in testing |
 | ARMSX2 | PS2 | the same memory cards, shared with NetherSX2 | 🧪 in testing |
@@ -34,7 +35,7 @@ _Working name of the project: SaveShelf (repository history, `applicationId` `ua
 
 DuckStation on Android 11+ creates its files readable by itself only, so no other app can open them, even with "All files access" (checked on the AYN Odin3), so release builds leave DuckStation out for now; debug builds still offer it, list its files and say why they can’t be read.
 
-Sync with RetroArch, DuckStation, NetherSX2 / AetherSX2, ARMSX2, Citra / Lime3DS / Azahar, melonDS and WatermelonDS is still being tested: it should work, but expect rough edges and keep your own backups for now.
+Sync with Cemu, RetroArch, DuckStation, NetherSX2 / AetherSX2, ARMSX2, Citra / Lime3DS / Azahar, melonDS and WatermelonDS is still being tested: it should work, but expect rough edges and keep your own backups for now.
 
 Some emulators write the same save files: Citra and Azahar (3DS), melonDS and WatermelonDS (DS), NetherSX2 / AetherSX2 and ARMSX2 (PS2). Each pair syncs as one save per game, so a save made in one on a phone continues in the other on a handheld. On each device one of them syncs (the folder wizard keeps to that), and a ROM folder two emulators share belongs to one of them only, so no save is synced twice.
 
