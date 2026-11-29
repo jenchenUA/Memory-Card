@@ -60,6 +60,8 @@ data class SaveUnitEntity(
     val lastSyncedVersionId: String?,
     val status: SyncStatus,
     val scannedAt: Long,
+    /** CardContents as JSON for a memory card image (stage 7); null for other saves. */
+    val cardJson: String? = null,
 )
 
 /**

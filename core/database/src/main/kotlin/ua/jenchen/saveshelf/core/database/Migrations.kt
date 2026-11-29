@@ -25,3 +25,10 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
         db.execSQL("CREATE TABLE IF NOT EXISTS `hidden_saves` (`saveId` TEXT NOT NULL, `hiddenAt` INTEGER NOT NULL, PRIMARY KEY(`saveId`))")
     }
 }
+
+/** v3 → v4 (stage 7): what a memory card image holds, so its games can be shown one by one. */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `save_units` ADD COLUMN `cardJson` TEXT")
+    }
+}

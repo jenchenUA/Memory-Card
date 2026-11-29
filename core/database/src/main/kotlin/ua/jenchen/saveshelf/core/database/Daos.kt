@@ -42,6 +42,9 @@ interface GameDao {
     @Query("SELECT * FROM games")
     suspend fun all(): List<GameEntity>
 
+    @Query("SELECT * FROM games")
+    fun observeAll(): kotlinx.coroutines.flow.Flow<List<GameEntity>>
+
     /** Box art URL, or "none:<epoch day>" after a miss (see ArtResolver). */
     @Query("UPDATE games SET artPath = :artPath WHERE gameKey = :gameKey")
     suspend fun setArt(gameKey: String, artPath: String?)

@@ -11,6 +11,7 @@ import ua.jenchen.saveshelf.core.database.GameDao
 import ua.jenchen.saveshelf.core.database.HiddenSaveDao
 import ua.jenchen.saveshelf.core.database.MIGRATION_1_2
 import ua.jenchen.saveshelf.core.database.MIGRATION_2_3
+import ua.jenchen.saveshelf.core.database.MIGRATION_3_4
 import ua.jenchen.saveshelf.core.database.SaveShelfDatabase
 import ua.jenchen.saveshelf.core.database.SaveSourceDao
 import ua.jenchen.saveshelf.core.database.SaveUnitDao
@@ -24,7 +25,7 @@ object DatabaseModule {
     @Singleton
     fun database(@ApplicationContext context: Context): SaveShelfDatabase =
         Room.databaseBuilder(context, SaveShelfDatabase::class.java, "saveshelf.db")
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
             .build()
 
     @Provides fun sourceDao(db: SaveShelfDatabase): SaveSourceDao = db.sources()

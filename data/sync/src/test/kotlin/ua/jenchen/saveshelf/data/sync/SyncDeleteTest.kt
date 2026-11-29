@@ -131,4 +131,27 @@ class SyncDeleteTest {
         assertNull(a.read(srm))
         assertEquals(0, a.engine.hiddenCount())
     }
+
+    private fun blank(d: Device, path: String) {
+        val u = d.index.units.values.single { it.relativePath == path }
+        d.index.units[u.saveId] = u.copy(card = ua.jenchen.saveshelf.core.model.CardContents(formatted = false))
+    }
+
+    @Test
+    fun `an unformatted card is never uploaded`() = runTest {
+        a.write(card, "blank"); a.scan(); blank(a, "Mcd002.srm")
+        assertEquals(0, a.engine.push().count(Outcome.UPLOADED))
+        assertTrue(cloud.saves().isEmpty())
+    }
+
+    @Test
+    fun `a real card in the cloud replaces an unformatted one on Download`() = runTest {
+        b.write(card, "games"); b.push()
+        a.write(card, "blank"); a.scan(); blank(a, "Mcd002.srm")
+        assertEquals(1, a.engine.pull().count(Outcome.DOWNLOADED))
+        assertEquals("games", a.read(card))
+        assertTrue(a.backups.all.any { it.second.bytes.toString(Charsets.UTF_8) == "blank" })
+    }
+
+    private val card = "RetroArch/saves/Mcd002.srm"
 }

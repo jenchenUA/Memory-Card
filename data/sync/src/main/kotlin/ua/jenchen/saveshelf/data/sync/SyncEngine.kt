@@ -293,6 +293,18 @@ class SyncEngine(
         if (remote == null && (tombstone != null || unit.lastSyncedVersionId != null || unit.status == SyncStatus.UNSYNCED)) {
             return SyncItem(unit.saveId, unit, null, SyncAction.Nothing, unsynced = true, tombstone = tombstone)
         }
+        // An unformatted memory card holds nothing: never upload it, and let a real copy from the cloud
+        // replace it on Download (with a backup) instead of a conflict nobody can see — it is not shown.
+        if (unit.card?.formatted == false) {
+            val heads = VersionGraph(remote?.versions.orEmpty()).heads
+            val action = when {
+                heads.isEmpty() -> SyncAction.Nothing
+                heads.size > 1 -> SyncAction.Conflict(heads, ua.jenchen.saveshelf.core.sync.ConflictReason.DIVERGED_CLOUD)
+                heads.single().contentHash == unit.localHash -> SyncAction.InSync(heads.single())
+                else -> SyncAction.Download(heads.single())
+            }
+            return SyncItem(unit.saveId, unit, remote, action)
+        }
         val versions = remote?.versions.orEmpty()
         val base = unit.lastSyncedVersionId?.let { id -> index.version(id) ?: versions.firstOrNull { it.versionId == id } }
             ?.let { SyncBase(it.versionId, it.contentHash) }
