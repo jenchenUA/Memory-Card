@@ -6,6 +6,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -14,6 +16,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
@@ -34,7 +37,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import ua.jenchen.saveshelf.data.sync.AutoSyncPrefs
 import ua.jenchen.saveshelf.feature.library.R
 
-/** ⋮ → Automatic sync: when the app opens, and after an emulator closes (needs Usage access). */
+/** ⋮ → Automatic sync: when the app opens, after an emulator closes (needs Usage access), on a schedule. */
 @Composable
 internal fun AutoSyncDialog(prefs: AutoSyncPrefs, driveConnected: Boolean, onChange: (AutoSyncPrefs) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
@@ -94,6 +97,29 @@ internal fun AutoSyncOptions(prefs: AutoSyncPrefs, onChange: (AutoSyncPrefs) -> 
                 if (on) askForNotifications(notifications)
             },
         )
+        IntervalRow(prefs.intervalHours) { hours ->
+            onChange(prefs.copy(intervalHours = hours))
+            if (hours > 0) askForNotifications(notifications)
+        }
+    }
+}
+
+/** "On a schedule": off or every 1–24 hours, as chips (a gamepad moves across them like buttons). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun IntervalRow(hours: Int, onChange: (Int) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(R.string.autosync_periodic), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.autosync_periodic_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AutoSyncPrefs.INTERVALS.forEach { option ->
+                FilterChip(
+                    selected = hours == option,
+                    onClick = { onChange(option) },
+                    label = { Text(if (option == 0) stringResource(R.string.autosync_periodic_off) else stringResource(R.string.autosync_hours, option)) },
+                )
+            }
+        }
     }
 }
 

@@ -118,6 +118,10 @@
     <string name="autosync_on_open_text">Таксама калі вяртаюся да яго, не часцей за раз на хвіліну.</string>
     <string name="autosync_after_emulator">Пасля закрыцця эмулятара</string>
     <string name="autosync_after_emulator_text">Праз 15 секунд пасля выхаду з гульні. Пакуль Memory Card сочыць, відаць ціхае апавяшчэнне.</string>
+    <string name="autosync_periodic">Па раскладзе</string>
+    <string name="autosync_periodic_text">Адпраўляць і забіраць у фоне кожныя некалькі гадзін, калі ёсць сетка і дастаткова зарада.</string>
+    <string name="autosync_periodic_off">Выкл.</string>
+    <string name="autosync_hours">%1$d гадз</string>
     <string name="autosync_usage_needed">Для гэтага патрэбны «Доступ да даных пра выкарыстанне» — так Memory Card бачыць, калі эмулятар знікае з экрана. Нічога іншага не чытаецца.</string>
     <string name="autosync_usage_grant">Даць доступ</string>
     <string name="autosync_done_button">Гатова</string>

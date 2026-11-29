@@ -153,6 +153,10 @@ autosync_on_open|Când deschid Memory Card
 autosync_on_open_text|Și când revin la el, cel mult o dată pe minut.
 autosync_after_emulator|După ce se închide un emulator
 autosync_after_emulator_text|La 15 secunde după ce ieși dintr-un joc. Cât timp Memory Card urmărește, se vede o notificare discretă.
+autosync_periodic|După program
+autosync_periodic_text|Trimite și preia în fundal la câteva ore, când există rețea și baterie suficientă.
+autosync_periodic_off|Oprit
+autosync_hours|%1$d h
 autosync_usage_needed|Pentru asta e nevoie de „Acces la datele de utilizare”, ca Memory Card să vadă când un emulator iese de pe ecran. Nu se citește nimic altceva.
 autosync_usage_grant|Permite accesul la datele de utilizare
 autosync_done_button|Gata

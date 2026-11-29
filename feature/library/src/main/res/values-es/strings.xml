@@ -118,6 +118,10 @@
     <string name="autosync_on_open_text">También al volver a él, como mucho una vez por minuto.</string>
     <string name="autosync_after_emulator">Al cerrar un emulador</string>
     <string name="autosync_after_emulator_text">15 segundos después de salir de un juego. Mientras Memory Card vigila se muestra una notificación discreta.</string>
+    <string name="autosync_periodic">Según horario</string>
+    <string name="autosync_periodic_text">Subir y bajar en segundo plano cada pocas horas, con red y batería suficiente.</string>
+    <string name="autosync_periodic_off">No</string>
+    <string name="autosync_hours">%1$d h</string>
     <string name="autosync_usage_needed">Para esto hace falta «Acceso a datos de uso», así Memory Card ve cuándo un emulador sale de la pantalla. No se lee nada más.</string>
     <string name="autosync_usage_grant">Permitir acceso a datos de uso</string>
     <string name="autosync_done_button">Listo</string>

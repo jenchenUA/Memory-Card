@@ -153,6 +153,10 @@ autosync_on_open|Quand j'ouvre Memory Card
 autosync_on_open_text|Aussi en y revenant, au plus une fois par minute.
 autosync_after_emulator|Après la fermeture d'un émulateur
 autosync_after_emulator_text|15 secondes après avoir quitté un jeu. Une notification discrète s'affiche pendant la surveillance.
+autosync_periodic|Selon un horaire
+autosync_periodic_text|Envoyer et récupérer en arrière-plan toutes les quelques heures, avec un réseau et assez de batterie.
+autosync_periodic_off|Désactivé
+autosync_hours|%1$d h
 autosync_usage_needed|Il faut pour cela « Accès aux données d'utilisation », afin que Memory Card voie quand un émulateur quitte l'écran. Rien d'autre n'est lu.
 autosync_usage_grant|Autoriser l'accès aux données d'utilisation
 autosync_done_button|OK

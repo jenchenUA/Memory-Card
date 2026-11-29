@@ -153,6 +153,10 @@ autosync_on_open|打开 Memory Card 时
 autosync_on_open_text|返回应用时也会同步，每分钟最多一次。
 autosync_after_emulator|关闭模拟器后
 autosync_after_emulator_text|离开游戏 15 秒后同步。Memory Card 监视期间会显示一条安静的通知。
+autosync_periodic|按计划
+autosync_periodic_text|在有网络且电量充足时，每隔几小时在后台上传和下载。
+autosync_periodic_off|关
+autosync_hours|%1$d 小时
 autosync_usage_needed|这需要“使用情况访问权限”，以便 Memory Card 知道模拟器何时离开屏幕。不会读取其他任何信息。
 autosync_usage_grant|授予使用情况访问权限
 autosync_done_button|完成

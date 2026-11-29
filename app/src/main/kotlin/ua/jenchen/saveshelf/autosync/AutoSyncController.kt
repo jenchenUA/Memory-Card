@@ -9,7 +9,10 @@ import ua.jenchen.saveshelf.feature.library.autosync.UsageAccess
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Runs the emulator watcher exactly when it can do something: setting on, Usage access granted, Drive connected. */
+/**
+ * Runs the emulator watcher exactly when it can do something (setting on, Usage access granted, Drive
+ * connected), and keeps the scheduled sync in step with its setting.
+ */
 @Singleton
 class AutoSyncController @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -21,5 +24,13 @@ class AutoSyncController @Inject constructor(
             UsageAccess.granted(context) &&
             auth.connection.value is DriveConnection.Connected
         if (wanted) EmulatorWatchService.start(context) else EmulatorWatchService.stop(context)
+        val hours = settings.state.value.intervalHours.takeIf { auth.connection.value is DriveConnection.Connected } ?: 0
+        if (hours != scheduledHours) {
+            PeriodicSyncWorker.schedule(context, hours)
+            scheduledHours = hours
+        }
     }
+
+    /** What this process last asked WorkManager for; -1 = not yet, so the first update always applies it. */
+    private var scheduledHours = -1
 }

@@ -120,6 +120,10 @@
     <string name="autosync_on_open_text">Also when coming back to it, at most once a minute.</string>
     <string name="autosync_after_emulator">After an emulator closes</string>
     <string name="autosync_after_emulator_text">15 seconds after you leave a game. A quiet notification shows while Memory Card is watching.</string>
+    <string name="autosync_periodic">On a schedule</string>
+    <string name="autosync_periodic_text">Upload and download in the background every few hours, when there is a network and enough battery.</string>
+    <string name="autosync_periodic_off">Off</string>
+    <string name="autosync_hours">%1$d h</string>
     <string name="autosync_usage_needed">This needs “Usage access”, so Memory Card can see when an emulator leaves the screen. Nothing else is read.</string>
     <string name="autosync_usage_grant">Grant usage access</string>
     <string name="autosync_done_button">Done</string>

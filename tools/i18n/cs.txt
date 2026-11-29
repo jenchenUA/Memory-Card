@@ -153,6 +153,10 @@ autosync_on_open|Když otevřu Memory Card
 autosync_on_open_text|Také při návratu do něj, nejvýš jednou za minutu.
 autosync_after_emulator|Po zavření emulátoru
 autosync_after_emulator_text|15 sekund po odchodu ze hry. Zatímco Memory Card hlídá, je vidět tiché oznámení.
+autosync_periodic|Podle plánu
+autosync_periodic_text|Odesílat a stahovat na pozadí každých pár hodin, když je síť a dost baterie.
+autosync_periodic_off|Vyp.
+autosync_hours|%1$d h
 autosync_usage_needed|K tomu je potřeba „Přístup k údajům o využití“, aby Memory Card viděl, kdy emulátor zmizí z obrazovky. Nic jiného se nečte.
 autosync_usage_grant|Povolit přístup k údajům o využití
 autosync_done_button|Hotovo
