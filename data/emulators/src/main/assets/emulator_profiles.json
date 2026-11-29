@@ -364,41 +364,51 @@
     },
     {
       "id": "citra",
-      "displayName": "Citra / Lime3DS",
+      "displayName": "Citra / Lime3DS / Azahar",
       "packages": [
         "org.citra.citra_emu",
         "org.citra.citra_emu.canary",
-        "io.github.lime3ds.android"
+        "org.citra.emu",
+        "io.github.lime3ds.android",
+        "org.azahar_emu.azahar"
       ],
       "consoles": [
         "n3ds"
       ],
       "saveCandidates": [
         {
-          "path": "citra-emu/sdmc/Nintendo 3DS",
+          "path": "citra-emu/sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000",
           "root": "sharedStorage",
           "kind": "folder",
           "needs": "saf",
-          "note": "Тека користувача обирається через SAF при першому запуску"
+          "verification": "verified",
+          "note": "Перевірено: AYN Thor (Citra MMJ 3eb22034a, org.citra.emu): <titleId>/data у title/00040000; Citra завжди використовує нульові id0/id1"
         },
         {
-          "path": "lime3ds-emu/sdmc/Nintendo 3DS",
+          "path": "lime3ds-emu/sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000",
           "root": "sharedStorage",
           "kind": "folder",
           "needs": "saf"
         },
         {
-          "path": "Android/data/org.citra.citra_emu/files/sdmc/Nintendo 3DS",
+          "path": "azahar-emu/sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000",
+          "root": "sharedStorage",
+          "kind": "folder",
+          "needs": "saf",
+          "note": "Тека користувача Azahar за замовчуванням — не перевірено"
+        },
+        {
+          "path": "Android/data/org.citra.citra_emu/files/sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000",
           "root": "appSpecificExternal",
           "kind": "folder",
-          "needs": "shizuku"
+          "needs": "allFiles"
         }
       ],
       "gameId": {
         "strategy": "titleIdFolder",
         "pattern": "^[0-9a-fA-F]{8}$"
       },
-      "notes": "Збереження: sdmc/Nintendo 3DS/<id0>/<id1>/title/00040000/<titleId>/data. Назви пакетів форків треба звірити."
+      "notes": "Збереження: <user>/sdmc/Nintendo 3DS/<id0>/<id1>/title/00040000/<titleId>/data (id0/id1 у Citra — нулі). Назва гри — з SMDH у extdata/00000000/<titleId>>8>/icon."
     },
     {
       "id": "melonds",

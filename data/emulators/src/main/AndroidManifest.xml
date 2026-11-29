@@ -18,7 +18,9 @@
         <package android:name="xyz.aethersx2.android" />
         <package android:name="org.citra.citra_emu" />
         <package android:name="org.citra.citra_emu.canary" />
+        <package android:name="org.citra.emu" />
         <package android:name="io.github.lime3ds.android" />
+        <package android:name="org.azahar_emu.azahar" />
         <package android:name="me.magnum.melonds" />
         <package android:name="me.magnum.melondualds" />
     </queries>
