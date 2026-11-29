@@ -231,7 +231,7 @@ class SyncEngine(
         if (meta.isFolder) return null
         val bytes = cloud.download(meta.saveId, head.versionId).use { it.readBytes() }
         if (PackedSave(bytes, head.contentHash, false).blobSha256 != head.blobSha256) return null
-        return ua.jenchen.saveshelf.data.saves.identify.Ps2MemoryCard.read(bytes)?.takeIf { it.formatted }
+        return ua.jenchen.saveshelf.data.saves.identify.MemoryCards.read(bytes)?.takeIf { it.formatted }
     }
 
     private suspend fun resolveItem(item: SyncItem, choice: ConflictChoice): ItemResult {

@@ -56,21 +56,23 @@ data class SaveUnit(
     val lastSyncedVersionId: String? = null,
     val status: SyncStatus = SyncStatus.LOCAL_ONLY,
     val scannedAt: Long,
-    /** For a memory card image: the game saves inside it (PS2). Null for other saves or unknown formats. */
+    /** For a memory card image: the game saves inside it (PS1, PS2). Null for other saves or unknown formats. */
     val card: CardContents? = null,
 )
 
-/** One game's save inside a memory card image (a PS2 card folder). */
+/** One game's save inside a memory card image (a PS2 card folder, a PS1 card file). */
 @kotlinx.serialization.Serializable
 data class CardSave(
-    /** The card's folder name, e.g. "BASLUS-20685AE2". */
+    /** The save's name on the card, e.g. "BASLUS-20685AE2"; unique on one card. */
     val folder: String,
-    /** From icon.sys, normalised ("Ape Escape 2"); null when the save has no readable title. */
+    /** From the save's own header, normalised ("Ape Escape 2"); null when it has no readable title. */
     val title: String? = null,
     /** Serial derived from the folder ("SLUS-20685"), when it looks like one. */
     val gameCode: String? = null,
     val modified: Long = 0,
     val sizeBytes: Long = 0,
+    /** Which console's card this is; PS2 for cards read before PS1 cards were. */
+    val console: ConsoleId = ConsoleId.PS2,
 )
 
 /** What a memory card image holds. An unformatted card (never used by the emulator) holds nothing. */

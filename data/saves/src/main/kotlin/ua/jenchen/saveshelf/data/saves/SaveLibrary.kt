@@ -129,10 +129,10 @@ fun SaveUnit.toEntity() = SaveUnitEntity(
     cardJson = card?.let { SaveLibrary.json.encodeToString(CardContents.serializer(), it) },
 )
 
-/** The game a save inside a memory card belongs to: by serial when the folder has one ("ps2:SLUS-20685"). */
+/** The game a save inside a memory card belongs to: by serial when the save has one ("ps2:SLUS-20685"). */
 fun CardSave.game(): Game = Game(
-    gameKey = "ps2:" + (gameCode ?: folder),
-    console = ConsoleId.PS2,
+    gameKey = (if (console == ConsoleId.PS1) "ps1:" else "ps2:") + (gameCode ?: folder),
+    console = console,
     title = title ?: folder,
     titleId = gameCode,
 )
