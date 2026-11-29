@@ -255,6 +255,29 @@ class SyncEngineTest {
     }
 
     @Test
+    fun `the quick check sees another device's new version, not its own uploads or what it already has`() = runTest {
+        a.write(srm, "a1"); a.push()
+        b.pull()
+        val (first, t1) = b.engine.cloudNews(null)
+        assertTrue(first) // no token yet: sync once to start
+
+        val (quiet, t2) = b.engine.cloudNews(t1)
+        assertEquals(false, quiet)
+
+        b.write(srm, "b2"); b.push() // B's own upload
+        val (own, t3) = b.engine.cloudNews(t2)
+        assertEquals(false, own)
+
+        a.pull(); a.write(srm, "a3"); a.push() // A uploads something new
+        val (news, t4) = b.engine.cloudNews(t3)
+        assertTrue(news)
+
+        b.pull() // B takes it; the same change is no longer news
+        assertEquals(false, b.engine.cloudNews(t3).first)
+        assertEquals(false, b.engine.cloudNews(t4).first)
+    }
+
+    @Test
     fun `folder saves sync as a whole`() = runTest {
         a.write("PSP/SAVEDATA/ULUS10041DATA00/DATA.BIN", "d1")
         a.write("PSP/SAVEDATA/ULUS10041DATA00/ICON0.PNG", "i1")

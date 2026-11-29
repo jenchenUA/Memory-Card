@@ -119,9 +119,10 @@
     <string name="autosync_after_emulator">エミュレータを閉じたあと</string>
     <string name="autosync_after_emulator_text">ゲームを離れてから 15 秒後に同期します。監視中は控えめな通知が表示されます。</string>
     <string name="autosync_periodic">スケジュール</string>
-    <string name="autosync_periodic_text">ネットワークがあり電池が十分なとき、数時間ごとにバックグラウンドで送受信します。</string>
+    <string name="autosync_periodic_text">ネットワークがあり電池が十分なとき、バックグラウンドで送受信します。15 分ごとの場合は他の端末が何か送ったかだけを確認し、送っていれば同期します。</string>
     <string name="autosync_periodic_off">オフ</string>
     <string name="autosync_hours">%1$d 時間</string>
+    <string name="autosync_minutes">%1$d 分</string>
     <string name="autosync_usage_needed">エミュレータが画面から離れたことを知るために「使用状況へのアクセス」が必要です。それ以外の情報は読み取りません。</string>
     <string name="autosync_usage_grant">使用状況へのアクセスを許可</string>
     <string name="autosync_done_button">完了</string>

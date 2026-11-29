@@ -119,9 +119,10 @@
     <string name="autosync_after_emulator">După ce se închide un emulator</string>
     <string name="autosync_after_emulator_text">La 15 secunde după ce ieși dintr-un joc. Cât timp Memory Card urmărește, se vede o notificare discretă.</string>
     <string name="autosync_periodic">După program</string>
-    <string name="autosync_periodic_text">Trimite și preia în fundal la câteva ore, când există rețea și baterie suficientă.</string>
+    <string name="autosync_periodic_text">Trimite și preia în fundal, când există rețea și baterie suficientă. La fiecare 15 min doar verifică dacă celelalte dispozitive au trimis ceva și sincronizează dacă da.</string>
     <string name="autosync_periodic_off">Oprit</string>
     <string name="autosync_hours">%1$d h</string>
+    <string name="autosync_minutes">%1$d min</string>
     <string name="autosync_usage_needed">Pentru asta e nevoie de „Acces la datele de utilizare”, ca Memory Card să vadă când un emulator iese de pe ecran. Nu se citește nimic altceva.</string>
     <string name="autosync_usage_grant">Permite accesul la datele de utilizare</string>
     <string name="autosync_done_button">Gata</string>

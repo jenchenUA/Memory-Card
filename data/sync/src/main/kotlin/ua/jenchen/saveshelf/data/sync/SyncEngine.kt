@@ -109,6 +109,20 @@ class SyncEngine(
     private val device: DeviceIdentity,
 ) {
 
+    /**
+     * The cheap "anything new?" for the 15-minute schedule: the Drive changes since [token], and
+     * whether any of them is a version from another device this device has not seen (its own uploads
+     * and versions it already downloaded don't count). No token yet: everything is news. Returns the
+     * token for the next look, taken before any sync that follows, so nothing slips through.
+     */
+    suspend fun cloudNews(token: String?): Pair<Boolean, String> {
+        val page = cloud.listChanges(token)
+        if (token == null) return true to page.nextToken
+        val me = device.deviceId()
+        val news = page.saves.any { r -> r.versions.any { v -> v.deviceId != me && index.version(v.versionId) == null } }
+        return news to page.nextToken
+    }
+
     /** Current decision for every save, local and cloud-only; also stores the resulting badges. */
     suspend fun plan(): List<SyncItem> {
         val all = mergeDuplicates(cloud.listChanges(null).saves)

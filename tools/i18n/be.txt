@@ -154,9 +154,10 @@ autosync_on_open_text|Таксама калі вяртаюся да яго, не
 autosync_after_emulator|Пасля закрыцця эмулятара
 autosync_after_emulator_text|Праз 15 секунд пасля выхаду з гульні. Пакуль Memory Card сочыць, відаць ціхае апавяшчэнне.
 autosync_periodic|Па раскладзе
-autosync_periodic_text|Адпраўляць і забіраць у фоне кожныя некалькі гадзін, калі ёсць сетка і дастаткова зарада.
+autosync_periodic_text|Адпраўляць і забіраць у фоне, калі ёсць сетка і дастаткова зарада. Кожныя 15 хв толькі правярае, ці іншыя вашы прылады нешта адправілі, і сінхранізуе, калі так.
 autosync_periodic_off|Выкл.
 autosync_hours|%1$d гадз
+autosync_minutes|%1$d хв
 autosync_usage_needed|Для гэтага патрэбны «Доступ да даных пра выкарыстанне» — так Memory Card бачыць, калі эмулятар знікае з экрана. Нічога іншага не чытаецца.
 autosync_usage_grant|Даць доступ
 autosync_done_button|Гатова

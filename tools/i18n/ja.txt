@@ -154,9 +154,10 @@ autosync_on_open_text|戻ってきたときも同期します（1 分に 1 回�
 autosync_after_emulator|エミュレータを閉じたあと
 autosync_after_emulator_text|ゲームを離れてから 15 秒後に同期します。監視中は控えめな通知が表示されます。
 autosync_periodic|スケジュール
-autosync_periodic_text|ネットワークがあり電池が十分なとき、数時間ごとにバックグラウンドで送受信します。
+autosync_periodic_text|ネットワークがあり電池が十分なとき、バックグラウンドで送受信します。15 分ごとの場合は他の端末が何か送ったかだけを確認し、送っていれば同期します。
 autosync_periodic_off|オフ
 autosync_hours|%1$d 時間
+autosync_minutes|%1$d 分
 autosync_usage_needed|エミュレータが画面から離れたことを知るために「使用状況へのアクセス」が必要です。それ以外の情報は読み取りません。
 autosync_usage_grant|使用状況へのアクセスを許可
 autosync_done_button|完了

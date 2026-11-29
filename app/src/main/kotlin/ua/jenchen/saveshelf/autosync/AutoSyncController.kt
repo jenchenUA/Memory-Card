@@ -24,13 +24,13 @@ class AutoSyncController @Inject constructor(
             UsageAccess.granted(context) &&
             auth.connection.value is DriveConnection.Connected
         if (wanted) EmulatorWatchService.start(context) else EmulatorWatchService.stop(context)
-        val hours = settings.state.value.intervalHours.takeIf { auth.connection.value is DriveConnection.Connected } ?: 0
-        if (hours != scheduledHours) {
-            PeriodicSyncWorker.schedule(context, hours)
-            scheduledHours = hours
+        val minutes = settings.state.value.intervalMinutes.takeIf { auth.connection.value is DriveConnection.Connected } ?: 0
+        if (minutes != scheduledMinutes) {
+            PeriodicSyncWorker.schedule(context, minutes)
+            scheduledMinutes = minutes
         }
     }
 
     /** What this process last asked WorkManager for; -1 = not yet, so the first update always applies it. */
-    private var scheduledHours = -1
+    private var scheduledMinutes = -1
 }

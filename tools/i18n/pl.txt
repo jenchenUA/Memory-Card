@@ -154,9 +154,10 @@ autosync_on_open_text|Także przy powrocie do niego, najwyżej raz na minutę.
 autosync_after_emulator|Po zamknięciu emulatora
 autosync_after_emulator_text|15 sekund po wyjściu z gry. Gdy Memory Card czuwa, widać ciche powiadomienie.
 autosync_periodic|Według harmonogramu
-autosync_periodic_text|Wysyłaj i pobieraj w tle co kilka godzin, gdy jest sieć i dość baterii.
+autosync_periodic_text|Wysyłaj i pobieraj w tle, gdy jest sieć i dość baterii. Co 15 min tylko sprawdza, czy inne twoje urządzenia coś wysłały, i wtedy synchronizuje.
 autosync_periodic_off|Wył.
 autosync_hours|%1$d godz.
+autosync_minutes|%1$d min
 autosync_usage_needed|Do tego potrzebny jest „Dostęp do danych o użyciu”, aby Memory Card widział, kiedy emulator znika z ekranu. Nic innego nie jest odczytywane.
 autosync_usage_grant|Zezwól na dostęp do danych o użyciu
 autosync_done_button|Gotowe
