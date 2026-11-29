@@ -6,12 +6,25 @@ Memory Card syncs your emulator saves between Android devices through **your own
 
 _Working name of the project: SaveShelf (repository history, `applicationId` `ua.jenchen.saveshelf`, Kotlin packages)._
 
+## Screenshots
+
+<p align="center">
+  <img src="screenshots/odin3-ps2-memory-card.jpg" width="49%" alt="PS2 memory card games named from disc images (AYN Odin3)">
+  <img src="screenshots/odin3-wii-u.jpg" width="49%" alt="Wii U saves from Cemu (AYN Odin3)">
+  <img src="screenshots/odin3-gamecube.jpg" width="49%" alt="GameCube saves from Dolphin (AYN Odin3)">
+  <img src="screenshots/thor-automatic-sync.jpg" width="49%" alt="Automatic sync settings (AYN Thor)">
+</p>
+<p align="center">
+  <img src="screenshots/thor-dual-screen.jpg" width="60%" alt="Both screens of the AYN Thor: the grid on top, the selected save and sync buttons below">
+</p>
+
 ## Features
 
 - **Manual sync with two buttons.** "⬆ Upload" sends local changes, "⬇ Download" brings changes from the cloud. Every save shows its state: synced, has changes, newer in the cloud, conflict, cloud only.
-- **Automatic sync, if you want it.** When the app opens, shortly after you leave an emulator, and/or on a schedule (every 1–24 hours in the background, on a network). All off by default; ⋮ → "Automatic sync".
+- **Automatic sync, if you want it.** When the app opens, shortly after you leave an emulator, and/or on a schedule in the background (every 15 minutes to 24 hours, on a network). Every 15 minutes is a quick check that syncs only when another device uploaded something new. All off by default; ⋮ → "Automatic sync".
 - **Safe by design.** Nothing is overwritten silently: a conflict is settled for you only when one side’s save is clearly newer by its own date (for PS2 cards, game by game), and every replaced or deleted file goes to a local backup first, downloads are hash-checked before they touch anything, and files are written to a temporary copy and renamed.
 - **Delete with care.** From this device only, from the cloud only, or everywhere, with **Undo**. Saves deleted from the cloud are removed from Drive for good after 30 days.
+- **Real game names.** Taken from ROM file names, the saves' own data, Cemu's game list, PS2 disc images (shared through the cloud with devices that don't have the discs) and 3DS ROM headers.
 - **Covers.** From [SteamGridDB](https://www.steamgriddb.com) with your own free API key (the first-run wizard explains how to get one, with a QR code for your phone), or from libretro-thumbnails without a key.
 - **Handhelds first.** Full gamepad / D-pad control, layouts for wide, square and tall screens, and dual-screen support on the **AYN Thor**: the save grid on the top screen, the selected save and the sync buttons on the bottom one.
 - **Private.** The app only sees its own hidden folder in Drive (`drive.appdata` scope). No servers of ours, no ads, no analytics. See the [privacy policy](PRIVACY.md).
@@ -21,21 +34,21 @@ _Working name of the project: SaveShelf (repository history, `applicationId` `ua
 
 | Emulator | Consoles | What is synced | Status |
 |---|---|---|---|
-| RetroArch | NES, SNES, Genesis, GB/GBC/GBA, N64, DS, PS1, PSP | battery saves (`.srm`, `.sav`); PS1 memory cards show one tile per game | 🧪 in testing |
+| RetroArch | NES, SNES, Genesis, GB/GBC/GBA, N64, DS, PS1, PSP | battery saves (`.srm`, `.sav`); PS1 memory cards show one tile per game | ✅ tested |
 | PPSSPP | PSP | `SAVEDATA` game folders | ✅ tested |
 | Dolphin | GameCube, Wii | GameCube `.gci` saves, Wii title folders | ✅ tested |
-| Cemu | Wii U | game save folders (`mlc01/usr/save/00050000/<title ID>`); the active Cemu account's save moves to the active account on another device | 🧪 in testing |
+| Cemu | Wii U | game save folders (`mlc01/usr/save/00050000/<title ID>`); the active Cemu account's save moves to the active account on another device | ✅ tested |
+| NetherSX2 / AetherSX2 | PS2 | memory cards, one tile per game | ✅ tested |
+| ARMSX2 | PS2 | the same memory cards, shared with NetherSX2 | ✅ tested |
+| Citra / Citra MMJ / Lime3DS | 3DS | game save folders (`title/00040000/<title ID>`), named from the ROMs or the game's extra data | ✅ tested |
+| Azahar | 3DS | the same save folders, shared with Citra; also a user folder such as `Games/3DS` | ✅ tested |
+| melonDS | DS | battery saves, also from the ROM folder (only `.sav`/`.dsv`, never ROMs) | ✅ tested |
+| WatermelonDS | DS | battery saves, shared with melonDS | ✅ tested |
 | DuckStation | PS1 | memory cards, one tile per game | ⏸ off in releases for now, see below |
-| NetherSX2 / AetherSX2 | PS2 | memory cards, one tile per game | 🧪 in testing |
-| ARMSX2 | PS2 | the same memory cards, shared with NetherSX2 | 🧪 in testing |
-| Citra / Citra MMJ / Lime3DS | 3DS | game save folders (`title/00040000/<title ID>`), named from the game's extra data | 🧪 in testing |
-| Azahar | 3DS | the same save folders, shared with Citra; also a user folder such as `Games/3DS` | 🧪 in testing |
-| melonDS | DS | battery saves, also from the ROM folder (only `.sav`/`.dsv`, never ROMs) | 🧪 in testing |
-| WatermelonDS | DS | battery saves, shared with melonDS | 🧪 in testing |
 
 DuckStation on Android 11+ creates its files readable by itself only, so no other app can open them, even with "All files access" (checked on the AYN Odin3), so release builds leave DuckStation out for now; debug builds still offer it, list its files and say why they can’t be read.
 
-Sync with Cemu, RetroArch, DuckStation, NetherSX2 / AetherSX2, ARMSX2, Citra / Lime3DS / Azahar, melonDS and WatermelonDS is still being tested: it should work, but expect rough edges and keep your own backups for now.
+Every emulator above except DuckStation has been tested with real saves on two devices. Memory Card keeps a local backup of everything it replaces, but it is a young app: keeping your own backups of saves you care about is still a good idea.
 
 Some emulators write the same save files: Citra and Azahar (3DS), melonDS and WatermelonDS (DS), NetherSX2 / AetherSX2 and ARMSX2 (PS2). Each pair syncs as one save per game, so a save made in one on a phone continues in the other on a handheld. On each device one of them syncs (the folder wizard keeps to that), and a ROM folder two emulators share belongs to one of them only, so no save is synced twice.
 
@@ -106,4 +119,4 @@ GitHub Actions ([release.yml](.github/workflows/release.yml)) builds, signs and 
 
 ## Status
 
-Version 0.8 completed the first phase (MVP): local library, Google Drive sync, conflicts, backups, deletion, covers, handheld UI. Version 0.9 adds automatic sync (when the app opens, after an emulator closes, on a schedule), conflicts settled by the saves' own dates, one tile per game on PS1/PS2 memory cards, Citra MMJ, Azahar, WatermelonDS and ARMSX2, emulators that share saves, and game names and covers for 3DS and DS. Next: a full conflict comparison screen, "keep both", version history; later Shizuku for `Android/data`, client-side encryption and other storage providers.
+Version 0.8 completed the first phase (MVP): local library, Google Drive sync, conflicts, backups, deletion, covers, handheld UI. Version 0.9 adds automatic sync (when the app opens, after an emulator closes, on a schedule), conflicts settled by the saves' own dates, one tile per game on PS1/PS2 memory cards, Citra MMJ, Azahar, WatermelonDS and ARMSX2, emulators that share saves, and game names and covers for 3DS and DS. Since then: Cemu (Wii U), a 15-minute check for saves from other devices, and PS2 game names from disc images. Next: a full conflict comparison screen, "keep both", version history; later Shizuku for `Android/data`, client-side encryption and other storage providers.
