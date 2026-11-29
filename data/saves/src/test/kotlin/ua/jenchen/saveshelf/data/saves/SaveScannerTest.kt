@@ -212,6 +212,19 @@ class SaveScannerTest {
     }
 
     @Test
+    fun `folders of an emulator hidden in this build are not scanned`() = runTest {
+        fs.addFile("RetroArch/saves/A (USA).srm", "a")
+        val index = FakeIndex(mutableListOf(raSource))
+        val hiding = object : EmulatorCatalog {
+            override suspend fun profiles() = listOf(dolphin, ppsspp)
+            override val hidden = setOf("retroarch")
+        }
+        val report = SaveScanner(index, hiding, listOf(fs), Clock.fixed(Instant.EPOCH, ZoneOffset.UTC), { "id-${++n}" }, ScanLimits()).scan()
+        assertTrue(report.sources.isEmpty())
+        assertTrue(index.units.isEmpty())
+    }
+
+    @Test
     fun `a ps1 memory card lists its games, by serial`() = runTest {
         fs.addFile(
             "RetroArch/saves/Castlevania - Symphony of the Night (USA).srm",

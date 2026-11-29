@@ -11,5 +11,5 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 object AppModule {
     @Provides
-    fun appBuildInfo(): AppBuildInfo = AppBuildInfo(versionName = BuildConfig.VERSION_NAME, flavor = BuildConfig.FLAVOR)
+    fun appBuildInfo(): AppBuildInfo = AppBuildInfo(versionName = BuildConfig.VERSION_NAME, flavor = BuildConfig.FLAVOR, debug = BuildConfig.DEBUG)
 }

@@ -33,4 +33,5 @@ data class DeviceInfo(
 data class AppBuildInfo(
     val versionName: String,
     val flavor: String,
+    val debug: Boolean = false,
 )

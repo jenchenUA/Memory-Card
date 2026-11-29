@@ -77,7 +77,8 @@ class SaveScanner(
     suspend fun scan(): ScanReport {
         val start = clock.millis()
         val profiles = catalog.profiles().associateBy { it.id }
-        val results = index.enabledSources().map { source ->
+        // A folder added before its emulator was hidden in this build stays in the database, unscanned.
+        val results = index.enabledSources().filter { it.emulatorId !in catalog.hidden }.map { source ->
             try {
                 scanSource(source, profiles[source.emulatorId])
             } catch (e: CancellationException) {
