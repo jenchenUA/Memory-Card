@@ -364,13 +364,12 @@
     },
     {
       "id": "citra",
-      "displayName": "Citra / Lime3DS / Azahar",
+      "displayName": "Citra / Lime3DS",
       "packages": [
         "org.citra.citra_emu",
         "org.citra.citra_emu.canary",
         "org.citra.emu",
-        "io.github.lime3ds.android",
-        "org.azahar_emu.azahar"
+        "io.github.lime3ds.android"
       ],
       "consoles": [
         "n3ds"
@@ -391,13 +390,6 @@
           "needs": "saf"
         },
         {
-          "path": "azahar-emu/sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000",
-          "root": "sharedStorage",
-          "kind": "folder",
-          "needs": "saf",
-          "note": "Тека користувача Azahar за замовчуванням — не перевірено"
-        },
-        {
           "path": "Android/data/org.citra.citra_emu/files/sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000",
           "root": "appSpecificExternal",
           "kind": "folder",
@@ -409,6 +401,38 @@
         "pattern": "^[0-9a-fA-F]{8}$"
       },
       "notes": "Збереження: <user>/sdmc/Nintendo 3DS/<id0>/<id1>/title/00040000/<titleId>/data (id0/id1 у Citra — нулі). Назва гри — з SMDH у extdata/00000000/<titleId>>8>/icon."
+    },
+    {
+      "id": "azahar",
+      "displayName": "Azahar",
+      "packages": [
+        "org.azahar_emu.azahar"
+      ],
+      "consoles": [
+        "n3ds"
+      ],
+      "saveCandidates": [
+        {
+          "path": "Games/3DS/sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000",
+          "root": "sharedStorage",
+          "kind": "folder",
+          "needs": "saf",
+          "verification": "verified",
+          "note": "Перевірено: AYN Thor (Azahar 2127.0.1): тека користувача обрана вручну (Games/3DS); формат збережень той самий, що в Citra"
+        },
+        {
+          "path": "azahar-emu/sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000",
+          "root": "sharedStorage",
+          "kind": "folder",
+          "needs": "saf",
+          "note": "Тека користувача Azahar за замовчуванням — не перевірено"
+        }
+      ],
+      "gameId": {
+        "strategy": "titleIdFolder",
+        "pattern": "^[0-9a-fA-F]{8}$"
+      },
+      "notes": "Наступник Citra: ті самі теки й файли збережень (data/00000001 + 00000001.metadata), тож збереження спільні з Citra (SaveFamily). Теку користувача обирають при першому запуску; вибрана вручну тека знаходить title/00040000 сама."
     },
     {
       "id": "melonds",
