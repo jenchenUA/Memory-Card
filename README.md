@@ -9,6 +9,7 @@ _Working name of the project: SaveShelf (repository history, `applicationId` `ua
 ## Features
 
 - **Manual sync with two buttons.** "⬆ Upload" sends local changes, "⬇ Download" brings changes from the cloud. Every save shows its state: synced, has changes, newer in the cloud, conflict, cloud only.
+- **Automatic sync, if you want it.** When the app opens, shortly after you leave an emulator, and/or on a schedule (every 1–24 hours in the background, on a network). All off by default; ⋮ → "Automatic sync".
 - **Safe by design.** Nothing is overwritten silently: a conflict is settled for you only when one side’s save is clearly newer by its own date (for PS2 cards, game by game), and every replaced or deleted file goes to a local backup first, downloads are hash-checked before they touch anything, and files are written to a temporary copy and renamed.
 - **Delete with care.** From this device only, from the cloud only, or everywhere, with **Undo**. Saves deleted from the cloud are removed from Drive for good after 30 days.
 - **Covers.** From [SteamGridDB](https://www.steamgriddb.com) with your own free API key (the first-run wizard explains how to get one, with a QR code for your phone), or from libretro-thumbnails without a key.
