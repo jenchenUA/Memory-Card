@@ -8,6 +8,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
+import ua.jenchen.saveshelf.core.model.CardSave
+import ua.jenchen.saveshelf.core.model.CardContents
+import kotlinx.coroutines.flow.combine
 import ua.jenchen.saveshelf.core.database.GameEntity
 import ua.jenchen.saveshelf.core.database.SaveSourceDao
 import ua.jenchen.saveshelf.core.database.SaveSourceEntity
@@ -32,6 +35,7 @@ data class SourceSelection(val emulatorId: String, val candidate: SaveCandidate,
 class SaveLibrary @Inject constructor(
     private val sourceDao: SaveSourceDao,
     private val unitDao: SaveUnitDao,
+    private val gameDao: ua.jenchen.saveshelf.core.database.GameDao,
     private val scanner: SaveScanner,
     private val clock: Clock,
 ) {
@@ -46,12 +50,20 @@ class SaveLibrary @Inject constructor(
 
     val hasSources: Flow<Boolean> = sourceDao.observeEnabledCount().map { it > 0 }
 
-    val library: Flow<List<LibraryEntry>> = unitDao.observeLibrary().map { rows ->
-        rows.map { row ->
-            LibraryEntry(
-                unit = row.unit.toModel(),
-                game = row.game?.toModel() ?: Game(row.unit.gameKey, ConsoleId.UNKNOWN, row.unit.gameKey),
-            )
+    /**
+     * One entry per save; a memory card image becomes one entry per game on it (they share the card's
+     * unit), and a card with nothing on it — unformatted or empty — is not shown at all.
+     */
+    val library: Flow<List<LibraryEntry>> = combine(unitDao.observeLibrary(), gameDao.observeAll()) { rows, gameRows ->
+        val games = gameRows.associateBy({ it.gameKey }, { it.toModel() })
+        rows.flatMap { row ->
+            val unit = row.unit.toModel()
+            val card = unit.card
+            when {
+                card == null -> listOf(LibraryEntry(unit, row.game?.toModel() ?: Game(unit.gameKey, ConsoleId.UNKNOWN, unit.gameKey)))
+                !card.formatted || card.saves.isEmpty() -> emptyList()
+                else -> card.saves.map { save -> LibraryEntry(unit, games[save.game().gameKey] ?: save.game(), save) }
+            }
         }
     }
 
@@ -108,11 +120,21 @@ fun SaveSourceEntity.toModel() = SaveSource(
 fun SaveUnitEntity.toModel() = SaveUnit(
     saveId, gameKey, emulatorId, sourceId, kind, slotLabel, relativePath, isFolder, sizeBytes, lastModified,
     fileCount, localHash, presentLocally, lastSyncedVersionId, status, scannedAt,
+    card = cardJson?.let { runCatching { SaveLibrary.json.decodeFromString(CardContents.serializer(), it) }.getOrNull() },
 )
 
 fun SaveUnit.toEntity() = SaveUnitEntity(
     saveId, gameKey, emulatorId, sourceId, kind, slotLabel, relativePath, isFolder, sizeBytes, lastModified,
     fileCount, localHash, presentLocally, lastSyncedVersionId, status, scannedAt,
+    cardJson = card?.let { SaveLibrary.json.encodeToString(CardContents.serializer(), it) },
+)
+
+/** The game a save inside a memory card belongs to: by serial when the folder has one ("ps2:SLUS-20685"). */
+fun CardSave.game(): Game = Game(
+    gameKey = "ps2:" + (gameCode ?: folder),
+    console = ConsoleId.PS2,
+    title = title ?: folder,
+    titleId = gameCode,
 )
 
 fun GameEntity.toModel() = Game(gameKey, console, title, region, titleId, artPath?.takeUnless { it.startsWith("none:") })

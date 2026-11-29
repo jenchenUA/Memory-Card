@@ -20,6 +20,7 @@ import ua.jenchen.saveshelf.data.emulators.EmulatorCatalog
 import ua.jenchen.saveshelf.data.saves.hash.ContentHasher
 import ua.jenchen.saveshelf.data.saves.identify.GameIdentifier
 import ua.jenchen.saveshelf.data.saves.identify.NintendoSaveMeta
+import ua.jenchen.saveshelf.data.saves.identify.Ps2MemoryCard
 import ua.jenchen.saveshelf.data.saves.identify.readUpTo
 import ua.jenchen.saveshelf.data.saves.identify.ParamSfo
 import java.time.Clock
@@ -118,6 +119,7 @@ class SaveScanner(
         var changed = 0
         scanned.forEach { (unit, game, status) ->
             mergeGame(game)
+            unit.card?.saves?.forEach { mergeGame(it.game()) } // so covers are looked up per game
             index.upsertUnit(unit)
             when (status) {
                 Change.ADDED -> added++
@@ -147,7 +149,15 @@ class SaveScanner(
         val id = GameIdentifier.identify(effective, if (isGci) ConsoleId.GAMECUBE else console, file.relativePath, isFolder = false, metadataTitle = metaTitle)
         val sameFingerprint = previous != null && previous.sizeBytes == file.sizeBytes && previous.lastModified == file.lastModified
         val hash = if (sameFingerprint) previous!!.localHash else ContentHasher.sha256(access.openRead(file.ref))
-        return build(source, id.game, id.slotLabel, file.relativePath, isFolder = false, file.sizeBytes, file.lastModified, 1, hash, previous, now)
+        // A PS2 memory card image: list the games on it (re-read only when the file changed).
+        val card = if (file.name.endsWith(".ps2", ignoreCase = true)) {
+            if (sameFingerprint && previous!!.card != null) previous.card
+            else runCatching { access.openRead(file.ref).use { Ps2MemoryCard.read(it.readBytes()) } }.getOrNull()
+        } else {
+            null
+        }
+        val scanned = build(source, id.game, id.slotLabel, file.relativePath, isFolder = false, file.sizeBytes, file.lastModified, 1, hash, previous, now)
+        return scanned.copy(unit = scanned.unit.copy(card = card))
     }
 
     private suspend fun scanFolder(

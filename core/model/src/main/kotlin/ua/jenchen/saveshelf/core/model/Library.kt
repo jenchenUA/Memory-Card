@@ -56,7 +56,31 @@ data class SaveUnit(
     val lastSyncedVersionId: String? = null,
     val status: SyncStatus = SyncStatus.LOCAL_ONLY,
     val scannedAt: Long,
+    /** For a memory card image: the game saves inside it (PS2). Null for other saves or unknown formats. */
+    val card: CardContents? = null,
 )
 
-/** What the library screen shows per save. */
-data class LibraryEntry(val unit: SaveUnit, val game: Game)
+/** One game's save inside a memory card image (a PS2 card folder). */
+@kotlinx.serialization.Serializable
+data class CardSave(
+    /** The card's folder name, e.g. "BASLUS-20685AE2". */
+    val folder: String,
+    /** From icon.sys, normalised ("Ape Escape 2"); null when the save has no readable title. */
+    val title: String? = null,
+    /** Serial derived from the folder ("SLUS-20685"), when it looks like one. */
+    val gameCode: String? = null,
+    val modified: Long = 0,
+    val sizeBytes: Long = 0,
+)
+
+/** What a memory card image holds. An unformatted card (never used by the emulator) holds nothing. */
+@kotlinx.serialization.Serializable
+data class CardContents(val formatted: Boolean, val saves: List<CardSave> = emptyList())
+
+/**
+ * What the library screen shows per tile: a save, or one game's save inside a memory card ([cardSave]).
+ * Several entries can share one [unit] (one card file); [key] tells them apart.
+ */
+data class LibraryEntry(val unit: SaveUnit, val game: Game, val cardSave: CardSave? = null) {
+    val key: String get() = cardSave?.let { "${unit.saveId}/${it.folder}" } ?: unit.saveId
+}
