@@ -51,6 +51,7 @@ class SteamGridDb(
             ArtShape.LANDSCAPE -> listOf(LANDSCAPE, PORTRAIT)
             // A portrait cover cropped to a square loses less than a banner letterboxed into one.
             ArtShape.SQUARE -> listOf(SQUARE, PORTRAIT, LANDSCAPE)
+            ArtShape.SQUARE_WIDE -> listOf(SQUARE, LANDSCAPE, PORTRAIT)
             ArtShape.PORTRAIT -> listOf(PORTRAIT)
         }
         for (dimensions in order) {

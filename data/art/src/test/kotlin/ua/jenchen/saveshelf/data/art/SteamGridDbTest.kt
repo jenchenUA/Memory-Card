@@ -101,6 +101,18 @@ class SteamGridDbTest {
     }
 
     @Test
+    fun `snes asks for a square cover first and falls back to a banner, not a portrait box`() = runTest {
+        val sgdb = api(
+            "search/autocomplete/EarthBound" to (200 to """{"success":true,"data":[{"id":3,"name":"EarthBound"}]}"""),
+            "dimensions=512x512" to (200 to """{"success":true,"data":[]}"""),
+            "dimensions=920x430" to (200 to """{"success":true,"data":[{"url":"https://cdn/wide.png","score":2}]}"""),
+            "dimensions=600x900" to (200 to """{"success":true,"data":[{"url":"https://cdn/p.png","score":9}]}"""),
+        )
+        assertEquals("https://cdn/wide.png", sgdb.cover("key", "EarthBound", ArtShape.SQUARE_WIDE)?.imageUrl)
+        assertEquals(ArtShape.SQUARE_WIDE, ua.jenchen.saveshelf.core.model.ConsoleId.SNES.artShape())
+    }
+
+    @Test
     fun `a shorter title of the series is not the same game`() {
         val results = listOf(1L to "Super Mario Advance", 2L to "Super Mario World")
         assertNull(SteamGridDb.pickGame(results, "Super Mario Advance 2 - Super Mario World"))

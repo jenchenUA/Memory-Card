@@ -4,16 +4,21 @@ import ua.jenchen.saveshelf.core.model.ConsoleId
 import java.net.URLEncoder
 import java.util.Locale
 
-/** The shape of cover that fills the label a console's medium is drawn with. */
-enum class ArtShape { PORTRAIT, LANDSCAPE, SQUARE }
+/**
+ * The shape of cover that fills the label a console's medium is drawn with. [SQUARE_WIDE] is for a
+ * label a little wider than square (SNES, 5:4): a square cover cropped to it keeps the logo, while a
+ * 920×430 banner would only be letterboxed; banners are still the fallback there.
+ */
+enum class ArtShape { PORTRAIT, LANDSCAPE, SQUARE, SQUARE_WIDE }
 
 /**
  * Cartridge labels are wide, so a landscape cover (with the logo) reads better than a cropped
  * portrait box; the DS/3DS card label is close to square, where a banner would only be letterboxed.
  */
 fun ConsoleId.artShape(): ArtShape = when (this) {
-    ConsoleId.NES, ConsoleId.SNES, ConsoleId.GENESIS, ConsoleId.GB, ConsoleId.GBC, ConsoleId.GBA,
+    ConsoleId.NES, ConsoleId.GENESIS, ConsoleId.GB, ConsoleId.GBC, ConsoleId.GBA,
     ConsoleId.N64, ConsoleId.SWITCH -> ArtShape.LANDSCAPE
+    ConsoleId.SNES -> ArtShape.SQUARE_WIDE
     ConsoleId.NDS, ConsoleId.N3DS -> ArtShape.SQUARE
     else -> ArtShape.PORTRAIT
 }
