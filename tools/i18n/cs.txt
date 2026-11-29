@@ -6,8 +6,8 @@ library_empty|Zatím nebyly nalezeny žádné uložené hry. Zkontrolujte vybran
 library_drive_connect_text|Připojte Disk Google a synchronizujte uložené hry mezi zařízeními. Memory Card vidí jen svou vlastní skrytou složku na Disku.
 library_drive_connect|Připojit
 library_drive_disconnect|Odpojit Disk Google
-library_push|⬆ Nahrát
-library_pull|⬇ Stáhnout
+library_push|Nahrát
+library_pull|Stáhnout
 library_drive_account|Disk Google: %1$s
 library_drive_account_unknown|Disk Google je připojen
 library_cloud_only|V cloudu je ještě %1$d uložených her: „Stáhnout“ je přidá do tohoto zařízení

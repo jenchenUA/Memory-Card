@@ -9,8 +9,8 @@
     <string name="library_drive_connect_text">Conecte o Google Drive para sincronizar saves entre seus dispositivos. O Memory Card só vê a própria pasta oculta no Drive.</string>
     <string name="library_drive_connect">Conectar</string>
     <string name="library_drive_disconnect">Desconectar Google Drive</string>
-    <string name="library_push">⬆ Enviar</string>
-    <string name="library_pull">⬇ Baixar</string>
+    <string name="library_push">Enviar</string>
+    <string name="library_pull">Baixar</string>
     <string name="library_drive_account">Google Drive: %1$s</string>
     <string name="library_drive_account_unknown">Google Drive conectado</string>
     <string name="library_cloud_only">Mais %1$d saves na nuvem: “Baixar” os adiciona a este dispositivo</string>

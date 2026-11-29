@@ -1,5 +1,8 @@
 package ua.jenchen.saveshelf.feature.library
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Upload
 import ua.jenchen.saveshelf.core.model.LibraryEntry
 import android.app.Activity
 import ua.jenchen.saveshelf.feature.library.autosync.AutoSyncDialog
@@ -525,8 +528,12 @@ private fun SyncButtons(state: LibraryUiState, actions: LibraryActions, vertical
                 color = CardPalette.Text,
             )
         } else {
-            Button(onClick = actions.push, enabled = !state.busy, modifier = m) { Text(stringResource(R.string.library_push)) }
-            OutlinedButton(onClick = actions.pull, enabled = !state.busy, modifier = m) { Text(stringResource(R.string.library_pull)) }
+            Button(onClick = actions.push, enabled = !state.busy, modifier = m) {
+                ButtonLabel(Icons.Rounded.Upload, stringResource(R.string.library_push))
+            }
+            OutlinedButton(onClick = actions.pull, enabled = !state.busy, modifier = m) {
+                ButtonLabel(Icons.Rounded.Download, stringResource(R.string.library_pull))
+            }
         }
     }
     if (vertical) {
@@ -617,4 +624,12 @@ private fun ArtSettingsDialog(hasKey: Boolean, onSave: (String) -> Unit, onRemov
             }
         },
     )
+}
+
+/** An icon and a label, vertically centred (a text arrow like "⬆" sat on the font's baseline instead). */
+@Composable
+private fun ButtonLabel(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) {
+    Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
+    Spacer(Modifier.width(8.dp))
+    Text(text)
 }

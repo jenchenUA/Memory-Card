@@ -9,8 +9,8 @@
     <string name="library_drive_connect_text">Підключи Google Drive, щоб синхронізувати збереження між пристроями. Memory Card бачить лише власну приховану теку в Drive.</string>
     <string name="library_drive_connect">Підключити</string>
     <string name="library_drive_disconnect">Відключити Google Drive</string>
-    <string name="library_push">⬆ Відправити</string>
-    <string name="library_pull">⬇ Забрати</string>
+    <string name="library_push">Відправити</string>
+    <string name="library_pull">Забрати</string>
     <string name="library_drive_account">Google Drive: %1$s</string>
     <string name="library_drive_account_unknown">Google Drive підключено</string>
     <string name="library_cloud_only">У хмарі є ще збережень: %1$d — «Забрати» додасть їх на цей пристрій</string>

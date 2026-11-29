@@ -9,8 +9,8 @@
     <string name="library_drive_connect_text">Připojte Disk Google a synchronizujte uložené hry mezi zařízeními. Memory Card vidí jen svou vlastní skrytou složku na Disku.</string>
     <string name="library_drive_connect">Připojit</string>
     <string name="library_drive_disconnect">Odpojit Disk Google</string>
-    <string name="library_push">⬆ Nahrát</string>
-    <string name="library_pull">⬇ Stáhnout</string>
+    <string name="library_push">Nahrát</string>
+    <string name="library_pull">Stáhnout</string>
     <string name="library_drive_account">Disk Google: %1$s</string>
     <string name="library_drive_account_unknown">Disk Google je připojen</string>
     <string name="library_cloud_only">V cloudu je ještě %1$d uložených her: „Stáhnout“ je přidá do tohoto zařízení</string>

@@ -6,8 +6,8 @@ library_empty|Nessun salvataggio trovato finora. Controlla le cartelle scelte o 
 library_drive_connect_text|Collega Google Drive per sincronizzare i salvataggi tra i tuoi dispositivi. Memory Card vede solo la propria cartella nascosta in Drive.
 library_drive_connect|Collega
 library_drive_disconnect|Scollega Google Drive
-library_push|⬆ Carica
-library_pull|⬇ Scarica
+library_push|Carica
+library_pull|Scarica
 library_drive_account|Google Drive: %1$s
 library_drive_account_unknown|Google Drive collegato
 library_cloud_only|Altri %1$d salvataggi nel cloud: “Scarica” li aggiunge a questo dispositivo

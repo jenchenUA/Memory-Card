@@ -9,8 +9,8 @@
     <string name="library_drive_connect_text">Collega Google Drive per sincronizzare i salvataggi tra i tuoi dispositivi. Memory Card vede solo la propria cartella nascosta in Drive.</string>
     <string name="library_drive_connect">Collega</string>
     <string name="library_drive_disconnect">Scollega Google Drive</string>
-    <string name="library_push">⬆ Carica</string>
-    <string name="library_pull">⬇ Scarica</string>
+    <string name="library_push">Carica</string>
+    <string name="library_pull">Scarica</string>
     <string name="library_drive_account">Google Drive: %1$s</string>
     <string name="library_drive_account_unknown">Google Drive collegato</string>
     <string name="library_cloud_only">Altri %1$d salvataggi nel cloud: “Scarica” li aggiunge a questo dispositivo</string>

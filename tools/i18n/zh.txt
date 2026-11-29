@@ -6,8 +6,8 @@ library_empty|还没有找到存档。请检查所选文件夹，或者玩一会
 library_drive_connect_text|连接 Google 云端硬盘，在设备之间同步存档。Memory Card 只能看到它在云端硬盘中的专属隐藏文件夹。
 library_drive_connect|连接
 library_drive_disconnect|断开 Google 云端硬盘
-library_push|⬆ 上传
-library_pull|⬇ 下载
+library_push|上传
+library_pull|下载
 library_drive_account|Google 云端硬盘：%1$s
 library_drive_account_unknown|已连接 Google 云端硬盘
 library_cloud_only|云端还有 %1$d 个存档：“下载”会将它们添加到此设备

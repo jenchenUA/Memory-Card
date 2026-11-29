@@ -9,8 +9,8 @@
     <string name="library_drive_connect_text">连接 Google 云端硬盘，在设备之间同步存档。Memory Card 只能看到它在云端硬盘中的专属隐藏文件夹。</string>
     <string name="library_drive_connect">连接</string>
     <string name="library_drive_disconnect">断开 Google 云端硬盘</string>
-    <string name="library_push">⬆ 上传</string>
-    <string name="library_pull">⬇ 下载</string>
+    <string name="library_push">上传</string>
+    <string name="library_pull">下载</string>
     <string name="library_drive_account">Google 云端硬盘：%1$s</string>
     <string name="library_drive_account_unknown">已连接 Google 云端硬盘</string>
     <string name="library_cloud_only">云端还有 %1$d 个存档：“下载”会将它们添加到此设备</string>

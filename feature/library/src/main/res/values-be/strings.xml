@@ -9,8 +9,8 @@
     <string name="library_drive_connect_text">Падключыце Google Drive, каб сінхранізаваць захаванні паміж прыладамі. Memory Card бачыць толькі ўласную схаваную папку ў Drive.</string>
     <string name="library_drive_connect">Падключыць</string>
     <string name="library_drive_disconnect">Адключыць Google Drive</string>
-    <string name="library_push">⬆ Адправіць</string>
-    <string name="library_pull">⬇ Забраць</string>
+    <string name="library_push">Адправіць</string>
+    <string name="library_pull">Забраць</string>
     <string name="library_drive_account">Google Drive: %1$s</string>
     <string name="library_drive_account_unknown">Google Drive падключаны</string>
     <string name="library_cloud_only">У воблаку ёсць яшчэ захаванняў: %1$d — «Забраць» дадасць іх на гэтую прыладу</string>

@@ -9,8 +9,8 @@
     <string name="library_drive_connect_text">Connectez Google Drive pour synchroniser vos sauvegardes entre vos appareils. Memory Card ne voit que son propre dossier caché dans Drive.</string>
     <string name="library_drive_connect">Connecter</string>
     <string name="library_drive_disconnect">Déconnecter Google Drive</string>
-    <string name="library_push">⬆ Envoyer</string>
-    <string name="library_pull">⬇ Récupérer</string>
+    <string name="library_push">Envoyer</string>
+    <string name="library_pull">Récupérer</string>
     <string name="library_drive_account">Google Drive : %1$s</string>
     <string name="library_drive_account_unknown">Google Drive connecté</string>
     <string name="library_cloud_only">%1$d sauvegardes de plus dans le cloud : « Récupérer » les ajoute à cet appareil</string>

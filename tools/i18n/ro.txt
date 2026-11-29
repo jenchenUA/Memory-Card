@@ -6,8 +6,8 @@ library_empty|Nu s-au găsit încă salvări. Verifică dosarele alese sau joac�
 library_drive_connect_text|Conectează Google Drive ca să sincronizezi salvările între dispozitive. Memory Card vede doar propriul dosar ascuns din Drive.
 library_drive_connect|Conectează
 library_drive_disconnect|Deconectează Google Drive
-library_push|⬆ Încarcă
-library_pull|⬇ Descarcă
+library_push|Încarcă
+library_pull|Descarcă
 library_drive_account|Google Drive: %1$s
 library_drive_account_unknown|Google Drive conectat
 library_cloud_only|Încă %1$d salvări în cloud: „Descarcă” le adaugă pe acest dispozitiv

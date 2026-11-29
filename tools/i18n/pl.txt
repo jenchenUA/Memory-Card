@@ -6,8 +6,8 @@ library_empty|Nie znaleziono jeszcze zapisów. Sprawdź wybrane foldery albo pog
 library_drive_connect_text|Połącz Dysk Google, aby synchronizować zapisy między urządzeniami. Memory Card widzi tylko własny ukryty folder na Dysku.
 library_drive_connect|Połącz
 library_drive_disconnect|Odłącz Dysk Google
-library_push|⬆ Wyślij
-library_pull|⬇ Pobierz
+library_push|Wyślij
+library_pull|Pobierz
 library_drive_account|Dysk Google: %1$s
 library_drive_account_unknown|Dysk Google połączony
 library_cloud_only|Jeszcze %1$d zapisów w chmurze: „Pobierz” doda je na to urządzenie

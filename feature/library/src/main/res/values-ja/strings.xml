@@ -9,8 +9,8 @@
     <string name="library_drive_connect_text">Google ドライブに接続して、デバイス間でセーブを同期しましょう。Memory Card がアクセスできるのはドライブ内の自分専用の隠しフォルダだけです。</string>
     <string name="library_drive_connect">接続</string>
     <string name="library_drive_disconnect">Google ドライブとの接続を解除</string>
-    <string name="library_push">⬆ アップロード</string>
-    <string name="library_pull">⬇ ダウンロード</string>
+    <string name="library_push">アップロード</string>
+    <string name="library_pull">ダウンロード</string>
     <string name="library_drive_account">Google ドライブ：%1$s</string>
     <string name="library_drive_account_unknown">Google ドライブに接続済み</string>
     <string name="library_cloud_only">クラウドにさらに %1$d 件のセーブがあります。「ダウンロード」でこのデバイスに追加されます</string>

@@ -6,8 +6,8 @@ library_empty|Nenhum save encontrado ainda. Verifique as pastas escolhidas ou jo
 library_drive_connect_text|Conecte o Google Drive para sincronizar saves entre seus dispositivos. O Memory Card só vê a própria pasta oculta no Drive.
 library_drive_connect|Conectar
 library_drive_disconnect|Desconectar Google Drive
-library_push|⬆ Enviar
-library_pull|⬇ Baixar
+library_push|Enviar
+library_pull|Baixar
 library_drive_account|Google Drive: %1$s
 library_drive_account_unknown|Google Drive conectado
 library_cloud_only|Mais %1$d saves na nuvem: “Baixar” os adiciona a este dispositivo

@@ -6,8 +6,8 @@ library_empty|Захаванняў пакуль не знойдзена. Пра�
 library_drive_connect_text|Падключыце Google Drive, каб сінхранізаваць захаванні паміж прыладамі. Memory Card бачыць толькі ўласную схаваную папку ў Drive.
 library_drive_connect|Падключыць
 library_drive_disconnect|Адключыць Google Drive
-library_push|⬆ Адправіць
-library_pull|⬇ Забраць
+library_push|Адправіць
+library_pull|Забраць
 library_drive_account|Google Drive: %1$s
 library_drive_account_unknown|Google Drive падключаны
 library_cloud_only|У воблаку ёсць яшчэ захаванняў: %1$d — «Забраць» дадасць іх на гэтую прыладу

@@ -9,8 +9,8 @@
     <string name="library_drive_connect_text">Conecta Google Drive para sincronizar tus partidas entre dispositivos. Memory Card solo ve su propia carpeta oculta en Drive.</string>
     <string name="library_drive_connect">Conectar</string>
     <string name="library_drive_disconnect">Desconectar Google Drive</string>
-    <string name="library_push">⬆ Subir</string>
-    <string name="library_pull">⬇ Descargar</string>
+    <string name="library_push">Subir</string>
+    <string name="library_pull">Descargar</string>
     <string name="library_drive_account">Google Drive: %1$s</string>
     <string name="library_drive_account_unknown">Google Drive conectado</string>
     <string name="library_cloud_only">%1$d partidas más en la nube: «Descargar» las añade a este dispositivo</string>

@@ -11,8 +11,8 @@
     <string name="library_drive_connect_text">Connect Google Drive to sync saves between your devices. Memory Card only sees its own hidden folder in Drive.</string>
     <string name="library_drive_connect">Connect</string>
     <string name="library_drive_disconnect">Disconnect Google Drive</string>
-    <string name="library_push">⬆ Upload</string>
-    <string name="library_pull">⬇ Download</string>
+    <string name="library_push">Upload</string>
+    <string name="library_pull">Download</string>
     <string name="library_drive_account">Google Drive: %1$s</string>
     <string name="library_drive_account_unknown">Google Drive connected</string>
     <string name="library_cloud_only">%1$d more saves in the cloud: Download adds them to this device</string>

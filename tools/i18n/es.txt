@@ -6,8 +6,8 @@ library_empty|Aún no se han encontrado partidas guardadas. Revisa las carpetas 
 library_drive_connect_text|Conecta Google Drive para sincronizar tus partidas entre dispositivos. Memory Card solo ve su propia carpeta oculta en Drive.
 library_drive_connect|Conectar
 library_drive_disconnect|Desconectar Google Drive
-library_push|⬆ Subir
-library_pull|⬇ Descargar
+library_push|Subir
+library_pull|Descargar
 library_drive_account|Google Drive: %1$s
 library_drive_account_unknown|Google Drive conectado
 library_cloud_only|%1$d partidas más en la nube: «Descargar» las añade a este dispositivo

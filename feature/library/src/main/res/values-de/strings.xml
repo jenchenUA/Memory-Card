@@ -9,8 +9,8 @@
     <string name="library_drive_connect_text">Verbinde Google Drive, um Spielstände zwischen deinen Geräten zu synchronisieren. Memory Card sieht nur seinen eigenen versteckten Ordner in Drive.</string>
     <string name="library_drive_connect">Verbinden</string>
     <string name="library_drive_disconnect">Google Drive trennen</string>
-    <string name="library_push">⬆ Hochladen</string>
-    <string name="library_pull">⬇ Herunterladen</string>
+    <string name="library_push">Hochladen</string>
+    <string name="library_pull">Herunterladen</string>
     <string name="library_drive_account">Google Drive: %1$s</string>
     <string name="library_drive_account_unknown">Google Drive verbunden</string>
     <string name="library_cloud_only">%1$d weitere Spielstände in der Cloud: „Herunterladen“ holt sie auf dieses Gerät</string>

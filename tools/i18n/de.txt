@@ -6,8 +6,8 @@ library_empty|Noch keine Spielstände gefunden. Prüfe die gewählten Ordner ode
 library_drive_connect_text|Verbinde Google Drive, um Spielstände zwischen deinen Geräten zu synchronisieren. Memory Card sieht nur seinen eigenen versteckten Ordner in Drive.
 library_drive_connect|Verbinden
 library_drive_disconnect|Google Drive trennen
-library_push|⬆ Hochladen
-library_pull|⬇ Herunterladen
+library_push|Hochladen
+library_pull|Herunterladen
 library_drive_account|Google Drive: %1$s
 library_drive_account_unknown|Google Drive verbunden
 library_cloud_only|%1$d weitere Spielstände in der Cloud: „Herunterladen“ holt sie auf dieses Gerät

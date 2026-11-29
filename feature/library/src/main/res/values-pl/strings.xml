@@ -9,8 +9,8 @@
     <string name="library_drive_connect_text">Połącz Dysk Google, aby synchronizować zapisy między urządzeniami. Memory Card widzi tylko własny ukryty folder na Dysku.</string>
     <string name="library_drive_connect">Połącz</string>
     <string name="library_drive_disconnect">Odłącz Dysk Google</string>
-    <string name="library_push">⬆ Wyślij</string>
-    <string name="library_pull">⬇ Pobierz</string>
+    <string name="library_push">Wyślij</string>
+    <string name="library_pull">Pobierz</string>
     <string name="library_drive_account">Dysk Google: %1$s</string>
     <string name="library_drive_account_unknown">Dysk Google połączony</string>
     <string name="library_cloud_only">Jeszcze %1$d zapisów w chmurze: „Pobierz” doda je na to urządzenie</string>

@@ -46,6 +46,15 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowDownward
+import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Cloud
+import androidx.compose.material.icons.rounded.PriorityHigh
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -383,24 +392,28 @@ internal fun variantOf(entry: LibraryEntry): String {
     return if (tags > 0) stem.substring(tags).trim() else stem
 }
 
+/**
+ * The sync state as a small round badge. Vector icons, not text glyphs: a font places "✓" or "!" by
+ * its own metrics, so they sat off-centre in the circle; an icon is drawn in the middle of its box.
+ */
 @Composable
 private fun BoxScope.StatusBadge(entry: LibraryEntry, modifier: Modifier) {
-    val (symbol, color) = when {
-        !entry.unit.presentLocally -> "✕" to Color(0xFF6B7280)
+    val (icon, color) = when {
+        !entry.unit.presentLocally -> Icons.Rounded.Close to Color(0xFF6B7280)
         else -> when (entry.unit.status) {
-            SyncStatus.SYNCED -> "✓" to Color(0xFF34C77B)
-            SyncStatus.LOCAL_AHEAD -> "↑" to Color(0xFF4C8DFF)
-            SyncStatus.REMOTE_AHEAD -> "↓" to Color(0xFFF2B33D)
-            SyncStatus.CONFLICT -> "!" to Color(0xFFFF5C5C)
-            SyncStatus.CLOUD_ONLY -> "☁" to Color(0xFF8FB4FF)
-            SyncStatus.UNSYNCED -> "⊘" to Color(0xFF7C86A8)
+            SyncStatus.SYNCED -> Icons.Rounded.Check to Color(0xFF34C77B)
+            SyncStatus.LOCAL_AHEAD -> Icons.Rounded.ArrowUpward to Color(0xFF4C8DFF)
+            SyncStatus.REMOTE_AHEAD -> Icons.Rounded.ArrowDownward to Color(0xFFF2B33D)
+            SyncStatus.CONFLICT -> Icons.Rounded.PriorityHigh to Color(0xFFFF5C5C)
+            SyncStatus.CLOUD_ONLY -> Icons.Rounded.Cloud to Color(0xFF8FB4FF)
+            SyncStatus.UNSYNCED -> Icons.Rounded.Block to Color(0xFF7C86A8)
             SyncStatus.LOCAL_ONLY -> return
         }
     }
     Box(
         modifier.padding(4.dp).size(20.dp).background(color, CircleShape),
         contentAlignment = Alignment.Center,
-    ) { Text(symbol, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+    ) { Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp)) }
 }
 
 @Composable
