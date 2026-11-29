@@ -381,7 +381,9 @@ class SyncEngine(
         for (unit in units) {
             if (unit.lastSyncedVersionId != null || unit.saveId in remote) continue
             val key = matchKey(unit.emulatorId, unit.gameKey, unit.kind, unit.slotLabel)
-            val match = remote.values.firstOrNull { it.meta.matchKey == key && it.meta.saveId !in taken } ?: continue
+            // The same emulator's save first, then a family member's (Citra's NSMB2 before Azahar's).
+            val candidates = remote.values.filter { it.meta.matchKey == key && it.meta.saveId !in taken }
+            val match = candidates.firstOrNull { it.meta.emulatorId == unit.emulatorId } ?: candidates.firstOrNull() ?: continue
             index.reassignSaveId(unit.saveId, match.meta.saveId)
             index.unhide(match.meta.saveId) // played again after "delete from this device": sync it again
             taken -= unit.saveId

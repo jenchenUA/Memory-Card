@@ -159,6 +159,26 @@ class SyncEngineTest {
     }
 
     @Test
+    fun `a new save joins its own emulator's cloud save before a family member's`() = runTest {
+        val wm = "Android/data/me.magnum.melondualds/files/saves"
+        val nds = ua.jenchen.saveshelf.core.model.SaveCandidate("Games/NDS", kind = ua.jenchen.saveshelf.core.model.SaveKind.BATTERY)
+        val wmCandidate = ua.jenchen.saveshelf.core.model.SaveCandidate(wm, ua.jenchen.saveshelf.core.model.StorageRoot.APP_SPECIFIC_EXTERNAL, ua.jenchen.saveshelf.core.model.SaveKind.BATTERY)
+        a.fs.addDir(wm).addDir("Games/NDS")
+        a.index.sources += ua.jenchen.saveshelf.core.model.SaveSource(3, "watermelonds", wmCandidate, ua.jenchen.saveshelf.core.model.AccessMethod.ALL_FILES)
+        a.index.sources += ua.jenchen.saveshelf.core.model.SaveSource(4, "melonds", nds, ua.jenchen.saveshelf.core.model.AccessMethod.ALL_FILES)
+        a.write("$wm/Chrono.sav", "watermelon"); a.write("Games/NDS/Chrono.sav", "melon"); a.push()
+        val melonId = a.index.units.values.single { it.emulatorId == "melonds" }.saveId
+
+        b.fs.addDir("Games/NDS")
+        b.index.sources += ua.jenchen.saveshelf.core.model.SaveSource(4, "melonds", nds, ua.jenchen.saveshelf.core.model.AccessMethod.ALL_FILES)
+        b.write("Games/NDS/Chrono.sav", "melon")
+        b.push()
+
+        assertEquals(melonId, b.index.units.values.single { it.relativePath == "Chrono.sav" }.saveId)
+        assertEquals(2, cloud.saves().size)
+    }
+
+    @Test
     fun `folder saves sync as a whole`() = runTest {
         a.write("PSP/SAVEDATA/ULUS10041DATA00/DATA.BIN", "d1")
         a.write("PSP/SAVEDATA/ULUS10041DATA00/ICON0.PNG", "i1")
