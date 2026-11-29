@@ -111,7 +111,7 @@
     <string name="library_running_auto">Se sincronizează…</string>
     <string name="msg_auto_synced">Sincronizate automat: %1$d</string>
     <string name="autosync_title">Sincronizare automată</string>
-    <string name="autosync_text">Memory Card încarcă și descarcă singur salvările. Conflictele nu sunt rezolvate niciodată automat: vei primi în schimb o notificare.</string>
+    <string name="autosync_text">Memory Card încarcă și descarcă singur salvările. Un conflict se rezolvă singur doar când salvarea de pe o parte e clar mai nouă; altfel primești o notificare.</string>
     <string name="autosync_needs_drive">Conectează mai întâi Google Drive.</string>
     <string name="autosync_on_open">Când deschid Memory Card</string>
     <string name="autosync_on_open_text">Și când revin la el, cel mult o dată pe minut.</string>
@@ -129,6 +129,7 @@
     <string name="autosync_setup_continue">Continuă</string>
     <string name="card_slot">Cardul %1$s</string>
     <string name="card_note_alone">Salvată pe cardul de memorie %1$s. Sincronizarea și ștergerea se aplică întregului card.</string>
+    <string name="msg_report_by_date">conflicte rezolvate după salvarea mai nouă: %1$d</string>
     <plurals name="games">
         <item quantity="one">%1$d joc</item>
         <item quantity="few">%1$d jocuri</item>

@@ -111,7 +111,7 @@
     <string name="library_running_auto">Synchronizuji…</string>
     <string name="msg_auto_synced">Automaticky synchronizováno: %1$d</string>
     <string name="autosync_title">Automatická synchronizace</string>
-    <string name="autosync_text">Memory Card sám nahrává a stahuje uložené hry. Konflikty se nikdy neřeší automaticky – místo toho dostanete oznámení.</string>
+    <string name="autosync_text">Memory Card sám nahrává a stahuje uložené hry. Konflikt se vyřeší sám jen tehdy, když je uložená hra na jedné straně zřetelně novější; jinak dostanete oznámení.</string>
     <string name="autosync_needs_drive">Nejdřív připojte Disk Google.</string>
     <string name="autosync_on_open">Když otevřu Memory Card</string>
     <string name="autosync_on_open_text">Také při návratu do něj, nejvýš jednou za minutu.</string>
@@ -129,6 +129,7 @@
     <string name="autosync_setup_continue">Pokračovat</string>
     <string name="card_slot">Karta %1$s</string>
     <string name="card_note_alone">Uloženo na paměťové kartě %1$s. Synchronizace i mazání se týkají celé karty.</string>
+    <string name="msg_report_by_date">konflikty vyřešené podle novější uložené hry: %1$d</string>
     <plurals name="games">
         <item quantity="one">%1$d hra</item>
         <item quantity="few">%1$d hry</item>

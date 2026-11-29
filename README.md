@@ -9,7 +9,7 @@ _Working name of the project: SaveShelf (repository history, `applicationId` `ua
 ## Features
 
 - **Manual sync with two buttons.** "⬆ Upload" sends local changes, "⬇ Download" brings changes from the cloud. Every save shows its state: synced, has changes, newer in the cloud, conflict, cloud only.
-- **Safe by design.** Nothing is overwritten silently: conflicts are never resolved for you, every replaced or deleted file goes to a local backup first, downloads are hash-checked before they touch anything, and files are written to a temporary copy and renamed.
+- **Safe by design.** Nothing is overwritten silently: a conflict is settled for you only when one side’s save is clearly newer by its own date (for PS2 cards, game by game), and every replaced or deleted file goes to a local backup first, downloads are hash-checked before they touch anything, and files are written to a temporary copy and renamed.
 - **Delete with care.** From this device only, from the cloud only, or everywhere, with **Undo**. Saves deleted from the cloud are removed from Drive for good after 30 days.
 - **Covers.** From [SteamGridDB](https://www.steamgriddb.com) with your own free API key (the first-run wizard explains how to get one, with a QR code for your phone), or from libretro-thumbnails without a key.
 - **Handhelds first.** Full gamepad / D-pad control, layouts for wide, square and tall screens, and dual-screen support on the **AYN Thor**: the save grid on the top screen, the selected save and the sync buttons on the bottom one.

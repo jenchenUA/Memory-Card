@@ -137,7 +137,7 @@ console_other|Ostatní
 library_running_auto|Synchronizuji…
 msg_auto_synced|Automaticky synchronizováno: %1$d
 autosync_title|Automatická synchronizace
-autosync_text|Memory Card sám nahrává a stahuje uložené hry. Konflikty se nikdy neřeší automaticky – místo toho dostanete oznámení.
+autosync_text|Memory Card sám nahrává a stahuje uložené hry. Konflikt se vyřeší sám jen tehdy, když je uložená hra na jedné straně zřetelně novější; jinak dostanete oznámení.
 autosync_needs_drive|Nejdřív připojte Disk Google.
 autosync_on_open|Když otevřu Memory Card
 autosync_on_open_text|Také při návratu do něj, nejvýš jednou za minutu.
@@ -156,3 +156,4 @@ autosync_setup_continue|Pokračovat
 card_slot|Karta %1$s
 card_note_alone|Uloženo na paměťové kartě %1$s. Synchronizace i mazání se týkají celé karty.
 @card_note_others|one=Uloženo na paměťové kartě %1$s spolu s %2$d další uloženou hrou. Synchronizace i mazání se týkají celé karty.|few=Uloženo na paměťové kartě %1$s spolu s %2$d dalšími uloženými hrami. Synchronizace i mazání se týkají celé karty.|many=Uloženo na paměťové kartě %1$s spolu s %2$d další uložené hry. Synchronizace i mazání se týkají celé karty.|other=Uloženo na paměťové kartě %1$s spolu s %2$d dalšími uloženými hrami. Synchronizace i mazání se týkají celé karty.
+msg_report_by_date|konflikty vyřešené podle novější uložené hry: %1$d

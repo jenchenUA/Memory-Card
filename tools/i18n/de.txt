@@ -137,7 +137,7 @@ console_other|Andere
 library_running_auto|Synchronisiere…
 msg_auto_synced|Automatisch synchronisiert: %1$d
 autosync_title|Automatische Synchronisierung
-autosync_text|Memory Card lädt Spielstände selbst hoch und herunter. Konflikte werden nie automatisch gelöst – stattdessen bekommst du eine Benachrichtigung.
+autosync_text|Memory Card lädt Spielstände selbst hoch und herunter. Ein Konflikt wird nur gelöst, wenn eine Seite eindeutig neuer ist; sonst bekommst du eine Benachrichtigung.
 autosync_needs_drive|Verbinde zuerst Google Drive.
 autosync_on_open|Wenn ich Memory Card öffne
 autosync_on_open_text|Auch beim Zurückkehren, höchstens einmal pro Minute.
@@ -156,3 +156,4 @@ autosync_setup_continue|Weiter
 card_slot|Karte %1$s
 card_note_alone|Gespeichert auf Memory Card %1$s. Synchronisieren und Löschen betreffen die ganze Karte.
 @card_note_others|one=Gespeichert auf Memory Card %1$s mit %2$d weiteren Spielstand. Synchronisieren und Löschen betreffen die ganze Karte.|other=Gespeichert auf Memory Card %1$s mit %2$d weiteren Spielständen. Synchronisieren und Löschen betreffen die ganze Karte.
+msg_report_by_date|Konflikte nach neuerem Spielstand gelöst: %1$d

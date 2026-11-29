@@ -111,7 +111,7 @@
     <string name="library_running_auto">Sincronizando…</string>
     <string name="msg_auto_synced">Sincronizados automaticamente: %1$d</string>
     <string name="autosync_title">Sincronização automática</string>
-    <string name="autosync_text">O Memory Card envia e baixa saves sozinho. Conflitos nunca são resolvidos automaticamente: você recebe uma notificação.</string>
+    <string name="autosync_text">O Memory Card envia e baixa saves sozinho. Um conflito só é resolvido quando o save de um lado é claramente mais recente; caso contrário, você recebe uma notificação.</string>
     <string name="autosync_needs_drive">Conecte o Google Drive primeiro.</string>
     <string name="autosync_on_open">Quando eu abrir o Memory Card</string>
     <string name="autosync_on_open_text">Também ao voltar para ele, no máximo uma vez por minuto.</string>
@@ -129,6 +129,7 @@
     <string name="autosync_setup_continue">Continuar</string>
     <string name="card_slot">Cartão %1$s</string>
     <string name="card_note_alone">Salvo no cartão de memória %1$s. A sincronização e a exclusão valem para o cartão inteiro.</string>
+    <string name="msg_report_by_date">conflitos resolvidos pelo save mais recente: %1$d</string>
     <plurals name="games">
         <item quantity="one">%1$d jogo</item>
         <item quantity="many">%1$d jogos</item>

@@ -137,7 +137,7 @@ console_other|其他
 library_running_auto|正在同步…
 msg_auto_synced|已自动同步：%1$d
 autosync_title|自动同步
-autosync_text|Memory Card 会自动上传和下载存档。冲突永远不会被自动解决，而是会通知您。
+autosync_text|Memory Card 会自动上传和下载存档。只有当一方的存档明显更新时才会自动解决冲突，否则会通知您。
 autosync_needs_drive|请先连接 Google 云端硬盘。
 autosync_on_open|打开 Memory Card 时
 autosync_on_open_text|返回应用时也会同步，每分钟最多一次。
@@ -156,3 +156,4 @@ autosync_setup_continue|继续
 card_slot|记忆卡 %1$s
 card_note_alone|保存在记忆卡 %1$s 上。同步和删除会作用于整张记忆卡。
 @card_note_others|other=与另外 %2$d 个存档一起保存在记忆卡 %1$s 上。同步和删除会作用于整张记忆卡。
+msg_report_by_date|按较新存档解决的冲突：%1$d

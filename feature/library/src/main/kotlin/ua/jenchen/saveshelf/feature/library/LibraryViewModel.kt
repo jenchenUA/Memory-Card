@@ -39,6 +39,7 @@ import ua.jenchen.saveshelf.data.sync.ConflictChoice
 import ua.jenchen.saveshelf.data.sync.DeleteMode
 import ua.jenchen.saveshelf.data.sync.Deletion
 import ua.jenchen.saveshelf.data.sync.Outcome
+import ua.jenchen.saveshelf.data.sync.RESOLVED_BY_DATE
 import ua.jenchen.saveshelf.data.sync.SyncReport
 import ua.jenchen.saveshelf.data.sync.SyncRepository
 import ua.jenchen.saveshelf.data.sync.SyncState
@@ -274,6 +275,7 @@ class LibraryViewModel @Inject constructor(
         val parts = buildList {
             add(text(verb, done))
             r.count(Outcome.DELETED).takeIf { it > 0 }?.let { add(text(R.string.msg_report_deleted, it)) }
+            r.results.count { it.message == RESOLVED_BY_DATE }.takeIf { it > 0 }?.let { add(text(R.string.msg_report_by_date, it)) }
             r.count(Outcome.SKIPPED_CONFLICT).takeIf { it > 0 }?.let { add(text(R.string.msg_report_conflicts, it)) }
             r.count(Outcome.SKIPPED_BUSY).takeIf { it > 0 }?.let { add(text(R.string.msg_report_busy, it)) }
             r.count(Outcome.FAILED).takeIf { it > 0 }?.let { add(text(R.string.msg_report_failed, it)) }

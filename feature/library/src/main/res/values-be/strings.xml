@@ -111,7 +111,7 @@
     <string name="library_running_auto">Сінхранізую…</string>
     <string name="msg_auto_synced">Сінхранізавана аўтаматычна: %1$d</string>
     <string name="autosync_title">Аўтасінхранізацыя</string>
-    <string name="autosync_text">Memory Card сам адпраўляе і забірае захаванні. Канфлікты ніколі не вырашаюцца аўтаматычна — замест гэтага вы атрымаеце апавяшчэнне.</string>
+    <string name="autosync_text">Memory Card сам адпраўляе і забірае захаванні. Канфлікт вырашаецца сам толькі тады, калі захаванне з аднаго боку відавочна навейшае; інакш вы атрымаеце апавяшчэнне.</string>
     <string name="autosync_needs_drive">Спачатку падключыце Google Drive.</string>
     <string name="autosync_on_open">Калі адкрываю Memory Card</string>
     <string name="autosync_on_open_text">Таксама калі вяртаюся да яго, не часцей за раз на хвіліну.</string>
@@ -129,6 +129,7 @@
     <string name="autosync_setup_continue">Працягнуць</string>
     <string name="card_slot">Карта %1$s</string>
     <string name="card_note_alone">Ляжыць на карце памяці %1$s. Сінхранізацыя і выдаленне тычацца ўсёй карты.</string>
+    <string name="msg_report_by_date">канфліктаў вырашана паводле навейшага захавання: %1$d</string>
     <plurals name="games">
         <item quantity="one">%1$d гульня</item>
         <item quantity="few">%1$d гульні</item>

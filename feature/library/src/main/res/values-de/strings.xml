@@ -111,7 +111,7 @@
     <string name="library_running_auto">Synchronisiere…</string>
     <string name="msg_auto_synced">Automatisch synchronisiert: %1$d</string>
     <string name="autosync_title">Automatische Synchronisierung</string>
-    <string name="autosync_text">Memory Card lädt Spielstände selbst hoch und herunter. Konflikte werden nie automatisch gelöst – stattdessen bekommst du eine Benachrichtigung.</string>
+    <string name="autosync_text">Memory Card lädt Spielstände selbst hoch und herunter. Ein Konflikt wird nur gelöst, wenn eine Seite eindeutig neuer ist; sonst bekommst du eine Benachrichtigung.</string>
     <string name="autosync_needs_drive">Verbinde zuerst Google Drive.</string>
     <string name="autosync_on_open">Wenn ich Memory Card öffne</string>
     <string name="autosync_on_open_text">Auch beim Zurückkehren, höchstens einmal pro Minute.</string>
@@ -129,6 +129,7 @@
     <string name="autosync_setup_continue">Weiter</string>
     <string name="card_slot">Karte %1$s</string>
     <string name="card_note_alone">Gespeichert auf Memory Card %1$s. Synchronisieren und Löschen betreffen die ganze Karte.</string>
+    <string name="msg_report_by_date">Konflikte nach neuerem Spielstand gelöst: %1$d</string>
     <plurals name="games">
         <item quantity="one">%1$d Spiel</item>
         <item quantity="other">%1$d Spiele</item>

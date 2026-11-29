@@ -113,7 +113,7 @@
     <string name="library_running_auto">Syncing…</string>
     <string name="msg_auto_synced">Synced automatically: %1$d</string>
     <string name="autosync_title">Automatic sync</string>
-    <string name="autosync_text">Memory Card uploads and downloads saves on its own. Conflicts are never resolved automatically: you get a notification instead.</string>
+    <string name="autosync_text">Memory Card uploads and downloads saves on its own. A conflict is settled only when one side’s save is clearly newer; otherwise you get a notification.</string>
     <string name="autosync_needs_drive">Connect Google Drive first.</string>
     <string name="autosync_on_open">When I open Memory Card</string>
     <string name="autosync_on_open_text">Also when coming back to it, at most once a minute.</string>
@@ -131,6 +131,7 @@
     <string name="autosync_setup_continue">Continue</string>
     <string name="card_slot">Card %1$s</string>
     <string name="card_note_alone">Saved on memory card %1$s. Sync and deletion apply to the whole card.</string>
+    <string name="msg_report_by_date">conflicts settled by the newer save: %1$d</string>
     <plurals name="games">
         <item quantity="one">%1$d game</item>
         <item quantity="other">%1$d games</item>

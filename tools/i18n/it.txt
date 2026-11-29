@@ -137,7 +137,7 @@ console_other|Altro
 library_running_auto|Sincronizzazione…
 msg_auto_synced|Sincronizzati automaticamente: %1$d
 autosync_title|Sincronizzazione automatica
-autosync_text|Memory Card carica e scarica i salvataggi da solo. I conflitti non vengono mai risolti automaticamente: riceverai invece una notifica.
+autosync_text|Memory Card carica e scarica i salvataggi da solo. Un conflitto si risolve solo quando il salvataggio di una parte è chiaramente più recente; altrimenti riceverai una notifica.
 autosync_needs_drive|Collega prima Google Drive.
 autosync_on_open|Quando apro Memory Card
 autosync_on_open_text|Anche quando ci torno, al massimo una volta al minuto.
@@ -156,3 +156,4 @@ autosync_setup_continue|Continua
 card_slot|Scheda %1$s
 card_note_alone|Salvato sulla memory card %1$s. Sincronizzazione ed eliminazione riguardano l'intera scheda.
 @card_note_others|one=Salvato sulla memory card %1$s con altri %2$d salvataggio. Sincronizzazione ed eliminazione riguardano l'intera scheda.|many=Salvato sulla memory card %1$s con altri %2$d salvataggi. Sincronizzazione ed eliminazione riguardano l'intera scheda.|other=Salvato sulla memory card %1$s con altri %2$d salvataggi. Sincronizzazione ed eliminazione riguardano l'intera scheda.
+msg_report_by_date|conflitti risolti con il salvataggio più recente: %1$d

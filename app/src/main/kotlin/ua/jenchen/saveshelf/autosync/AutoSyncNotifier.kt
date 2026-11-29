@@ -10,6 +10,7 @@ import androidx.core.app.NotificationManagerCompat
 import ua.jenchen.saveshelf.MainActivity
 import ua.jenchen.saveshelf.R
 import ua.jenchen.saveshelf.data.sync.Outcome
+import ua.jenchen.saveshelf.data.sync.RESOLVED_BY_DATE
 import ua.jenchen.saveshelf.data.sync.SyncReport
 import ua.jenchen.saveshelf.feature.library.R as LibR
 
@@ -41,11 +42,13 @@ class AutoSyncNotifier(private val context: Context) {
         val up = report.count(Outcome.UPLOADED)
         val down = report.count(Outcome.DOWNLOADED)
         val conflicts = report.count(Outcome.SKIPPED_CONFLICT)
+        val byDate = report.results.count { it.message == RESOLVED_BY_DATE }
         val problems = report.count(Outcome.FAILED) + report.count(Outcome.SKIPPED_BUSY)
-        if (up + down + conflicts + problems == 0 || !manager.areNotificationsEnabled()) return
+        if (up + down + byDate + conflicts + problems == 0 || !manager.areNotificationsEnabled()) return
         val text = buildList {
             if (up > 0) add(context.getString(LibR.string.msg_pushed, up))
             if (down > 0) add(context.getString(LibR.string.msg_pulled, down))
+            if (byDate > 0) add(context.getString(LibR.string.msg_report_by_date, byDate))
             if (conflicts > 0) add(context.getString(LibR.string.msg_report_conflicts, conflicts))
             if (problems > 0) add(context.getString(LibR.string.msg_report_failed, problems))
         }.joinToString(" · ")

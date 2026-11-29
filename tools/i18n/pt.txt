@@ -137,7 +137,7 @@ console_other|Outros
 library_running_auto|Sincronizando…
 msg_auto_synced|Sincronizados automaticamente: %1$d
 autosync_title|Sincronização automática
-autosync_text|O Memory Card envia e baixa saves sozinho. Conflitos nunca são resolvidos automaticamente: você recebe uma notificação.
+autosync_text|O Memory Card envia e baixa saves sozinho. Um conflito só é resolvido quando o save de um lado é claramente mais recente; caso contrário, você recebe uma notificação.
 autosync_needs_drive|Conecte o Google Drive primeiro.
 autosync_on_open|Quando eu abrir o Memory Card
 autosync_on_open_text|Também ao voltar para ele, no máximo uma vez por minuto.
@@ -156,3 +156,4 @@ autosync_setup_continue|Continuar
 card_slot|Cartão %1$s
 card_note_alone|Salvo no cartão de memória %1$s. A sincronização e a exclusão valem para o cartão inteiro.
 @card_note_others|one=Salvo no cartão de memória %1$s com mais %2$d save. A sincronização e a exclusão valem para o cartão inteiro.|many=Salvo no cartão de memória %1$s com mais %2$d saves. A sincronização e a exclusão valem para o cartão inteiro.|other=Salvo no cartão de memória %1$s com mais %2$d saves. A sincronização e a exclusão valem para o cartão inteiro.
+msg_report_by_date|conflitos resolvidos pelo save mais recente: %1$d

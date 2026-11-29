@@ -137,7 +137,7 @@ console_other|Autres
 library_running_auto|Synchronisation…
 msg_auto_synced|Synchronisées automatiquement : %1$d
 autosync_title|Synchronisation automatique
-autosync_text|Memory Card envoie et récupère les sauvegardes tout seul. Les conflits ne sont jamais résolus automatiquement : vous recevez une notification à la place.
+autosync_text|Memory Card envoie et récupère les sauvegardes tout seul. Un conflit n'est réglé que si la sauvegarde d'un côté est nettement plus récente ; sinon vous recevez une notification.
 autosync_needs_drive|Connectez d'abord Google Drive.
 autosync_on_open|Quand j'ouvre Memory Card
 autosync_on_open_text|Aussi en y revenant, au plus une fois par minute.
@@ -156,3 +156,4 @@ autosync_setup_continue|Continuer
 card_slot|Carte %1$s
 card_note_alone|Enregistrée sur la carte mémoire %1$s. La synchronisation et la suppression concernent toute la carte.
 @card_note_others|one=Enregistrée sur la carte mémoire %1$s avec %2$d autre sauvegarde. La synchronisation et la suppression concernent toute la carte.|many=Enregistrée sur la carte mémoire %1$s avec %2$d autres sauvegardes. La synchronisation et la suppression concernent toute la carte.|other=Enregistrée sur la carte mémoire %1$s avec %2$d autres sauvegardes. La synchronisation et la suppression concernent toute la carte.
+msg_report_by_date|conflits réglés par la sauvegarde la plus récente : %1$d

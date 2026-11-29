@@ -137,7 +137,7 @@ console_other|Altele
 library_running_auto|Se sincronizează…
 msg_auto_synced|Sincronizate automat: %1$d
 autosync_title|Sincronizare automată
-autosync_text|Memory Card încarcă și descarcă singur salvările. Conflictele nu sunt rezolvate niciodată automat: vei primi în schimb o notificare.
+autosync_text|Memory Card încarcă și descarcă singur salvările. Un conflict se rezolvă singur doar când salvarea de pe o parte e clar mai nouă; altfel primești o notificare.
 autosync_needs_drive|Conectează mai întâi Google Drive.
 autosync_on_open|Când deschid Memory Card
 autosync_on_open_text|Și când revin la el, cel mult o dată pe minut.
@@ -156,3 +156,4 @@ autosync_setup_continue|Continuă
 card_slot|Cardul %1$s
 card_note_alone|Salvată pe cardul de memorie %1$s. Sincronizarea și ștergerea se aplică întregului card.
 @card_note_others|one=Salvată pe cardul de memorie %1$s împreună cu încă %2$d salvare. Sincronizarea și ștergerea se aplică întregului card.|few=Salvată pe cardul de memorie %1$s împreună cu încă %2$d salvări. Sincronizarea și ștergerea se aplică întregului card.|other=Salvată pe cardul de memorie %1$s împreună cu încă %2$d de salvări. Sincronizarea și ștergerea se aplică întregului card.
+msg_report_by_date|conflicte rezolvate după salvarea mai nouă: %1$d

@@ -111,7 +111,7 @@
     <string name="library_running_auto">Synchronizuję…</string>
     <string name="msg_auto_synced">Zsynchronizowano automatycznie: %1$d</string>
     <string name="autosync_title">Automatyczna synchronizacja</string>
-    <string name="autosync_text">Memory Card sam wysyła i pobiera zapisy. Konflikty nigdy nie są rozwiązywane automatycznie – zamiast tego dostaniesz powiadomienie.</string>
+    <string name="autosync_text">Memory Card sam wysyła i pobiera zapisy. Konflikt rozwiązuje się sam tylko wtedy, gdy zapis po jednej stronie jest wyraźnie nowszy; w przeciwnym razie dostaniesz powiadomienie.</string>
     <string name="autosync_needs_drive">Najpierw połącz Dysk Google.</string>
     <string name="autosync_on_open">Gdy otwieram Memory Card</string>
     <string name="autosync_on_open_text">Także przy powrocie do niego, najwyżej raz na minutę.</string>
@@ -129,6 +129,7 @@
     <string name="autosync_setup_continue">Dalej</string>
     <string name="card_slot">Karta %1$s</string>
     <string name="card_note_alone">Zapisano na karcie pamięci %1$s. Synchronizacja i usuwanie dotyczą całej karty.</string>
+    <string name="msg_report_by_date">konflikty rozwiązane według nowszego zapisu: %1$d</string>
     <plurals name="games">
         <item quantity="one">%1$d gra</item>
         <item quantity="few">%1$d gry</item>

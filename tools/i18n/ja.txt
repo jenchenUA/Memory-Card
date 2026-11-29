@@ -137,7 +137,7 @@ console_other|その他
 library_running_auto|同期中…
 msg_auto_synced|自動で同期しました：%1$d
 autosync_title|自動同期
-autosync_text|Memory Card がセーブのアップロードとダウンロードを自動で行います。競合が自動で解決されることはなく、代わりに通知でお知らせします。
+autosync_text|Memory Card がセーブのアップロードとダウンロードを自動で行います。競合は片方のセーブが明らかに新しい場合にのみ自動で解決し、それ以外は通知でお知らせします。
 autosync_needs_drive|先に Google ドライブに接続してください。
 autosync_on_open|Memory Card を開いたとき
 autosync_on_open_text|戻ってきたときも同期します（1 分に 1 回まで）。
@@ -156,3 +156,4 @@ autosync_setup_continue|続ける
 card_slot|カード %1$s
 card_note_alone|メモリーカード %1$s に保存されています。同期と削除はカード全体に適用されます。
 @card_note_others|other=メモリーカード %1$s にほかの %2$d 件のセーブと一緒に保存されています。同期と削除はカード全体に適用されます。
+msg_report_by_date|新しいセーブで解決した競合：%1$d

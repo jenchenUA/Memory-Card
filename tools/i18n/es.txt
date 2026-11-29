@@ -137,7 +137,7 @@ console_other|Otros
 library_running_auto|Sincronizando…
 msg_auto_synced|Sincronizadas automáticamente: %1$d
 autosync_title|Sincronización automática
-autosync_text|Memory Card sube y descarga las partidas por sí solo. Los conflictos nunca se resuelven automáticamente: en su lugar recibirás una notificación.
+autosync_text|Memory Card sube y descarga las partidas por sí solo. Un conflicto solo se resuelve cuando la partida de un lado es claramente más reciente; si no, recibirás una notificación.
 autosync_needs_drive|Conecta primero Google Drive.
 autosync_on_open|Al abrir Memory Card
 autosync_on_open_text|También al volver a él, como mucho una vez por minuto.
@@ -156,3 +156,4 @@ autosync_setup_continue|Continuar
 card_slot|Tarjeta %1$s
 card_note_alone|Guardada en la tarjeta de memoria %1$s. La sincronización y la eliminación afectan a toda la tarjeta.
 @card_note_others|one=Guardada en la tarjeta de memoria %1$s con %2$d partida más. La sincronización y la eliminación afectan a toda la tarjeta.|many=Guardada en la tarjeta de memoria %1$s con %2$d partidas más. La sincronización y la eliminación afectan a toda la tarjeta.|other=Guardada en la tarjeta de memoria %1$s con %2$d partidas más. La sincronización y la eliminación afectan a toda la tarjeta.
+msg_report_by_date|conflictos resueltos por la partida más reciente: %1$d

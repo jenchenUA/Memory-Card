@@ -111,7 +111,7 @@
     <string name="library_running_auto">同期中…</string>
     <string name="msg_auto_synced">自動で同期しました：%1$d</string>
     <string name="autosync_title">自動同期</string>
-    <string name="autosync_text">Memory Card がセーブのアップロードとダウンロードを自動で行います。競合が自動で解決されることはなく、代わりに通知でお知らせします。</string>
+    <string name="autosync_text">Memory Card がセーブのアップロードとダウンロードを自動で行います。競合は片方のセーブが明らかに新しい場合にのみ自動で解決し、それ以外は通知でお知らせします。</string>
     <string name="autosync_needs_drive">先に Google ドライブに接続してください。</string>
     <string name="autosync_on_open">Memory Card を開いたとき</string>
     <string name="autosync_on_open_text">戻ってきたときも同期します（1 分に 1 回まで）。</string>
@@ -129,6 +129,7 @@
     <string name="autosync_setup_continue">続ける</string>
     <string name="card_slot">カード %1$s</string>
     <string name="card_note_alone">メモリーカード %1$s に保存されています。同期と削除はカード全体に適用されます。</string>
+    <string name="msg_report_by_date">新しいセーブで解決した競合：%1$d</string>
     <plurals name="games">
         <item quantity="other">%1$d 本のゲーム</item>
     </plurals>

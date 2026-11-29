@@ -137,7 +137,7 @@ console_other|Inne
 library_running_auto|Synchronizuję…
 msg_auto_synced|Zsynchronizowano automatycznie: %1$d
 autosync_title|Automatyczna synchronizacja
-autosync_text|Memory Card sam wysyła i pobiera zapisy. Konflikty nigdy nie są rozwiązywane automatycznie – zamiast tego dostaniesz powiadomienie.
+autosync_text|Memory Card sam wysyła i pobiera zapisy. Konflikt rozwiązuje się sam tylko wtedy, gdy zapis po jednej stronie jest wyraźnie nowszy; w przeciwnym razie dostaniesz powiadomienie.
 autosync_needs_drive|Najpierw połącz Dysk Google.
 autosync_on_open|Gdy otwieram Memory Card
 autosync_on_open_text|Także przy powrocie do niego, najwyżej raz na minutę.
@@ -156,3 +156,4 @@ autosync_setup_continue|Dalej
 card_slot|Karta %1$s
 card_note_alone|Zapisano na karcie pamięci %1$s. Synchronizacja i usuwanie dotyczą całej karty.
 @card_note_others|one=Zapisano na karcie pamięci %1$s razem z %2$d innym zapisem. Synchronizacja i usuwanie dotyczą całej karty.|few=Zapisano na karcie pamięci %1$s razem z %2$d innymi zapisami. Synchronizacja i usuwanie dotyczą całej karty.|many=Zapisano na karcie pamięci %1$s razem z %2$d innymi zapisami. Synchronizacja i usuwanie dotyczą całej karty.|other=Zapisano na karcie pamięci %1$s razem z %2$d innego zapisu. Synchronizacja i usuwanie dotyczą całej karty.
+msg_report_by_date|konflikty rozwiązane według nowszego zapisu: %1$d
