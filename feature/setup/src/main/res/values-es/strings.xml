@@ -24,6 +24,7 @@
     <string name="setup_msg_grant_failed">No se pudo conservar el acceso: %1$s</string>
     <string name="setup_msg_pick_storage">Elige una carpeta del almacenamiento interno o de la tarjeta SD</string>
     <string name="setup_msg_added_unreadable">La carpeta se añadió, pero no se pudo leer</string>
+    <string name="setup_msg_folder_moved">%1$s lee ahora esta carpeta en lugar de %2$s: una carpeta pertenece a un solo emulador para no sincronizar las partidas dos veces</string>
     <string name="setup_msg_added">/%1$s añadida: %2$d partidas</string>
     <string name="setup_msg_save_failed">No se pudo guardar: %1$s</string>
 </resources>

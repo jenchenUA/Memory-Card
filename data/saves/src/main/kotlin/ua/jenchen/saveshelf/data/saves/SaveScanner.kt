@@ -78,7 +78,14 @@ class SaveScanner(
         val start = clock.millis()
         val profiles = catalog.profiles().associateBy { it.id }
         // A folder added before its emulator was hidden in this build stays in the database, unscanned.
-        val results = index.enabledSources().filter { it.emulatorId !in catalog.hidden }.map { source ->
+        // One folder is read by one source only (the oldest): melonDS and WatermelonDS can both point
+        // at the ROM folder, and the same file must not become two saves.
+        val folders = mutableSetOf<String>()
+        val results = index.enabledSources()
+            .filter { it.emulatorId !in catalog.hidden }
+            .sortedBy { it.id }
+            .filter { folders.add(SaveLibrary.locationKey(it.candidate)) }
+            .map { source ->
             try {
                 scanSource(source, profiles[source.emulatorId])
             } catch (e: CancellationException) {

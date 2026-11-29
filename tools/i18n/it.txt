@@ -131,6 +131,7 @@ setup_reason_needs_access|serve l'accesso
 setup_msg_grant_failed|Impossibile mantenere l'accesso: %1$s
 setup_msg_pick_storage|Scegli una cartella nella memoria interna o sulla scheda SD
 setup_msg_added_unreadable|La cartella è stata aggiunta, ma non è stato possibile leggerla
+setup_msg_folder_moved|%1$s legge ora questa cartella al posto di %2$s: una cartella appartiene a un solo emulatore, così i salvataggi non vengono sincronizzati due volte
 setup_msg_added|/%1$s aggiunta: %2$d salvataggi
 setup_msg_save_failed|Salvataggio non riuscito: %1$s
 console_other|Altro

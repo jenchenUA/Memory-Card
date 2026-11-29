@@ -24,6 +24,7 @@
     <string name="setup_msg_grant_failed">Accesul nu a putut fi păstrat: %1$s</string>
     <string name="setup_msg_pick_storage">Alege un dosar din memoria internă sau de pe cardul SD</string>
     <string name="setup_msg_added_unreadable">Dosarul a fost adăugat, dar nu a putut fi citit</string>
+    <string name="setup_msg_folder_moved">%1$s citește acum acest folder în locul lui %2$s: un folder aparține unui singur emulator, ca salvările să nu fie sincronizate de două ori</string>
     <string name="setup_msg_added">Adăugat /%1$s: %2$d salvări</string>
     <string name="setup_msg_save_failed">Salvarea a eșuat: %1$s</string>
 </resources>

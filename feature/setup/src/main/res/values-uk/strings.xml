@@ -24,6 +24,7 @@
     <string name="setup_msg_grant_failed">Не вдалося зберегти доступ: %1$s</string>
     <string name="setup_msg_pick_storage">Обери теку у внутрішній пам\'яті або на SD-карті</string>
     <string name="setup_msg_added_unreadable">Теку додано, але прочитати її не вдалося</string>
+    <string name="setup_msg_folder_moved">Тепер цю теку читає %1$s замість %2$s: одна тека належить одному емулятору, щоб збереження не синхронізувались двічі</string>
     <string name="setup_msg_added">Додано /%1$s: збережень %2$d</string>
     <string name="setup_msg_save_failed">Не вдалося зберегти: %1$s</string>
 </resources>

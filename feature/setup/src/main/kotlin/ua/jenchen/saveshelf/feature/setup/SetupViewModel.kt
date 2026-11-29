@@ -143,7 +143,7 @@ class SetupViewModel @Inject constructor(
                     SetupEmulator(emulator, rows)
                 }
                 firstLoad = false
-                _state.update { it.copy(loading = false, emulators = emulators, allFiles = allFiles) }
+                _state.update { it.copy(loading = false, emulators = emulators.oneEmulatorPerFolder(), allFiles = allFiles) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -157,8 +157,23 @@ class SetupViewModel @Inject constructor(
             access.method to probe.probe(emulatorId, c, c.gameId ?: emulator.profile.gameId, access)
         }
 
-    fun toggle(emulatorId: String, candidate: SaveCandidate) = updateRow(emulatorId, candidate) {
-        if (it.method == null) it else it.copy(selected = !it.selected)
+    fun toggle(emulatorId: String, candidate: SaveCandidate) {
+        updateRow(emulatorId, candidate) { if (it.method == null) it else it.copy(selected = !it.selected) }
+        val ticked = _state.value.emulators.firstOrNull { it.installed.profile.id == emulatorId }
+            ?.rows?.firstOrNull { it.candidate == candidate }?.selected == true
+        if (ticked) claimFolder(emulatorId, candidate)
+    }
+
+    /**
+     * Ticking a folder another emulator already reads (melonDS and WatermelonDS both offer the ROM
+     * folder) moves it to this emulator, and says so: one file must never become two saves.
+     */
+    private fun claimFolder(emulatorId: String, candidate: SaveCandidate) {
+        val (emulators, lost) = _state.value.emulators.claimFolder(emulatorId, candidate)
+        if (lost.isEmpty()) return
+        _state.update { it.copy(emulators = emulators) }
+        val name = emulators.first { it.installed.profile.id == emulatorId }.installed.profile.displayName
+        viewModelScope.launch { _events.send(SetupEvent.Message(R.string.setup_msg_folder_moved, listOf(name, lost.joinToString()))) }
     }
 
     fun onTreeGranted(treeUri: String) {
@@ -214,6 +229,7 @@ class SetupViewModel @Inject constructor(
                 else e.copy(rows = e.rows.filterNot { SaveLibrary.sourceKey(emulatorId, it.candidate) == key } + row)
             })
         }
+        if (row.selected) claimFolder(emulatorId, candidate)
         val message = when {
             row.method == null -> SetupEvent.Message(R.string.setup_msg_added_unreadable)
             else -> SetupEvent.Message(R.string.setup_msg_added, listOf(candidate.path, row.savesFound))
@@ -305,4 +321,31 @@ internal fun userExtensions(kind: SaveKind, profile: EmulatorProfile): List<Stri
         SaveKind.STATE -> KnownSaveExtensions.state
         else -> emptySet()
     }.sorted()
+}
+
+/**
+ * Ticks [candidate] for [emulatorId] only: the same folder ticked for another emulator is unticked.
+ * Returns the new list and the names of the emulators that lost the folder.
+ */
+internal fun List<SetupEmulator>.claimFolder(emulatorId: String, candidate: SaveCandidate): Pair<List<SetupEmulator>, List<String>> {
+    val folder = SaveLibrary.locationKey(candidate)
+    val lost = mutableListOf<String>()
+    val updated = map { e ->
+        if (e.installed.profile.id == emulatorId) return@map e
+        var changed = false
+        val rows = e.rows.map { r ->
+            if (r.selected && SaveLibrary.locationKey(r.candidate) == folder) { changed = true; r.copy(selected = false) } else r
+        }
+        if (changed) lost += e.installed.profile.displayName
+        e.copy(rows = rows)
+    }
+    return updated to lost
+}
+
+/** A folder ticked for several emulators (e.g. by default on first run) stays ticked for the first only. */
+internal fun List<SetupEmulator>.oneEmulatorPerFolder(): List<SetupEmulator> {
+    val taken = mutableSetOf<String>()
+    return map { e ->
+        e.copy(rows = e.rows.map { r -> if (r.selected && !taken.add(SaveLibrary.locationKey(r.candidate))) r.copy(selected = false) else r })
+    }
 }

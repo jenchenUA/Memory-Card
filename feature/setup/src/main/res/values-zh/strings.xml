@@ -24,6 +24,7 @@
     <string name="setup_msg_grant_failed">无法保留访问权限：%1$s</string>
     <string name="setup_msg_pick_storage">请选择内部存储或 SD 卡中的文件夹</string>
     <string name="setup_msg_added_unreadable">已添加文件夹，但无法读取</string>
+    <string name="setup_msg_folder_moved">此文件夹现在由 %1$s 读取，而不是 %2$s：一个文件夹只属于一个模拟器，以免存档被同步两次</string>
     <string name="setup_msg_added">已添加 /%1$s：%2$d 个存档</string>
     <string name="setup_msg_save_failed">无法保存：%1$s</string>
 </resources>

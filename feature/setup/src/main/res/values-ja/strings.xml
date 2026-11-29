@@ -24,6 +24,7 @@
     <string name="setup_msg_grant_failed">アクセス権を保存できませんでした：%1$s</string>
     <string name="setup_msg_pick_storage">内部ストレージまたは SD カードのフォルダを選んでください</string>
     <string name="setup_msg_added_unreadable">フォルダを追加しましたが、読み取れませんでした</string>
+    <string name="setup_msg_folder_moved">このフォルダーは %2$s ではなく %1$s が読み取るようになりました。セーブが二重に同期されないよう、1つのフォルダーは1つのエミュレーターに属します</string>
     <string name="setup_msg_added">/%1$s を追加：セーブ %2$d 件</string>
     <string name="setup_msg_save_failed">保存できませんでした：%1$s</string>
 </resources>

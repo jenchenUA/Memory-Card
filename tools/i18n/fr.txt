@@ -131,6 +131,7 @@ setup_reason_needs_access|accès requis
 setup_msg_grant_failed|Impossible de conserver l'accès : %1$s
 setup_msg_pick_storage|Choisissez un dossier dans la mémoire interne ou sur la carte SD
 setup_msg_added_unreadable|Le dossier a été ajouté, mais il n'a pas pu être lu
+setup_msg_folder_moved|%1$s lit maintenant ce dossier à la place de %2$s : un dossier appartient à un seul émulateur, pour ne pas synchroniser les sauvegardes deux fois
 setup_msg_added|/%1$s ajouté : %2$d sauvegardes
 setup_msg_save_failed|Échec de l'enregistrement : %1$s
 console_other|Autres

@@ -24,6 +24,7 @@
     <string name="setup_msg_grant_failed">Nie udało się zachować dostępu: %1$s</string>
     <string name="setup_msg_pick_storage">Wybierz folder w pamięci wewnętrznej lub na karcie SD</string>
     <string name="setup_msg_added_unreadable">Folder dodano, ale nie udało się go odczytać</string>
+    <string name="setup_msg_folder_moved">%1$s czyta teraz ten folder zamiast %2$s: jeden folder należy do jednego emulatora, żeby zapisy nie synchronizowały się dwa razy</string>
     <string name="setup_msg_added">Dodano /%1$s: zapisów %2$d</string>
     <string name="setup_msg_save_failed">Nie udało się zapisać: %1$s</string>
 </resources>

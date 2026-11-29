@@ -24,6 +24,7 @@
     <string name="setup_msg_grant_failed">Impossibile mantenere l\'accesso: %1$s</string>
     <string name="setup_msg_pick_storage">Scegli una cartella nella memoria interna o sulla scheda SD</string>
     <string name="setup_msg_added_unreadable">La cartella è stata aggiunta, ma non è stato possibile leggerla</string>
+    <string name="setup_msg_folder_moved">%1$s legge ora questa cartella al posto di %2$s: una cartella appartiene a un solo emulatore, così i salvataggi non vengono sincronizzati due volte</string>
     <string name="setup_msg_added">/%1$s aggiunta: %2$d salvataggi</string>
     <string name="setup_msg_save_failed">Salvataggio non riuscito: %1$s</string>
 </resources>

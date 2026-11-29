@@ -212,6 +212,16 @@ class SaveScannerTest {
     }
 
     @Test
+    fun `a folder two emulators point at is read once, by the older source`() = runTest {
+        fs.addFile("Games/NDS/Chrono Trigger.sav", "c").addFile("Games/NDS/Chrono Trigger.nds", "rom")
+        val nds = SaveCandidate("Games/NDS", kind = SaveKind.BATTERY, extensions = listOf("sav", "dsv"))
+        val index = FakeIndex(mutableListOf(SaveSource(8, "watermelonds", nds, AccessMethod.ALL_FILES), SaveSource(7, "melonds", nds, AccessMethod.ALL_FILES)))
+        val report = scanner(index).scan()
+        assertEquals(listOf("melonds"), report.sources.map { it.emulatorId })
+        assertEquals(listOf("melonds"), index.units.values.map { it.emulatorId })
+    }
+
+    @Test
     fun `folders of an emulator hidden in this build are not scanned`() = runTest {
         fs.addFile("RetroArch/saves/A (USA).srm", "a")
         val index = FakeIndex(mutableListOf(raSource))

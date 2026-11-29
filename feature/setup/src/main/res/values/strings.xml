@@ -25,6 +25,7 @@
     <string name="setup_msg_grant_failed">Could not keep the access: %1$s</string>
     <string name="setup_msg_pick_storage">Choose a folder in internal storage or on the SD card</string>
     <string name="setup_msg_added_unreadable">The folder was added, but it could not be read</string>
+    <string name="setup_msg_folder_moved">%1$s now reads this folder instead of %2$s: one folder belongs to one emulator, so its saves aren’t synced twice</string>
     <string name="setup_msg_added">Added /%1$s: %2$d saves</string>
     <string name="setup_msg_save_failed">Could not save: %1$s</string>
 </resources>

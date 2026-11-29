@@ -72,6 +72,7 @@ class SaveLibrary @Inject constructor(
      * method, unticked ones disabled (kept, so their save IDs survive re-enabling).
      */
     suspend fun applySelection(selected: List<SourceSelection>) {
+        val selected = selected.distinctBy { locationKey(it.candidate) } // one folder, one emulator
         val existing = sourceDao.all().map { it to it.toModel() }
         val selectedByKey = selected.associateBy { sourceKey(it.emulatorId, it.candidate) }
         existing.forEach { (entity, model) ->
@@ -104,8 +105,10 @@ class SaveLibrary @Inject constructor(
     companion object {
         internal val json = Json { ignoreUnknownKeys = true }
 
-        fun sourceKey(emulatorId: String, c: SaveCandidate) =
-            "$emulatorId|${c.root}|${c.volume?.let { "$it:" } ?: ""}${c.path.trim('/').lowercase()}"
+        fun sourceKey(emulatorId: String, c: SaveCandidate) = "$emulatorId|${locationKey(c)}"
+
+        /** The folder itself, whoever reads it: two emulators with the same key share one folder. */
+        fun locationKey(c: SaveCandidate) = "${c.root}|${c.volume?.let { "$it:" } ?: ""}${c.path.trim('/').lowercase()}"
     }
 }
 
