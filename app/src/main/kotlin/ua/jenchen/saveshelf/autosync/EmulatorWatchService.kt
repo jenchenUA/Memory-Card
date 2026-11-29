@@ -63,8 +63,8 @@ class EmulatorWatchService : Service() {
         val power = getSystemService(PowerManager::class.java)
         var packages = emulatorPackages()
         val tracker = EmulatorExitTracker({ it in packages })
-        var since = System.currentTimeMillis()
-        var lastPackageRefresh = since
+        val cursor = UsageEventCursor(System.currentTimeMillis())
+        var lastPackageRefresh = System.currentTimeMillis()
         val event = UsageEvents.Event()
         while (scope.isActive) {
             val now = System.currentTimeMillis()
@@ -72,15 +72,15 @@ class EmulatorWatchService : Service() {
                 packages = emulatorPackages()
                 lastPackageRefresh = now
             }
-            val events = usage.queryEvents(since, now)
+            val events = usage.queryEvents(cursor.from(now), now)
             while (events.hasNextEvent()) {
                 events.getNextEvent(event)
+                if (!cursor.isNew(event.timeStamp, event.eventType, event.packageName, event.className, now)) continue
                 when (event.eventType) {
                     UsageEvents.Event.ACTIVITY_RESUMED -> tracker.onResumed(event.packageName, event.timeStamp)
                     UsageEvents.Event.ACTIVITY_PAUSED -> tracker.onPaused(event.packageName, event.timeStamp)
                 }
             }
-            since = now
             tracker.due(now)?.let { pkg -> syncAfter(pkg, notifier) }
             delay(if (power.isInteractive) POLL_SCREEN_ON_MS else POLL_SCREEN_OFF_MS)
         }
