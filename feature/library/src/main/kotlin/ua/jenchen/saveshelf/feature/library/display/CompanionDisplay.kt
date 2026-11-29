@@ -2,9 +2,11 @@ package ua.jenchen.saveshelf.feature.library.display
 
 import android.app.Presentation
 import android.content.Context
+import android.content.res.Configuration
 import android.hardware.display.DisplayManager
 import android.os.Handler
 import android.os.Looper
+import android.view.ContextThemeWrapper
 import android.view.Display
 import android.view.WindowManager
 import androidx.compose.runtime.Composable
@@ -84,7 +86,7 @@ fun CompanionScreen(display: Display, onUnavailable: () -> Unit, content: @Compo
     if (!started.isAtLeast(Lifecycle.State.STARTED)) return
     DisposableEffect(display.displayId) {
         val presentation = CompanionPresentation(context, display)
-        val view = ComposeView(presentation.context).apply { setContent { currentContent.value() } }
+        val view = ComposeView(withLocalesOf(context, presentation.context)).apply { setContent { currentContent.value() } }
         presentation.setContentView(view)
         presentation.window?.decorView?.apply {
             setViewTreeLifecycleOwner(lifecycleOwner)
@@ -99,3 +101,12 @@ fun CompanionScreen(display: Display, onUnavailable: () -> Unit, content: @Compo
 }
 
 private class CompanionPresentation(context: Context, display: Display) : Presentation(context, display)
+
+/**
+ * [display]'s context in the app's languages: a presentation's display context starts from the
+ * system configuration, so a language picked for the app alone (Android 13+) would be lost there.
+ */
+private fun withLocalesOf(app: Context, display: Context): Context {
+    val config = Configuration(display.resources.configuration).apply { setLocales(app.resources.configuration.locales) }
+    return ContextThemeWrapper(display, display.theme).apply { applyOverrideConfiguration(config) }
+}
