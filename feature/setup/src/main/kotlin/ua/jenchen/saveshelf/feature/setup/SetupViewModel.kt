@@ -27,6 +27,8 @@ import ua.jenchen.saveshelf.core.model.ProbeOutcome
 import ua.jenchen.saveshelf.core.model.ProbeResult
 import ua.jenchen.saveshelf.core.model.SaveCandidate
 import ua.jenchen.saveshelf.core.model.SaveKind
+import ua.jenchen.saveshelf.core.model.EmulatorProfile
+import ua.jenchen.saveshelf.core.model.KnownSaveExtensions
 import ua.jenchen.saveshelf.core.model.StorageRoot
 import ua.jenchen.saveshelf.core.model.VerificationStatus
 import ua.jenchen.saveshelf.data.emulators.ConfigCandidateResolver
@@ -197,7 +199,7 @@ class SetupViewModel @Inject constructor(
         _state.update { it.copy(pendingCustom = null) }
         viewModelScope.launch {
             val emulator = _state.value.emulators.firstOrNull { it.installed.profile.id == pending.emulatorId }?.installed ?: return@launch
-            addCustomCandidate(pending.emulatorId, emulator, userCandidate(pending.path, pending.volume, kind))
+            addCustomCandidate(pending.emulatorId, emulator, userCandidate(pending.path, pending.volume, kind, emulator.profile))
         }
     }
 
@@ -252,10 +254,16 @@ class SetupViewModel @Inject constructor(
         return null
     }
 
-    private fun userCandidate(path: String, volume: String?, kind: SaveKind) = SaveCandidate(
+    /**
+     * A folder picked by hand may be the ROM folder itself (melonDS keeps saves next to the ROMs), so
+     * only the save files of that kind count: the emulator's own extensions for it, else the common ones.
+     * ROMs, save states and anything else in the folder are left alone.
+     */
+    private fun userCandidate(path: String, volume: String?, kind: SaveKind, profile: EmulatorProfile) = SaveCandidate(
         path = path,
         root = rootOf(path),
         kind = kind,
+        extensions = userExtensions(kind, profile),
         verification = VerificationStatus.UNVERIFIED,
         origin = CandidateOrigin.USER,
         note = "Added manually",
@@ -284,4 +292,17 @@ class SetupViewModel @Inject constructor(
             else e.copy(rows = e.rows.map { if (it.candidate == candidate) transform(it) else it })
         })
     }
+}
+
+/** The extensions a hand-picked folder of [kind] is scanned for (empty for game folders). */
+internal fun userExtensions(kind: SaveKind, profile: EmulatorProfile): List<String> {
+    if (kind == SaveKind.FOLDER) return emptyList()
+    val own = profile.saveCandidates.filter { it.kind == kind }.flatMap { it.extensions }.map { it.lowercase() }.distinct()
+    if (own.isNotEmpty()) return own
+    return when (kind) {
+        SaveKind.BATTERY -> KnownSaveExtensions.battery
+        SaveKind.MEMORY_CARD -> KnownSaveExtensions.memoryCard
+        SaveKind.STATE -> KnownSaveExtensions.state
+        else -> emptySet()
+    }.sorted()
 }
