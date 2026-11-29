@@ -111,9 +111,10 @@ class SyncEngine(
 
     /** Current decision for every save, local and cloud-only; also stores the resulting badges. */
     suspend fun plan(): List<SyncItem> {
-        val all = cloud.listChanges(null).saves
+        val all = mergeDuplicates(cloud.listChanges(null).saves)
         val remote = all.filterNot { it.meta.tombstone }.associateBy { it.meta.saveId }
         val tombstones = all.filter { it.meta.tombstone }.associateBy { it.meta.saveId }
+        followMerges(tombstones.values, remote)
         adoptCloudIds(remote)
         shareNames(remote)
         val units = index.units()
@@ -218,7 +219,7 @@ class SyncEngine(
                     null -> null
                 }
             } else {
-                NewerSide.ofFiles(unit.savedAt(), heads)
+                NewerSide.ofFiles(unit.savedAt(), heads, unit.sizeBytes)
             }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
@@ -385,10 +386,59 @@ class SyncEngine(
             // The same emulator's save first, then a family member's (Citra's NSMB2 before Azahar's).
             val candidates = remote.values.filter { it.meta.matchKey == key && it.meta.saveId !in taken }
             val match = candidates.firstOrNull { it.meta.emulatorId == unit.emulatorId } ?: candidates.firstOrNull() ?: continue
+            index.removeUnit(match.meta.saveId) // a switched-off folder's row may still hold the id
             index.reassignSaveId(unit.saveId, match.meta.saveId)
             index.unhide(match.meta.saveId) // played again after "delete from this device": sync it again
             taken -= unit.saveId
             taken += match.meta.saveId
+        }
+    }
+
+    /**
+     * One file of one game is one cloud save. Two emulators of a save family on one device (Citra and
+     * Azahar both ticked, before only one could be) upload the same file twice. Every device picks the
+     * same survivor — the copy with the newest version — and retires the others with [SaveMeta.mergedInto].
+     * Saves of one game under different file names (USA and Europe dumps) are different saves and stay.
+     */
+    private suspend fun mergeDuplicates(all: List<RemoteSave>): List<RemoteSave> {
+        val retired = mutableMapOf<String, RemoteSave>()
+        all.filterNot { it.meta.tombstone }
+            .groupBy { matchKey(it.meta.emulatorId, it.meta.gameKey, it.meta.kind, it.meta.slotLabel) + "|" + it.meta.relativePath?.lowercase() }
+            .values.filter { it.size > 1 }
+            .forEach { copies ->
+                // A copy with data over an empty one, then the newest save date, then the newest upload.
+                fun head(r: RemoteSave) = r.versions.maxByOrNull { it.createdAt }
+                val keep = copies.maxWith(
+                    compareBy<RemoteSave>({ (head(it)?.sizeBytes ?: 0L) > 0 }, { head(it)?.savedAt ?: 0L }, { head(it)?.createdAt ?: 0L })
+                        .thenByDescending { it.meta.saveId },
+                )
+                copies.filter { it !== keep }.forEach { copy ->
+                    val meta = copy.meta.copy(tombstone = true, deletedAt = clock.millis(), mergedInto = keep.meta.saveId)
+                    if (runCatching { cloud.putMeta(meta) }.isSuccess) retired[meta.saveId] = copy.copy(meta = meta)
+                }
+            }
+        return if (retired.isEmpty()) all else all.map { retired[it.meta.saveId] ?: it }
+    }
+
+    /**
+     * A save this device synced was merged into another: the unit moves to the kept save with no base,
+     * so the next decision compares the local file with it afresh (same content → in sync; different →
+     * the newer save wins, or the user picks). Not when this device already has the kept save locally.
+     */
+    private suspend fun followMerges(tombstones: Collection<RemoteSave>, remote: Map<String, RemoteSave>) {
+        val merged = tombstones.mapNotNull { t -> t.meta.mergedInto?.takeIf { it in remote }?.let { t.meta.saveId to it } }.toMap()
+        if (merged.isEmpty()) return
+        val local = index.units().map { it.saveId }.toMutableSet()
+        for (unit in index.units()) {
+            val keep = merged[unit.saveId] ?: continue
+            if (keep in local) continue
+            // The kept id may still belong to a row of a folder switched off here (Citra unticked for
+            // Azahar): that row no longer syncs, so it gives the id up. Its files and versions stay.
+            index.removeUnit(keep)
+            index.reassignSaveId(unit.saveId, keep)
+            index.updateSync(keep, null, SyncStatus.LOCAL_ONLY)
+            local -= unit.saveId
+            local += keep
         }
     }
 

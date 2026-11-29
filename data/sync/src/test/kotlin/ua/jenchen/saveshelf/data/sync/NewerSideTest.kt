@@ -39,4 +39,14 @@ class NewerSideTest {
     fun `cards - a game only on one side counts for that side`() {
         assertEquals(NewerSide.Side.CLOUD, NewerSide.ofCards(listOf(save("APE", 200)), listOf(save("APE", 200), save("SOTC", 50))))
     }
+
+    @Test
+    fun `an empty save never beats one with data, whatever its date`() {
+        val real = VersionMeta("r", "s", emptyList(), "hr", "br", 1_048_576, "d", 0, 100)
+        val empty = VersionMeta("e", "s", emptyList(), "he", "be", 0, "d", 0, 100)
+        // The empty local file is newer by date (WatermelonDS created it later), yet the cloud's real save wins.
+        assertEquals(NewerSide.Winner.Cloud(real), NewerSide.ofFiles(900, listOf(real), localBytes = 0))
+        // A real local save beats an empty cloud head even when the empty one is newer.
+        assertEquals(NewerSide.Winner.Local, NewerSide.ofFiles(50, listOf(empty.copy(savedAt = 900)), localBytes = 8192))
+    }
 }

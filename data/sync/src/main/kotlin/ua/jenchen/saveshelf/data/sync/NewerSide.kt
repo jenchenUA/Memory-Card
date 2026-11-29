@@ -18,8 +18,16 @@ object NewerSide {
         data class Cloud(val head: VersionMeta) : Winner
     }
 
-    /** Plain saves: strictly newer local time, or exactly one strictly newest head. Unknown dates decide nothing. */
-    fun ofFiles(localSavedAt: Long, heads: List<VersionMeta>): Winner? {
+    /**
+     * Plain saves: strictly newer local time, or exactly one strictly newest head. Unknown dates decide
+     * nothing. An empty file is never the newer save against one with data, whatever its date — an
+     * emulator creates it for a game before the first save (WatermelonDS does), so it is the older state.
+     */
+    fun ofFiles(localSavedAt: Long, heads: List<VersionMeta>, localBytes: Long = -1): Winner? {
+        if (heads.isEmpty()) return null
+        val filled = heads.filter { it.sizeBytes > 0 }
+        if (localBytes == 0L && filled.isNotEmpty()) return filled.singleOrNull()?.let { Winner.Cloud(it) }
+        if (localBytes > 0 && filled.isEmpty()) return Winner.Local
         if (localSavedAt <= 0 || heads.isEmpty() || heads.any { it.savedAt <= 0 }) return null
         val newest = heads.maxOf { it.savedAt }
         val newestHeads = heads.filter { it.savedAt == newest }

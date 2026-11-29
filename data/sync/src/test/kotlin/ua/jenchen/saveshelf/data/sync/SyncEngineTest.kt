@@ -153,7 +153,8 @@ class SyncEngineTest {
 
         assertEquals("real save", b.read("Games/NDS/Spirit Tracks.sav")) // melonDS's own save, never the empty one
         assertEquals(1, report.count(Outcome.DOWNLOADED))
-        assertTrue(report.results.any { it.outcome == Outcome.SKIPPED_NO_TARGET && it.message!!.contains("Another save") })
+        // The empty copy of the same file was merged into the real one, so nothing else wants that name.
+        assertEquals(1, cloud.saves().count { !it.meta.tombstone })
         b.pull()
         assertEquals("real save", b.read("Games/NDS/Spirit Tracks.sav"))
     }
@@ -198,6 +199,59 @@ class SyncEngineTest {
         b.index.games[key] = b.index.games.getValue(key).copy(title = "Metroid: Fusion")
         b.push()
         assertEquals("Metroid Fusion", cloud.saves().single().meta.title)
+    }
+
+    @Test
+    fun `two cloud copies of one file from one family are merged and every device follows the kept one`() = runTest {
+        val wm = "Android/data/me.magnum.melondualds/files/saves"
+        val nds = ua.jenchen.saveshelf.core.model.SaveCandidate("Games/NDS", kind = ua.jenchen.saveshelf.core.model.SaveKind.BATTERY)
+        val wmCandidate = ua.jenchen.saveshelf.core.model.SaveCandidate(wm, ua.jenchen.saveshelf.core.model.StorageRoot.APP_SPECIFIC_EXTERNAL, ua.jenchen.saveshelf.core.model.SaveKind.BATTERY)
+        // B syncs melonDS first; A then uploads the same game from WatermelonDS as well (the duplicate).
+        b.fs.addDir("Games/NDS")
+        b.index.sources += ua.jenchen.saveshelf.core.model.SaveSource(4, "melonds", nds, ua.jenchen.saveshelf.core.model.AccessMethod.ALL_FILES)
+        b.write("Games/NDS/Spirit.sav", "melon", modified = 1_000); b.push()
+        a.fs.addDir(wm)
+        a.index.sources += ua.jenchen.saveshelf.core.model.SaveSource(3, "watermelonds", wmCandidate, ua.jenchen.saveshelf.core.model.AccessMethod.ALL_FILES)
+        a.write("$wm/Spirit.sav", "water", modified = 2_000) // newer
+        a.index.units.clear()
+        cloud.putMeta(cloud.saves().single().meta.copy(matchKey = "old")) // A can't join it: simulate the old duplicate upload
+        a.push()
+        cloud.saves().forEach { cloud.putMeta(it.meta.copy(matchKey = ua.jenchen.saveshelf.core.sync.matchKey(it.meta.emulatorId, it.meta.gameKey, it.meta.kind, it.meta.slotLabel))) }
+        assertEquals(2, cloud.saves().count { !it.meta.tombstone })
+
+        a.pull() // any device's next sync merges them
+        val live = cloud.saves().filter { !it.meta.tombstone }
+        assertEquals(1, live.size)
+        val retired = cloud.saves().single { it.meta.tombstone }
+        assertEquals(live.single().meta.saveId, retired.meta.mergedInto)
+
+        b.push(); b.pull(); a.push(); a.pull() // B follows to the kept save; the newer copy wins
+        assertEquals(live.single().meta.saveId, b.index.units.values.single { it.relativePath == "Spirit.sav" }.saveId)
+        assertEquals(b.read("Games/NDS/Spirit.sav"), a.read("$wm/Spirit.sav"))
+        assertEquals(1, cloud.saves().count { !it.meta.tombstone })
+    }
+
+    @Test
+    fun `a unit follows a merge even when a switched-off folder's row holds the kept id`() = runTest {
+        val wm = "Android/data/me.magnum.melondualds/files/saves"
+        val nds = ua.jenchen.saveshelf.core.model.SaveCandidate("Games/NDS", kind = ua.jenchen.saveshelf.core.model.SaveKind.BATTERY)
+        val wmCandidate = ua.jenchen.saveshelf.core.model.SaveCandidate(wm, ua.jenchen.saveshelf.core.model.StorageRoot.APP_SPECIFIC_EXTERNAL, ua.jenchen.saveshelf.core.model.SaveKind.BATTERY)
+        a.fs.addDir("Games/NDS").addDir(wm)
+        val melon = ua.jenchen.saveshelf.core.model.SaveSource(4, "melonds", nds, ua.jenchen.saveshelf.core.model.AccessMethod.ALL_FILES)
+        a.index.sources += melon
+        a.write("Games/NDS/Spirit.sav", "real", modified = 1_000); a.push()
+        val keep = cloud.saves().single().meta
+        // WatermelonDS uploaded an empty copy of the same file earlier (simulated), then melonDS was switched off.
+        a.index.sources += ua.jenchen.saveshelf.core.model.SaveSource(3, "watermelonds", wmCandidate, ua.jenchen.saveshelf.core.model.AccessMethod.ALL_FILES)
+        cloud.putMeta(keep.copy(matchKey = "old")); a.write("$wm/Spirit.sav", "", modified = 2_000); a.push()
+        cloud.putMeta(keep)
+        a.index.sources.replaceAll { if (it.id == 4L) it.copy(enabled = false) else it }
+
+        a.push(); a.pull()
+
+        val unit = a.index.units.values.single { it.sourceId == 3L }
+        assertEquals(keep.saveId, unit.saveId)
+        assertEquals("real", a.read("$wm/Spirit.sav")) // the real save, never the empty copy
     }
 
     @Test

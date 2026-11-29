@@ -54,6 +54,11 @@ data class SaveMeta(
     val deletedAt: Long? = null,
     /** Deleted "everywhere": other devices remove their local copy on Pull, if they did not change it. */
     val deleteEverywhere: Boolean = false,
+    /**
+     * Retired because it was a second copy of the same save ([mergedInto] is the one kept), e.g. one
+     * game's file uploaded from Citra and from Azahar. Devices that synced it move to the kept save.
+     */
+    val mergedInto: String? = null,
 )
 
 data class RemoteSave(val meta: SaveMeta, val versions: List<VersionMeta>)

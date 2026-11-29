@@ -59,7 +59,7 @@ class Device(val name: String, val cloud: FakeCloudProvider, clock: TestClock) {
     suspend fun scan() {
         val known = index.units.values.associateBy { it.sourceId to it.relativePath }
         val seen = mutableSetOf<Pair<Long, String>>()
-        for (source in index.sources) {
+        for (source in index.sources.filter { it.enabled }) {
             val root = (fs.resolve(source.candidate.root, source.candidate.path) as Resolution.Found).ref
             val entries = if (source.candidate.kind == SaveKind.FOLDER) {
                 fs.list(root).filter { it.isDirectory }
@@ -105,7 +105,8 @@ class Device(val name: String, val cloud: FakeCloudProvider, clock: TestClock) {
         val versions = linkedMapOf<String, VersionMeta>()
 
         override suspend fun enabledSources() = sources.filter { it.enabled }
-        override suspend fun units() = units.values.toList()
+        /** Like Room: only units of enabled sources, though the rows of switched-off ones stay. */
+        override suspend fun units() = units.values.filter { u -> sources.any { it.id == u.sourceId && it.enabled } }
         override suspend fun game(gameKey: String) = games[gameKey]
         override suspend fun version(versionId: String) = versions[versionId]
         override suspend fun recordVersions(versions: List<VersionMeta>) { versions.forEach { this.versions[it.versionId] = it } }
@@ -114,6 +115,7 @@ class Device(val name: String, val cloud: FakeCloudProvider, clock: TestClock) {
             units[saveId] = u.copy(lastSyncedVersionId = lastSyncedVersionId, status = status, localHash = localHash ?: u.localHash)
         }
         override suspend fun reassignSaveId(oldId: String, newId: String) {
+            check(newId !in units) { "saveId $newId is taken (primary key)" }
             val u = units.remove(oldId) ?: return
             units[newId] = u.copy(saveId = newId)
         }
