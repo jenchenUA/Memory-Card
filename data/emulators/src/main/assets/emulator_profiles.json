@@ -422,6 +422,28 @@
           "note": "За замовчуванням .sav лежить поруч із ROM; окрему теку можна задати в налаштуваннях"
         },
         {
+          "path": "Games/NDS",
+          "root": "sharedStorage",
+          "kind": "battery",
+          "extensions": [
+            "sav",
+            "dsv"
+          ],
+          "needs": "saf",
+          "note": "Тека з ROM: melonDS кладе .sav поруч із ROM, беремо лише збереження (ROM і стани ігноруємо)"
+        },
+        {
+          "path": "ROMs/NDS",
+          "root": "sharedStorage",
+          "kind": "battery",
+          "extensions": [
+            "sav",
+            "dsv"
+          ],
+          "needs": "saf",
+          "note": "Тека з ROM: melonDS кладе .sav поруч із ROM, беремо лише збереження (ROM і стани ігноруємо)"
+        },
+        {
           "path": "Android/data/me.magnum.melonds/files/saves",
           "root": "appSpecificExternal",
           "kind": "battery",
