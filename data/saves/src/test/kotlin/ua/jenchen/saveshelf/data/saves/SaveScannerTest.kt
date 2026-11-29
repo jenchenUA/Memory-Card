@@ -322,4 +322,23 @@ class SaveScannerTest {
         assertEquals("gamecube:G4SE", unit.gameKey)
         assertEquals("Four Swords Adventures", index.games.getValue("gamecube:G4SE").title)
     }
+
+    @Test
+    fun `ps2 card games are named after disc images on an sd card, also in a folder with a stray space`() = runTest {
+        // Odin3: the images sit in "Games /PS2" on the SD card and no tracked folder is on that card.
+        val armsx2 = EmulatorProfile("armsx2", "ARMSX2", listOf("com.armsx2"), listOf(ConsoleId.PS2), emptyList())
+        val cards = SaveCandidate("Android/data/com.armsx2/files/memcards", StorageRoot.APP_SPECIFIC_EXTERNAL, SaveKind.MEMORY_CARD, extensions = listOf("ps2"))
+        fs.addFile("Android/data/com.armsx2/files/memcards/Mcd001.ps2", ua.jenchen.saveshelf.data.saves.identify.ps2Card(title = "AE2 File"))
+        fs.addFile(
+            "volumes/7DFF-AB72/Games /PS2/Ape Escape 2 (USA).iso",
+            ua.jenchen.saveshelf.data.saves.identify.ps2Iso("BOOT2 = cdrom0:\\SLUS_206.85;1\r\n"),
+        )
+        val index = FakeIndex(mutableListOf(SaveSource(9, "armsx2", cards, AccessMethod.ALL_FILES)))
+        val ps2Catalog = object : EmulatorCatalog { override suspend fun profiles() = listOf(armsx2) }
+        SaveScanner(index, ps2Catalog, listOf(fs), Clock.fixed(Instant.EPOCH, ZoneOffset.UTC), { "id-${++n}" }, ScanLimits()).scan()
+
+        val save = index.units.values.single().card!!.saves.single()
+        assertEquals("SLUS-20685", save.gameCode)
+        assertEquals("Ape Escape 2", save.title) // not the save label "AE2 File"
+    }
 }

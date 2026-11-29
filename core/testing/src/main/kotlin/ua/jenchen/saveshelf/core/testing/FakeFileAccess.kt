@@ -56,6 +56,9 @@ class FakeFileAccess(
 
     override suspend fun availability(): Availability = availability
 
+    override suspend fun volumes(): List<String?> =
+        listOf<String?>(null) + nodes.keys.filter { it.startsWith("volumes/") }.map { it.split('/')[1] }.distinct()
+
     /** Files of a non-primary volume live under "volumes/<uuid>/" in this fake. */
     override suspend fun resolve(root: StorageRoot, relativePath: String, volume: String?): Resolution {
         if (root in unsupportedRoots) return Resolution.Unsupported("fake: unsupported root $root")

@@ -270,20 +270,30 @@ class SaveScanner(
     /**
      * PS2 serial ("SLUS-20622") → disc image name without extension, for the .iso images this device
      * has. ARMSX2/NetherSX2 keep their game folders in a private settings file, so the usual places
-     * are searched — Games/PS2, ROMs/PS2, PS2 on internal storage and on every volume another tracked
-     * folder lives on — plus a "PS2" folder next to the parent of any tracked folder (SD "Games /NDS" →
-     * "Games /PS2"). Only the first few sectors of each image are read; results are kept per file.
+     * are searched on every storage volume — a "PS2" folder at the top or inside Games/ROMs — plus a
+     * "PS2" folder next to the parent of any tracked folder. Folder names are compared without case and
+     * stray spaces (an SD card's "Games /PS2"). Only the first few sectors of each image are read;
+     * results are kept per file.
      */
     private suspend fun ps2DiscTitles(access: FileAccess, c: SaveCandidate): Map<String, String> = runCatching {
         val sources = index.enabledSources()
-        val volumes = (listOf<String?>(null, c.volume) + sources.map { it.candidate.volume }).distinct()
+        val volumes = (listOf<String?>(null, c.volume) + runCatching { access.volumes() }.getOrDefault(emptyList()) + sources.map { it.candidate.volume }).distinct()
         val dirs = linkedSetOf<Pair<String, String?>>()
-        for (v in volumes) listOf("Games/PS2", "ROMs/PS2", "Roms/PS2", "PS2").forEach { dirs += it to v }
-        val ps2Names = setOf("ps2", "playstation 2", "sony - playstation 2")
+        suspend fun listDirs(path: String, volume: String?): List<String> =
+            (access.resolve(StorageRoot.SHARED_STORAGE, path, volume) as? Resolution.Found)?.takeIf { it.isDirectory }
+                ?.let { found -> runCatching { access.list(found.ref) }.getOrDefault(emptyList()) }
+                .orEmpty().filter { it.isDirectory }.map { it.name }
+        fun join(parent: String, name: String) = if (parent.isEmpty()) name else "$parent/$name"
+        for (v in volumes) {
+            for (top in listDirs("", v)) {
+                val name = top.trim().lowercase()
+                if (name in PS2_FOLDERS) dirs += top to v
+                if (name in ROM_FOLDERS) listDirs(top, v).filter { it.trim().lowercase() in PS2_FOLDERS }.forEach { dirs += "$top/$it" to v }
+            }
+        }
         for (s in sources.filter { it.candidate.root == StorageRoot.SHARED_STORAGE }) {
-            val parent = s.candidate.path.trimEnd('/').substringBeforeLast('/', "").ifEmpty { continue }
-            val ref = (access.resolve(StorageRoot.SHARED_STORAGE, parent, s.candidate.volume) as? Resolution.Found)?.takeIf { it.isDirectory }?.ref ?: continue
-            access.list(ref).filter { it.isDirectory && it.name.trim().lowercase() in ps2Names }.forEach { dirs += "$parent/${it.name}" to s.candidate.volume }
+            val parent = s.candidate.path.trim('/').substringBeforeLast('/', "").ifEmpty { continue }
+            listDirs(parent, s.candidate.volume).filter { it.trim().lowercase() in PS2_FOLDERS }.forEach { dirs += join(parent, it) to s.candidate.volume }
         }
         val titles = HashMap<String, String>()
         for ((dir, volume) in dirs) {
@@ -299,6 +309,11 @@ class SaveScanner(
         }
         titles
     }.getOrDefault(emptyMap())
+
+    private companion object {
+        val PS2_FOLDERS = setOf("ps2", "playstation 2", "sony - playstation 2")
+        val ROM_FOLDERS = setOf("games", "roms", "isos")
+    }
 
     /** Disc image → serial ("" when it has none), kept for the life of the app: images don't change. */
     private val discSerials = java.util.concurrent.ConcurrentHashMap<String, String>()

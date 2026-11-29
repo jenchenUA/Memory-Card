@@ -77,6 +77,11 @@ class AllFilesAccess @Inject constructor(
             null
         }
 
+    override suspend fun volumes(): List<String?> = withContext(io) {
+        val sm = context.getSystemService(StorageManager::class.java)
+        listOf<String?>(null) + runCatching { sm.storageVolumes.filter { !it.isPrimary }.mapNotNull { it.uuid } }.getOrDefault(emptyList())
+    }
+
     /** Root directory of a storage volume by UUID; null volume = primary shared storage. */
     private fun volumeRoot(volume: String?): File? {
         if (volume == null) return storageRoot

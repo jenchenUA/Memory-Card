@@ -54,6 +54,9 @@ interface FileAccess {
      */
     suspend fun resolve(root: StorageRoot, relativePath: String, volume: String? = null): Resolution
 
+    /** Storage volumes this access can read: null for the primary shared storage, then UUIDs (SD cards). */
+    suspend fun volumes(): List<String?> = listOf(null)
+
     suspend fun list(dir: FileRef): List<FileEntry>
 
     /**
