@@ -10,7 +10,8 @@ class EmulatorExitTrackerTest {
     @Test
     fun `leaving an emulator for another app is an exit after the settle time`() {
         tracker.onResumed("emu.retroarch", 0)
-        tracker.onResumed("launcher", 1_000)
+        tracker.onPaused("emu.retroarch", 1_000)
+        tracker.onResumed("launcher", 1_100)
         assertNull(tracker.due(10_000))
         assertEquals("emu.retroarch", tracker.due(16_000))
         assertNull(tracker.due(30_000)) // reported once
@@ -19,7 +20,7 @@ class EmulatorExitTrackerTest {
     @Test
     fun `coming back quickly is not an exit`() {
         tracker.onResumed("emu.retroarch", 0)
-        tracker.onResumed("launcher", 1_000)
+        tracker.onPaused("emu.retroarch", 1_000)
         tracker.onResumed("emu.retroarch", 5_000)
         assertNull(tracker.due(60_000))
     }
@@ -32,10 +33,18 @@ class EmulatorExitTrackerTest {
     }
 
     @Test
-    fun `other apps coming and going are ignored`() {
-        tracker.onResumed("launcher", 0)
-        tracker.onPaused("launcher", 1_000)
-        tracker.onResumed("browser", 2_000)
+    fun `an app resuming on the second screen while the game runs is not an exit`() {
+        tracker.onResumed("emu.ppsspp", 0)
+        tracker.onResumed("launcher", 5_000) // AYN Thor: the bottom screen's launcher was touched
+        tracker.onPaused("launcher", 9_000)
+        assertNull(tracker.due(60_000))
+    }
+
+    @Test
+    fun `moving between the emulator's own screens is not an exit`() {
+        tracker.onResumed("emu.retroarch", 0)
+        tracker.onPaused("emu.retroarch", 1_000) // menu activity → game activity
+        tracker.onResumed("emu.retroarch", 1_050)
         assertNull(tracker.due(60_000))
     }
 
