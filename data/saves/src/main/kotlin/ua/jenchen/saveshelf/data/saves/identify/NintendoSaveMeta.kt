@@ -41,6 +41,20 @@ object NintendoSaveMeta {
         return text.takeIf { it.isNotEmpty() && it.all { c -> !c.isISOControl() } }
     }
 
+    /**
+     * The game's name from a 3DS SMDH header ("SMDH", then 16 languages × 0x200 bytes of UTF-16LE:
+     * short title 0x80, long title 0x100, publisher 0x80). English first, then Japanese, then any.
+     */
+    fun smdhTitle(bytes: ByteArray): String? {
+        if (bytes.size < 8 + 0x200 || String(bytes, 0, 4, Charsets.ISO_8859_1) != "SMDH") return null
+        fun short(lang: Int): String? {
+            val at = 8 + lang * 0x200
+            if (at + 0x80 > bytes.size) return null
+            return String(bytes, at, 0x80, Charsets.UTF_16LE).substringBefore('\u0000').replace(Regex("\\s+"), " ").trim().ifEmpty { null }
+        }
+        return short(1) ?: short(0) ?: (2 until 16).firstNotNullOfOrNull(::short)
+    }
+
     private fun readIntBE(b: ByteArray, at: Int): Int =
         ((b[at].toInt() and 0xFF) shl 24) or ((b[at + 1].toInt() and 0xFF) shl 16) or
             ((b[at + 2].toInt() and 0xFF) shl 8) or (b[at + 3].toInt() and 0xFF)

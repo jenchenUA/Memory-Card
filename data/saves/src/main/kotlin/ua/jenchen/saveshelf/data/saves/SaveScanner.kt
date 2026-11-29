@@ -8,6 +8,7 @@ import ua.jenchen.saveshelf.core.files.FileAccess
 import ua.jenchen.saveshelf.core.files.FileEntry
 import ua.jenchen.saveshelf.core.files.FileRef
 import ua.jenchen.saveshelf.core.files.Resolution
+import ua.jenchen.saveshelf.core.model.SaveCandidate
 import ua.jenchen.saveshelf.core.model.ConsoleId
 import ua.jenchen.saveshelf.core.model.EmulatorProfile
 import ua.jenchen.saveshelf.core.model.Game
@@ -208,9 +209,26 @@ class SaveScanner(
         val bannerTitle = files.firstOrNull { it.relativePath.equals("data/banner.bin", ignoreCase = true) }
             ?.let { banner -> runCatching { access.openRead(banner.ref).use { it.readUpTo(0x60) } }.getOrNull() }
             ?.let(NintendoSaveMeta::wiiBannerTitle)
-        val id = GameIdentifier.identify(strategy, console, dir.relativePath, isFolder = true, metadataTitle = sfoTitle ?: bannerTitle)
+        val smdhTitle = if (console == ConsoleId.N3DS) threeDsTitle(access, source.candidate, dir.name) else null
+        val id = GameIdentifier.identify(strategy, console, dir.relativePath, isFolder = true, metadataTitle = sfoTitle ?: bannerTitle ?: smdhTitle)
         return build(source, id.game, id.slotLabel, dir.relativePath, isFolder = true, size, mtime, files.size, hash, previous, now)
     }
+
+    /**
+     * A 3DS save folder (…/title/00040000/<titleId>) holds no name; the game's extra data next to it
+     * usually does: …/extdata/00000000/<titleId / 0x100>/icon is an SMDH header ("0007af00" → "000007AF").
+     * Null for a game without extra data: it is then shown by its title ID.
+     */
+    private suspend fun threeDsTitle(access: FileAccess, c: SaveCandidate, titleDir: String): String? = runCatching {
+        val suffix = "title/00040000"
+        val path = c.path.trim('/')
+        if (!path.endsWith(suffix, ignoreCase = true)) return@runCatching null
+        val extdataId = (titleDir.toLongOrNull(16) ?: return@runCatching null) shr 8
+        val base = path.dropLast(suffix.length) + "extdata/00000000/"
+        listOf("%08X".format(extdataId), "%08x".format(extdataId)).firstNotNullOfOrNull { id ->
+            (access.resolve(c.root, "$base$id/icon", c.volume) as? Resolution.Found)?.takeIf { !it.isDirectory }
+        }?.let { found -> access.openRead(found.ref).use { it.readUpTo(0x2000) } }?.let(NintendoSaveMeta::smdhTitle)
+    }.getOrNull()
 
     private fun build(
         source: SaveSource, game: Game, slot: String?, relativePath: String, isFolder: Boolean,

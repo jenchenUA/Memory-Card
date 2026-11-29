@@ -212,6 +212,32 @@ class SaveScannerTest {
     }
 
     @Test
+    fun `a citra save folder is one game per title id, named from its extra data`() = runTest {
+        val z = "00000000000000000000000000000000"
+        val base = "citra-emu/sdmc/Nintendo 3DS/$z/$z"
+        val icon = ByteArray(0x36C0).also { b ->
+            "SMDH".toByteArray().copyInto(b, 0)
+            "New SUPER MARIO BROS. 2".toByteArray(Charsets.UTF_16LE).copyInto(b, 8 + 0x200) // English short title
+        }
+        fs.addFile("$base/title/00040000/0007af00/data/00000001/BigRedSave.dat", "save")
+            .addFile("$base/title/00040000/0007af00/data/00000001.metadata", "m")
+            .addFile("$base/title/00040000/00175e00/data/00000001/main", "other") // no extra data: shown by title id
+            .addFile("$base/extdata/00000000/000007AF/icon", icon)
+        val citra = SaveSource(
+            6, "citra",
+            SaveCandidate("$base/title/00040000", kind = SaveKind.FOLDER, console = ConsoleId.N3DS, gameId = GameIdStrategy("titleIdFolder", "^[0-9a-fA-F]{8}$")),
+            AccessMethod.ALL_FILES,
+        )
+        val index = FakeIndex(mutableListOf(citra))
+        scanner(index).scan()
+        assertEquals(2, index.units.size)
+        val mario = index.units.values.single { it.relativePath == "0007af00" }
+        assertEquals(2, mario.fileCount)
+        assertEquals("New SUPER MARIO BROS. 2", index.games.getValue(mario.gameKey).title)
+        assertEquals("00175E00", index.games.getValue(index.units.values.single { it.relativePath == "00175e00" }.gameKey).title)
+    }
+
+    @Test
     fun `a folder two emulators point at is read once, by the older source`() = runTest {
         fs.addFile("Games/NDS/Chrono Trigger.sav", "c").addFile("Games/NDS/Chrono Trigger.nds", "rom")
         val nds = SaveCandidate("Games/NDS", kind = SaveKind.BATTERY, extensions = listOf("sav", "dsv"))
