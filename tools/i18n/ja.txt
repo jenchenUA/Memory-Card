@@ -132,6 +132,7 @@ setup_msg_grant_failed|アクセス権を保存できませんでした：%1$s
 setup_msg_pick_storage|内部ストレージまたは SD カードのフォルダを選んでください
 setup_msg_added_unreadable|フォルダを追加しましたが、読み取れませんでした
 setup_msg_folder_moved|このフォルダーは %2$s ではなく %1$s が読み取るようになりました。セーブが二重に同期されないよう、1つのフォルダーは1つのエミュレーターに属します
+setup_msg_family_moved|これらのセーブは %2$s ではなく %1$s で同期されるようになりました。セーブを共有するエミュレーターは1つを通して同期し、各ゲームのセーブは1つになります
 setup_msg_added|/%1$s を追加：セーブ %2$d 件
 setup_msg_save_failed|保存できませんでした：%1$s
 console_other|その他

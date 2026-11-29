@@ -132,6 +132,7 @@ setup_msg_grant_failed|Zugriff konnte nicht gespeichert werden: %1$s
 setup_msg_pick_storage|Wähle einen Ordner im internen Speicher oder auf der SD-Karte
 setup_msg_added_unreadable|Der Ordner wurde hinzugefügt, konnte aber nicht gelesen werden
 setup_msg_folder_moved|%1$s liest diesen Ordner jetzt statt %2$s: Ein Ordner gehört zu einem Emulator, damit Spielstände nicht doppelt synchronisiert werden
+setup_msg_family_moved|%1$s synchronisiert diese Spielstände jetzt statt %2$s: Emulatoren mit gemeinsamen Spielständen synchronisieren über einen davon, damit jedes Spiel ein Spielstand bleibt
 setup_msg_added|/%1$s hinzugefügt: %2$d Spielstände
 setup_msg_save_failed|Speichern fehlgeschlagen: %1$s
 console_other|Andere

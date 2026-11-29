@@ -72,7 +72,10 @@ class SaveLibrary @Inject constructor(
      * method, unticked ones disabled (kept, so their save IDs survive re-enabling).
      */
     suspend fun applySelection(selected: List<SourceSelection>) {
-        val selected = selected.distinctBy { locationKey(it.candidate) } // one folder, one emulator
+        // One folder, one emulator; one emulator per save family (the first selected keeps it).
+        val familyOwner = mutableMapOf<String, String>()
+        val selected = selected.distinctBy { locationKey(it.candidate) }
+            .filter { familyOwner.getOrPut(ua.jenchen.saveshelf.core.model.SaveFamily.of(it.emulatorId)) { it.emulatorId } == it.emulatorId }
         val existing = sourceDao.all().map { it to it.toModel() }
         val selectedByKey = selected.associateBy { sourceKey(it.emulatorId, it.candidate) }
         existing.forEach { (entity, model) ->

@@ -132,6 +132,7 @@ setup_msg_grant_failed|Não foi possível manter o acesso: %1$s
 setup_msg_pick_storage|Escolha uma pasta no armazenamento interno ou no cartão SD
 setup_msg_added_unreadable|A pasta foi adicionada, mas não foi possível lê-la
 setup_msg_folder_moved|%1$s lê agora esta pasta em vez de %2$s: uma pasta pertence a um só emulador, para os saves não serem sincronizados duas vezes
+setup_msg_family_moved|%1$s sincroniza agora estes saves em vez de %2$s: emuladores que partilham saves sincronizam através de um deles, para cada jogo ser um só save
 setup_msg_added|/%1$s adicionada: %2$d saves
 setup_msg_save_failed|Não foi possível salvar: %1$s
 console_other|Outros

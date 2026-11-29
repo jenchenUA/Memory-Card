@@ -132,6 +132,7 @@ setup_msg_grant_failed|No se pudo conservar el acceso: %1$s
 setup_msg_pick_storage|Elige una carpeta del almacenamiento interno o de la tarjeta SD
 setup_msg_added_unreadable|La carpeta se añadió, pero no se pudo leer
 setup_msg_folder_moved|%1$s lee ahora esta carpeta en lugar de %2$s: una carpeta pertenece a un solo emulador para no sincronizar las partidas dos veces
+setup_msg_family_moved|%1$s sincroniza ahora estas partidas en lugar de %2$s: los emuladores que comparten partidas se sincronizan a través de uno de ellos, así cada juego es una sola partida
 setup_msg_added|/%1$s añadida: %2$d partidas
 setup_msg_save_failed|No se pudo guardar: %1$s
 console_other|Otros

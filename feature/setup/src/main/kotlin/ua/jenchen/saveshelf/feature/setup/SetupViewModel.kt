@@ -27,6 +27,7 @@ import ua.jenchen.saveshelf.core.model.ProbeOutcome
 import ua.jenchen.saveshelf.core.model.ProbeResult
 import ua.jenchen.saveshelf.core.model.SaveCandidate
 import ua.jenchen.saveshelf.core.model.SaveKind
+import ua.jenchen.saveshelf.core.model.SaveFamily
 import ua.jenchen.saveshelf.core.model.EmulatorProfile
 import ua.jenchen.saveshelf.core.model.KnownSaveExtensions
 import ua.jenchen.saveshelf.core.model.StorageRoot
@@ -169,11 +170,18 @@ class SetupViewModel @Inject constructor(
      * folder) moves it to this emulator, and says so: one file must never become two saves.
      */
     private fun claimFolder(emulatorId: String, candidate: SaveCandidate) {
-        val (emulators, lost) = _state.value.emulators.claimFolder(emulatorId, candidate)
-        if (lost.isEmpty()) return
-        _state.update { it.copy(emulators = emulators) }
-        val name = emulators.first { it.installed.profile.id == emulatorId }.installed.profile.displayName
-        viewModelScope.launch { _events.send(SetupEvent.Message(R.string.setup_msg_folder_moved, listOf(name, lost.joinToString()))) }
+        val claim = _state.value.emulators.claimFolder(emulatorId, candidate)
+        if (claim.lostFolder.isEmpty() && claim.lostFamily.isEmpty()) return
+        _state.update { it.copy(emulators = claim.emulators) }
+        val name = claim.emulators.first { it.installed.profile.id == emulatorId }.installed.profile.displayName
+        viewModelScope.launch {
+            if (claim.lostFolder.isNotEmpty()) {
+                _events.send(SetupEvent.Message(R.string.setup_msg_folder_moved, listOf(name, claim.lostFolder.joinToString())))
+            }
+            if (claim.lostFamily.isNotEmpty()) {
+                _events.send(SetupEvent.Message(R.string.setup_msg_family_moved, listOf(name, claim.lostFamily.joinToString())))
+            }
+        }
     }
 
     fun onTreeGranted(treeUri: String) {
@@ -323,29 +331,55 @@ internal fun userExtensions(kind: SaveKind, profile: EmulatorProfile): List<Stri
     }.sorted()
 }
 
+/** The wizard after ticking a folder, and the emulators that had to let go: of that folder, or of their family. */
+internal data class FolderClaim(val emulators: List<SetupEmulator>, val lostFolder: List<String>, val lostFamily: List<String>)
+
 /**
- * Ticks [candidate] for [emulatorId] only: the same folder ticked for another emulator is unticked.
- * Returns the new list and the names of the emulators that lost the folder.
+ * Ticks [candidate] for [emulatorId] only. The same folder ticked for another emulator is unticked,
+ * and so is every folder of another emulator in the same save family (Citra and Azahar, melonDS and
+ * WatermelonDS): on one device a family syncs through one emulator, so one game is one cloud save.
  */
-internal fun List<SetupEmulator>.claimFolder(emulatorId: String, candidate: SaveCandidate): Pair<List<SetupEmulator>, List<String>> {
+internal fun List<SetupEmulator>.claimFolder(emulatorId: String, candidate: SaveCandidate): FolderClaim {
     val folder = SaveLibrary.locationKey(candidate)
-    val lost = mutableListOf<String>()
+    val family = SaveFamily.of(emulatorId)
+    val lostFolder = mutableListOf<String>()
+    val lostFamily = mutableListOf<String>()
     val updated = map { e ->
-        if (e.installed.profile.id == emulatorId) return@map e
-        var changed = false
+        val id = e.installed.profile.id
+        if (id == emulatorId) return@map e
+        val sameFamily = SaveFamily.of(id) == family
+        var byFolder = false
+        var byFamily = false
         val rows = e.rows.map { r ->
-            if (r.selected && SaveLibrary.locationKey(r.candidate) == folder) { changed = true; r.copy(selected = false) } else r
+            when {
+                !r.selected -> r
+                SaveLibrary.locationKey(r.candidate) == folder -> { byFolder = true; r.copy(selected = false) }
+                sameFamily -> { byFamily = true; r.copy(selected = false) }
+                else -> r
+            }
         }
-        if (changed) lost += e.installed.profile.displayName
+        if (byFolder) lostFolder += e.installed.profile.displayName else if (byFamily) lostFamily += e.installed.profile.displayName
         e.copy(rows = rows)
     }
-    return updated to lost
+    return FolderClaim(updated, lostFolder, lostFamily)
 }
 
-/** A folder ticked for several emulators (e.g. by default on first run) stays ticked for the first only. */
+/**
+ * On loading: a folder ticked for several emulators stays ticked for the first only, and of a save
+ * family only one emulator keeps its ticks — the one whose ticked folders hold the most saves (Azahar
+ * with 20 games over Citra with one), so a device that had both ticked keeps what it really uses.
+ */
 internal fun List<SetupEmulator>.oneEmulatorPerFolder(): List<SetupEmulator> {
+    val familyOwner = filter { e -> e.rows.any { it.selected } }
+        .groupBy { SaveFamily.of(it.installed.profile.id) }
+        .mapValues { (_, members) -> members.maxBy { e -> e.rows.filter { it.selected }.sumOf { it.savesFound } }.installed.profile.id }
     val taken = mutableSetOf<String>()
     return map { e ->
-        e.copy(rows = e.rows.map { r -> if (r.selected && !taken.add(SaveLibrary.locationKey(r.candidate))) r.copy(selected = false) else r })
+        val id = e.installed.profile.id
+        val owner = familyOwner[SaveFamily.of(id)]
+        e.copy(rows = e.rows.map { r ->
+            if (!r.selected) return@map r
+            if (owner != id || !taken.add(SaveLibrary.locationKey(r.candidate))) r.copy(selected = false) else r
+        })
     }
 }

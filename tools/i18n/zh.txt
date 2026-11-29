@@ -132,6 +132,7 @@ setup_msg_grant_failed|无法保留访问权限：%1$s
 setup_msg_pick_storage|请选择内部存储或 SD 卡中的文件夹
 setup_msg_added_unreadable|已添加文件夹，但无法读取
 setup_msg_folder_moved|此文件夹现在由 %1$s 读取，而不是 %2$s：一个文件夹只属于一个模拟器，以免存档被同步两次
+setup_msg_family_moved|这些存档现在由 %1$s 同步，而不是 %2$s：共享存档的模拟器通过其中一个同步，因此每个游戏只有一份存档
 setup_msg_added|已添加 /%1$s：%2$d 个存档
 setup_msg_save_failed|无法保存：%1$s
 console_other|其他

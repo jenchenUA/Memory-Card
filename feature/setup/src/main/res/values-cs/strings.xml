@@ -25,6 +25,7 @@
     <string name="setup_msg_pick_storage">Vyberte složku ve vnitřním úložišti nebo na SD kartě</string>
     <string name="setup_msg_added_unreadable">Složka byla přidána, ale nepodařilo se ji přečíst</string>
     <string name="setup_msg_folder_moved">%1$s teď čte tuto složku místo %2$s: jedna složka patří jednomu emulátoru, aby se uložené pozice nesynchronizovaly dvakrát</string>
+    <string name="setup_msg_family_moved">%1$s teď synchronizuje tyto uložené pozice místo %2$s: emulátory se společnými pozicemi se synchronizují přes jeden z nich, takže každá hra je jedna pozice</string>
     <string name="setup_msg_added">Přidáno /%1$s: uložených her %2$d</string>
     <string name="setup_msg_save_failed">Uložení se nezdařilo: %1$s</string>
 </resources>

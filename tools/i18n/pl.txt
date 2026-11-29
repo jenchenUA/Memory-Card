@@ -132,6 +132,7 @@ setup_msg_grant_failed|Nie udało się zachować dostępu: %1$s
 setup_msg_pick_storage|Wybierz folder w pamięci wewnętrznej lub na karcie SD
 setup_msg_added_unreadable|Folder dodano, ale nie udało się go odczytać
 setup_msg_folder_moved|%1$s czyta teraz ten folder zamiast %2$s: jeden folder należy do jednego emulatora, żeby zapisy nie synchronizowały się dwa razy
+setup_msg_family_moved|%1$s synchronizuje teraz te zapisy zamiast %2$s: emulatory ze wspólnymi zapisami synchronizują się przez jeden z nich, więc każda gra to jeden zapis
 setup_msg_added|Dodano /%1$s: zapisów %2$d
 setup_msg_save_failed|Nie udało się zapisać: %1$s
 console_other|Inne
