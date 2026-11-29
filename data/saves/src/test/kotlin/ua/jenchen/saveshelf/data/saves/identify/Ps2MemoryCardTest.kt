@@ -70,6 +70,12 @@ class Ps2MemoryCardTest {
     }
 
     @Test
+    fun `a minus sign from shift-jis becomes a dash, also when glued to a word`() {
+        val save = Ps2MemoryCard.read(card(ecc = false, title = "Black Hawk Down− Team Sabre"))!!.saves.single()
+        assertEquals("Black Hawk Down - Team Sabre", save.title)
+    }
+
+    @Test
     fun `an unformatted card is a card with nothing on it`() {
         val contents = Ps2MemoryCard.read(ByteArray(8_650_752) { 0xFF.toByte() })!!
         assertFalse(contents.formatted)
