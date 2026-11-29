@@ -105,6 +105,32 @@ class SyncEngineTest {
     }
 
     @Test
+    fun `a melonDS save goes into WatermelonDS on another device and back, as one save`() = runTest {
+        val wm = "Android/data/me.magnum.melondualds/files/saves"
+        a.fs.addDir("Games/NDS")
+        a.index.sources += ua.jenchen.saveshelf.core.model.SaveSource(
+            3, "melonds", ua.jenchen.saveshelf.core.model.SaveCandidate("Games/NDS", kind = ua.jenchen.saveshelf.core.model.SaveKind.BATTERY),
+            ua.jenchen.saveshelf.core.model.AccessMethod.ALL_FILES,
+        )
+        b.fs.addDir(wm)
+        b.index.sources += ua.jenchen.saveshelf.core.model.SaveSource(
+            3, "watermelonds",
+            ua.jenchen.saveshelf.core.model.SaveCandidate(wm, ua.jenchen.saveshelf.core.model.StorageRoot.APP_SPECIFIC_EXTERNAL, ua.jenchen.saveshelf.core.model.SaveKind.BATTERY),
+            ua.jenchen.saveshelf.core.model.AccessMethod.ALL_FILES,
+        )
+        a.write("Games/NDS/Chrono Trigger.sav", "c1"); a.push()
+
+        assertEquals(1, b.pull().count(Outcome.DOWNLOADED))
+        assertEquals("c1", b.read("$wm/Chrono Trigger.sav"))
+        assertEquals("watermelonds", b.index.units.values.single { it.relativePath == "Chrono Trigger.sav" }.emulatorId)
+
+        b.write("$wm/Chrono Trigger.sav", "c2"); b.push()
+        a.pull()
+        assertEquals("c2", a.read("Games/NDS/Chrono Trigger.sav"))
+        assertEquals(1, cloud.saves().size)
+    }
+
+    @Test
     fun `folder saves sync as a whole`() = runTest {
         a.write("PSP/SAVEDATA/ULUS10041DATA00/DATA.BIN", "d1")
         a.write("PSP/SAVEDATA/ULUS10041DATA00/ICON0.PNG", "i1")

@@ -16,6 +16,7 @@ import ua.jenchen.saveshelf.core.sync.SyncDecider
 import ua.jenchen.saveshelf.core.sync.VersionGraph
 import ua.jenchen.saveshelf.core.sync.VersionMeta
 import ua.jenchen.saveshelf.core.sync.matchKey
+import ua.jenchen.saveshelf.core.model.SaveFamily
 import ua.jenchen.saveshelf.data.saves.IdGenerator
 import ua.jenchen.saveshelf.data.saves.identify.key
 import java.io.ByteArrayInputStream
@@ -120,7 +121,7 @@ class SyncEngine(
             remote.values.filter { r -> r.meta.saveId !in hidden && units.none { it.saveId == r.meta.saveId } }.let { cloudOnly ->
                 val sources = index.enabledSources()
                 cloudOnly.map { r ->
-                    val target = sources.any { it.emulatorId == r.meta.emulatorId && it.candidate.kind == r.meta.kind }
+                    val target = sources.any { SaveFamily.of(it.emulatorId) == SaveFamily.of(r.meta.emulatorId) && it.candidate.kind == r.meta.kind }
                     SyncItem(r.meta.saveId, null, r, SyncDecider.decide(null, null, r.versions), hasTarget = target)
                 }
             }
@@ -366,7 +367,7 @@ class SyncEngine(
 
     /**
      * A save this device never synced may already be in the cloud under another device's id. Match by
-     * (emulatorId, gameKey, kind, slot) and take over the cloud id, so both devices share one history.
+     * (emulator family, gameKey, kind, slot) and take over the cloud id, so both devices share one history.
      */
     private suspend fun adoptCloudIds(remote: Map<String, RemoteSave>) {
         val units = index.units()
@@ -499,14 +500,19 @@ class SyncEngine(
         return Place(access, dir, name, access.child(dir, name)?.ref)
     }
 
-    /** Where a cloud-only save goes on this device: the first enabled source of that emulator and kind. */
+    /**
+     * Where a cloud-only save goes on this device: the first enabled source of that kind for the same
+     * emulator, else for one of its family (a melonDS save into WatermelonDS).
+     */
     private suspend fun newUnitFor(meta: SaveMeta): SaveUnit? {
-        val source = index.enabledSources().firstOrNull { it.emulatorId == meta.emulatorId && it.candidate.kind == meta.kind }
+        val sources = index.enabledSources().filter { it.candidate.kind == meta.kind }
+        val source = sources.firstOrNull { it.emulatorId == meta.emulatorId }
+            ?: sources.firstOrNull { SaveFamily.of(it.emulatorId) == SaveFamily.of(meta.emulatorId) }
             ?: return null
         return SaveUnit(
             saveId = meta.saveId,
             gameKey = meta.gameKey,
-            emulatorId = meta.emulatorId,
+            emulatorId = source.emulatorId,
             sourceId = source.id,
             kind = meta.kind,
             slotLabel = meta.slotLabel,

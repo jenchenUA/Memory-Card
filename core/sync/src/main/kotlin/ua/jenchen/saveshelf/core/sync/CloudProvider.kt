@@ -1,6 +1,7 @@
 package ua.jenchen.saveshelf.core.sync
 
 import kotlinx.serialization.Serializable
+import ua.jenchen.saveshelf.core.model.SaveFamily
 import ua.jenchen.saveshelf.core.model.SaveKind
 import java.io.InputStream
 
@@ -84,6 +85,9 @@ interface CloudProvider {
     suspend fun deleteSave(saveId: String)
 }
 
-/** (emulatorId, gameKey, kind, slot) as one string, see [SaveMeta.matchKey]. */
+/**
+ * (emulator family, gameKey, kind, slot) as one string, see [SaveMeta.matchKey]. The family keeps the
+ * key of an emulator that has none ("melonds|…") and gives its forks the same one ([SaveFamily]).
+ */
 fun matchKey(emulatorId: String, gameKey: String, kind: SaveKind, slotLabel: String?): String =
-    listOf(emulatorId, gameKey, kind.name, slotLabel.orEmpty()).joinToString("|")
+    listOf(SaveFamily.of(emulatorId), gameKey, kind.name, slotLabel.orEmpty()).joinToString("|")
