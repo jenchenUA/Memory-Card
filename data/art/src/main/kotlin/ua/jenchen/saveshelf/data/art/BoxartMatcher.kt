@@ -4,14 +4,19 @@ import ua.jenchen.saveshelf.core.model.ConsoleId
 import java.net.URLEncoder
 import java.util.Locale
 
+/** The shape of cover that fills the label a console's medium is drawn with. */
+enum class ArtShape { PORTRAIT, LANDSCAPE, SQUARE }
+
 /**
- * Consoles whose games came on cartridges or cards: their labels are wide, so a landscape cover
- * (with the logo) reads better than a cropped portrait box.
+ * Cartridge labels are wide, so a landscape cover (with the logo) reads better than a cropped
+ * portrait box; the DS/3DS card label is close to square, where a banner would only be letterboxed.
  */
-fun ConsoleId.prefersLandscapeArt(): Boolean = this in setOf(
+fun ConsoleId.artShape(): ArtShape = when (this) {
     ConsoleId.NES, ConsoleId.SNES, ConsoleId.GENESIS, ConsoleId.GB, ConsoleId.GBC, ConsoleId.GBA,
-    ConsoleId.N64, ConsoleId.NDS, ConsoleId.N3DS, ConsoleId.SWITCH,
-)
+    ConsoleId.N64, ConsoleId.SWITCH -> ArtShape.LANDSCAPE
+    ConsoleId.NDS, ConsoleId.N3DS -> ArtShape.SQUARE
+    else -> ArtShape.PORTRAIT
+}
 
 /** libretro-thumbnails repository per console ("Nintendo_-_Game_Boy_Advance"); null = no set. */
 fun ConsoleId.libretroRepo(): String? = when (this) {

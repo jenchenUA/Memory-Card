@@ -66,7 +66,7 @@ class SteamGridDbTest {
             "dimensions=920x430" to (200 to """{"success":true,"data":[]}"""),
             "dimensions=600x900" to (200 to """{"success":true,"data":[{"url":"https://cdn/p.png","score":1}]}"""),
         )
-        assertEquals("https://cdn/p.png", sgdb.cover("key", "EarthBound", landscape = true)?.imageUrl)
+        assertEquals("https://cdn/p.png", sgdb.cover("key", "EarthBound", ArtShape.LANDSCAPE)?.imageUrl)
         assertTrue(requests.any { it.first.contains("dimensions=920x430") })
     }
 
@@ -76,7 +76,28 @@ class SteamGridDbTest {
             "search/autocomplete/EarthBound" to (200 to """{"success":true,"data":[{"id":3,"name":"EarthBound"}]}"""),
             "dimensions=920x430" to (200 to """{"success":true,"data":[{"url":"https://cdn/wide.png","score":5}]}"""),
         )
-        assertEquals("https://cdn/wide.png", sgdb.cover("key", "EarthBound", landscape = true)?.imageUrl)
+        assertEquals("https://cdn/wide.png", sgdb.cover("key", "EarthBound", ArtShape.LANDSCAPE)?.imageUrl)
+    }
+
+    @Test
+    fun `ds cards ask for square covers first, then portrait, then wide`() = runTest {
+        val sgdb = api(
+            "search/autocomplete/Chrono" to (200 to """{"success":true,"data":[{"id":7,"name":"Chrono Trigger"}]}"""),
+            "dimensions=512x512" to (200 to """{"success":true,"data":[{"url":"https://cdn/sq.png","score":3}]}"""),
+        )
+        assertEquals("https://cdn/sq.png", sgdb.cover("key", "Chrono Trigger", ArtShape.SQUARE)?.imageUrl)
+        assertTrue(requests.first { it.first.contains("/grids/") }.first.contains("dimensions=512x512"))
+    }
+
+    @Test
+    fun `without a square cover a ds card takes a portrait one before a banner`() = runTest {
+        val sgdb = api(
+            "search/autocomplete/Chrono" to (200 to """{"success":true,"data":[{"id":7,"name":"Chrono Trigger"}]}"""),
+            "dimensions=512x512" to (200 to """{"success":true,"data":[]}"""),
+            "dimensions=600x900" to (200 to """{"success":true,"data":[{"url":"https://cdn/p.png","score":1}]}"""),
+            "dimensions=920x430" to (200 to """{"success":true,"data":[{"url":"https://cdn/wide.png","score":9}]}"""),
+        )
+        assertEquals("https://cdn/p.png", sgdb.cover("key", "Chrono Trigger", ArtShape.SQUARE)?.imageUrl)
     }
 
     @Test

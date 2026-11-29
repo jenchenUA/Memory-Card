@@ -37,16 +37,22 @@ class SteamGridDb(
     data class Found(val gameName: String, val imageUrl: String)
 
     /**
-     * Best cover for [title]. [landscape] asks for wide grids (920×430 / 460×215, logo included) —
-     * they fit cartridge labels; otherwise portrait 600×900 for boxes and discs. Falls back to the
-     * other orientation when the preferred one has none.
+     * Best cover for [title] in the [shape] of the label it goes on: wide grids (920×430 / 460×215,
+     * logo included) for cartridge labels, square ones (512×512 / 1024×1024) for the near-square
+     * DS/3DS card label, portrait 600×900 for boxes and discs. Falls back to the next shape that fits
+     * when the preferred one has none.
      */
-    suspend fun cover(apiKey: String, title: String, landscape: Boolean = false): Found? {
+    suspend fun cover(apiKey: String, title: String, shape: ArtShape = ArtShape.PORTRAIT): Found? {
         val term = searchTerm(title)
         if (term.length < 2) return null
         val games = call<Games>(apiKey, "$baseUrl/search/autocomplete/".toHttpUrl().newBuilder().addPathSegment(term).build().toString()).data
         val game = pickGame(games.map { it.id to it.name }, title) ?: return null
-        val order = if (landscape) listOf(LANDSCAPE, PORTRAIT) else listOf(PORTRAIT)
+        val order = when (shape) {
+            ArtShape.LANDSCAPE -> listOf(LANDSCAPE, PORTRAIT)
+            // A portrait cover cropped to a square loses less than a banner letterboxed into one.
+            ArtShape.SQUARE -> listOf(SQUARE, PORTRAIT, LANDSCAPE)
+            ArtShape.PORTRAIT -> listOf(PORTRAIT)
+        }
         for (dimensions in order) {
             val gridsUrl = "$baseUrl/grids/game/${game.first}".toHttpUrl().newBuilder()
                 .addQueryParameter("dimensions", dimensions)
@@ -78,6 +84,7 @@ class SteamGridDb(
     companion object {
         const val PORTRAIT = "600x900"
         const val LANDSCAPE = "920x430,460x215"
+        const val SQUARE = "512x512,1024x1024"
 
         /** "LittleBigPlanet™" → "LittleBigPlanet"; trademark signs and file-name tags confuse the search. */
         fun searchTerm(title: String): String =

@@ -30,7 +30,8 @@ class ArtResolver @Inject constructor(
     /** Returns how many games got a cover. A rejected SteamGridDB key aborts with [SteamGridDbAuthException]. */
     suspend fun resolveMissing(): Int = mutex.withLock {
         if (settings.artVersion() < ART_VERSION) {
-            // Cover choice changed (landscape covers for cartridges): search everything again once.
+            // Cover choice changed (v4: landscape covers for cartridges; v5: square ones for DS/3DS
+            // cards): search everything again once.
             games.clearArt()
             settings.setArtVersion(ART_VERSION)
         }
@@ -48,7 +49,7 @@ class ArtResolver @Inject constructor(
             var url: String? = null
             if (key != null) {
                 url = try {
-                    sgdb.cover(key, game.title, landscape = game.console.prefersLandscapeArt())?.imageUrl
+                    sgdb.cover(key, game.title, game.console.artShape())?.imageUrl
                 } catch (e: SteamGridDbAuthException) {
                     throw e
                 } catch (e: IOException) {
@@ -78,7 +79,7 @@ class ArtResolver @Inject constructor(
 
     companion object {
         const val NONE = "none:"
-        private const val ART_VERSION = 4
+        private const val ART_VERSION = 5
         private const val DAY_MS = 24L * 60 * 60 * 1000
     }
 }
