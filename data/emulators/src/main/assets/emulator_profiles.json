@@ -457,6 +457,55 @@
       "gameId": {
         "strategy": "fileNameStem"
       }
+    },
+    {
+      "id": "watermelonds",
+      "displayName": "WatermelonDS",
+      "packages": [
+        "me.magnum.melondualds"
+      ],
+      "consoles": [
+        "nds"
+      ],
+      "saveCandidates": [
+        {
+          "path": "Android/data/me.magnum.melondualds/files/saves",
+          "root": "appSpecificExternal",
+          "kind": "battery",
+          "extensions": [
+            "sav",
+            "dsv"
+          ],
+          "needs": "allFiles",
+          "verification": "verified",
+          "note": "Перевірено: AYN Thor (WatermelonDS 0.8.0): тека збережень за замовчуванням, файли 0660, читаються через All files"
+        },
+        {
+          "path": "Games/NDS",
+          "root": "sharedStorage",
+          "kind": "battery",
+          "extensions": [
+            "sav",
+            "dsv"
+          ],
+          "needs": "saf",
+          "note": "Тека з ROM, якщо ввімкнено «Save next to ROM file»; та сама тека, що й у melonDS, читає лише одне джерело"
+        },
+        {
+          "path": "ROMs/NDS",
+          "root": "sharedStorage",
+          "kind": "battery",
+          "extensions": [
+            "sav",
+            "dsv"
+          ],
+          "needs": "saf",
+          "note": "Тека з ROM, якщо ввімкнено «Save next to ROM file»"
+        }
+      ],
+      "gameId": {
+        "strategy": "fileNameStem"
+      }
     }
   ]
 }
