@@ -185,7 +185,9 @@ private fun DrawScope.cartridgeWide(l: LabelStyle) {
     body(Rect(0f, 0f, w, h), Color(0xFFC6C7CC), w * 0.06f)
     // Side grips.
     listOf(w * 0.04f, w * 0.85f).forEach { x -> ridges(x, x + w * 0.11f, h * 0.2f, 7, h * 0.08f, Color(0x40000000)) }
-    label(Rect(w * 0.19f, h * 0.1f, w * 0.81f, h * 0.72f), l)
+    // A square label between the grips: SNES covers are fetched square, so they fit whole.
+    val side = h * 0.66f
+    label(Rect((w - side) / 2f, h * 0.08f, (w + side) / 2f, h * 0.08f + side), l)
     drawRoundRect(Color(0xFF8B8C92), Offset(w * 0.3f, h * 0.8f), Size(w * 0.4f, h * 0.1f), CornerRadius(h * 0.03f))
 }
 
