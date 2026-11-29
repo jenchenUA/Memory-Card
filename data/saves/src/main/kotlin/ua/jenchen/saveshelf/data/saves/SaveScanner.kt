@@ -8,6 +8,9 @@ import ua.jenchen.saveshelf.core.files.FileAccess
 import ua.jenchen.saveshelf.core.files.FileEntry
 import ua.jenchen.saveshelf.core.files.FileRef
 import ua.jenchen.saveshelf.core.files.Resolution
+import kotlinx.coroutines.flow.collect
+import ua.jenchen.saveshelf.data.saves.identify.ThreeDsRom
+import ua.jenchen.saveshelf.core.model.StorageRoot
 import ua.jenchen.saveshelf.core.model.SaveCandidate
 import ua.jenchen.saveshelf.core.model.ConsoleId
 import ua.jenchen.saveshelf.core.model.EmulatorProfile
@@ -119,7 +122,10 @@ class SaveScanner(
             access.list(root)
                 .filter { it.isDirectory && (pattern == null || pattern.containsMatchIn(it.name)) }
                 .take(limits.maxUnitsPerSource)
-                .map { dir -> dir.relativePath to readable { scanFolder(access, source, dir, strategy, console, existing[dir.relativePath], now) } }
+                .let { dirs ->
+                    val romTitles = if (console == ConsoleId.N3DS) threeDsRomTitles(access, c) else emptyMap()
+                    dirs.map { dir -> dir.relativePath to readable { scanFolder(access, source, dir, strategy, console, existing[dir.relativePath], now, romTitles) } }
+                }
         } else {
             val extensions = c.extensions.map { it.lowercase() }.toSet().ifEmpty { KnownSaveExtensions.all }
             val excluded = c.excludeFiles.map { it.lowercase() }.toSet()
@@ -192,7 +198,7 @@ class SaveScanner(
 
     private suspend fun scanFolder(
         access: FileAccess, source: SaveSource, dir: FileEntry, strategy: GameIdStrategy, console: ConsoleId,
-        previous: SaveUnit?, now: Long,
+        previous: SaveUnit?, now: Long, romTitles: Map<String, String> = emptyMap(),
     ): Scanned {
         val files = access.walk(dir.ref, limits.folderDepth).filter { !it.isDirectory }.toList()
         val size = files.sumOf { it.sizeBytes }
@@ -209,10 +215,43 @@ class SaveScanner(
         val bannerTitle = files.firstOrNull { it.relativePath.equals("data/banner.bin", ignoreCase = true) }
             ?.let { banner -> runCatching { access.openRead(banner.ref).use { it.readUpTo(0x60) } }.getOrNull() }
             ?.let(NintendoSaveMeta::wiiBannerTitle)
-        val smdhTitle = if (console == ConsoleId.N3DS) threeDsTitle(access, source.candidate, dir.name) else null
-        val id = GameIdentifier.identify(strategy, console, dir.relativePath, isFolder = true, metadataTitle = sfoTitle ?: bannerTitle ?: smdhTitle)
+        // 3DS: the ROM's file name ("Fire Emblem - Awakening (Europe)") reads best and finds covers;
+        // the SMDH name from the game's extra data is next; else the title ID.
+        val romTitle = romTitles[dir.name.lowercase()]?.let { GameIdentifier.displayTitle(it, ConsoleId.N3DS) }
+        val smdhTitle = if (console == ConsoleId.N3DS && romTitle == null) threeDsTitle(access, source.candidate, dir.name) else null
+        val id = GameIdentifier.identify(strategy, console, dir.relativePath, isFolder = true, metadataTitle = sfoTitle ?: bannerTitle ?: romTitle ?: smdhTitle)
         return build(source, id.game, id.slotLabel, dir.relativePath, isFolder = true, size, mtime, files.size, hash, previous, now)
     }
+
+    /**
+     * Save folder name ("0009f100") → ROM file name without extension, for the 3DS ROMs this device
+     * has: in the emulator's user folder (Azahar users often keep them there, e.g. Games/3DS/Apps) and
+     * in the folders Citra lists in its gamelist.bin. Only the first 0x200 bytes of a ROM are read.
+     */
+    private suspend fun threeDsRomTitles(access: FileAccess, c: SaveCandidate): Map<String, String> = runCatching {
+        val userRoot = c.path.trim('/').substringBefore("/sdmc/", missingDelimiterValue = "").ifEmpty { return@runCatching emptyMap() }
+        val dirs = linkedMapOf<String, Int>(userRoot to 2)
+        (access.resolve(c.root, "$userRoot/gamelist.bin", c.volume) as? Resolution.Found)?.takeIf { !it.isDirectory }?.let { found ->
+            val listed = access.openRead(found.ref).use { java.util.zip.GZIPInputStream(it).readUpTo(1 shl 20) }.toString(Charsets.UTF_8)
+            listed.split(';').map { it.trim().substringBeforeLast('/') }
+                .mapNotNull { it.removePrefix("/storage/emulated/0/").takeIf { p -> p != it && p.isNotEmpty() } }
+                .distinct().forEach { dirs.putIfAbsent(it, 1) }
+        }
+        val titles = HashMap<String, String>()
+        for ((dir, depth) in dirs) {
+            val ref = (access.resolve(if (dir == userRoot) c.root else StorageRoot.SHARED_STORAGE, dir, c.volume) as? Resolution.Found)
+                ?.takeIf { it.isDirectory }?.ref ?: continue
+            access.walk(ref, depth)
+                .filter { !it.isDirectory && it.name.substringAfterLast('.', "").lowercase() in ThreeDsRom.EXTENSIONS }
+                .take(500)
+                .collect { rom ->
+                    val folder = runCatching { access.openRead(rom.ref).use { it.readUpTo(ThreeDsRom.HEADER_BYTES) } }.getOrNull()
+                        ?.let(ThreeDsRom::titleFolder) ?: return@collect
+                    titles.putIfAbsent(folder, rom.name.substringBeforeLast('.'))
+                }
+        }
+        titles
+    }.getOrDefault(emptyMap())
 
     /**
      * A 3DS save folder (…/title/00040000/<titleId>) holds no name; the game's extra data next to it

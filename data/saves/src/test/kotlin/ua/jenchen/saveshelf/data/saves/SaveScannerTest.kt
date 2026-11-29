@@ -238,6 +238,28 @@ class SaveScannerTest {
     }
 
     @Test
+    fun `3ds saves are named after the rom with the same title id, from the user folder or citra's game list`() = runTest {
+        val z = "00000000000000000000000000000000"
+        val gameId = GameIdStrategy("titleIdFolder", "^[0-9a-fA-F]{8}$")
+        fs.addFile("Games/3DS/sdmc/Nintendo 3DS/$z/$z/title/00040000/0009f100/data/00000001/Global", "fe")
+            .addFile("Games/3DS/Apps/Fire Emblem - Awakening (Europe) (En,Fr,De,Es,It).3ds", ua.jenchen.saveshelf.data.saves.identify.threeDsHeader(0x000400000009F100))
+            .addFile("citra-emu/sdmc/Nintendo 3DS/$z/$z/title/00040000/0004d200/data/00000001/save", "cs")
+            .addFile("Roms/3DS/Cave Story 3D (Europe).3ds", ua.jenchen.saveshelf.data.saves.identify.threeDsHeader(0x000400000004D200))
+        val list = java.io.ByteArrayOutputStream().also { out ->
+            java.util.zip.GZIPOutputStream(out).use { it.write("/storage/emulated/0/Roms/3DS/Cave Story 3D (Europe).3ds;".toByteArray()) }
+        }.toByteArray()
+        fs.addFile("citra-emu/gamelist.bin", list)
+        val azahar = SaveSource(10, "azahar", SaveCandidate("Games/3DS/sdmc/Nintendo 3DS/$z/$z/title/00040000", kind = SaveKind.FOLDER, console = ConsoleId.N3DS, gameId = gameId), AccessMethod.ALL_FILES)
+        val citra = SaveSource(11, "citra", SaveCandidate("citra-emu/sdmc/Nintendo 3DS/$z/$z/title/00040000", kind = SaveKind.FOLDER, console = ConsoleId.N3DS, gameId = gameId), AccessMethod.ALL_FILES)
+        val index = FakeIndex(mutableListOf(azahar, citra))
+        scanner(index).scan()
+        fun titleOf(folder: String) = index.games.getValue(index.units.values.single { it.relativePath == folder }.gameKey).title
+        assertEquals("Fire Emblem - Awakening", titleOf("0009f100"))
+        assertEquals("Cave Story 3D", titleOf("0004d200"))
+        assertEquals("n3ds:0009F100", index.units.values.single { it.relativePath == "0009f100" }.gameKey) // key stays the title id
+    }
+
+    @Test
     fun `a folder two emulators point at is read once, by the older source`() = runTest {
         fs.addFile("Games/NDS/Chrono Trigger.sav", "c").addFile("Games/NDS/Chrono Trigger.nds", "rom")
         val nds = SaveCandidate("Games/NDS", kind = SaveKind.BATTERY, extensions = listOf("sav", "dsv"))
