@@ -150,7 +150,13 @@ class SyncEngine(
 
     /** "Pull" (design §8): applies cloud changes with a backup; records saves that already match. */
     suspend fun pull(): SyncReport {
-        val items = plan()
+        // New saves of this device's own emulators first, then those of a family member: when both a
+        // melonDS and a WatermelonDS save want the same file name, melonDS's own folder gets melonDS's.
+        val exact = index.enabledSources().map { it.emulatorId to it.candidate.kind }.toSet()
+        val items = plan().sortedBy { item ->
+            val meta = item.remote?.meta
+            if (item.unit == null && meta != null && (meta.emulatorId to meta.kind) !in exact) 1 else 0
+        }
         val busy = busyAmong(items.filter { it.action is SyncAction.Download && it.unit?.presentLocally == true })
         return SyncReport(items.mapNotNull { item -> pullItem(item, busy) })
     }
@@ -460,6 +466,14 @@ class SyncEngine(
     private suspend fun download(item: SyncItem, head: VersionMeta, stableChecked: Boolean = false): ItemResult {
         val meta = item.remote?.meta ?: error("No metadata in the cloud")
         val unit = item.unit ?: newUnitFor(meta) ?: return ItemResult(item.saveId, Outcome.SKIPPED_NO_TARGET, "No folder for ${meta.emulatorId}")
+        // A new save never lands on a file another save already owns (two cloud saves with one file
+        // name, e.g. from melonDS and WatermelonDS on one device): that file stays as it is.
+        if (item.unit == null && index.units().any {
+                it.saveId != unit.saveId && it.sourceId == unit.sourceId && it.relativePath.equals(unit.relativePath, ignoreCase = true)
+            }
+        ) {
+            return ItemResult(item.saveId, Outcome.SKIPPED_NO_TARGET, "Another save already uses ${unit.relativePath}")
+        }
         val place = locate(unit, create = true) ?: return ItemResult(item.saveId, Outcome.SKIPPED_NO_TARGET, "Source folder not found")
 
         // Verify before touching anything local.

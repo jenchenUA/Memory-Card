@@ -131,6 +131,34 @@ class SyncEngineTest {
     }
 
     @Test
+    fun `two cloud saves with one file name never overwrite each other on a device with one folder`() = runTest {
+        val wm = "Android/data/me.magnum.melondualds/files/saves"
+        val nds = ua.jenchen.saveshelf.core.model.SaveCandidate("Games/NDS", kind = ua.jenchen.saveshelf.core.model.SaveKind.BATTERY)
+        a.fs.addDir("Games/NDS").addDir(wm)
+        a.index.sources += ua.jenchen.saveshelf.core.model.SaveSource(3, "melonds", nds, ua.jenchen.saveshelf.core.model.AccessMethod.ALL_FILES)
+        a.index.sources += ua.jenchen.saveshelf.core.model.SaveSource(
+            4, "watermelonds",
+            ua.jenchen.saveshelf.core.model.SaveCandidate(wm, ua.jenchen.saveshelf.core.model.StorageRoot.APP_SPECIFIC_EXTERNAL, ua.jenchen.saveshelf.core.model.SaveKind.BATTERY),
+            ua.jenchen.saveshelf.core.model.AccessMethod.ALL_FILES,
+        )
+        // Device A has the game in both emulators: two cloud saves, one file name (the WatermelonDS one empty).
+        a.write("$wm/Spirit Tracks.sav", "")
+        a.write("Games/NDS/Spirit Tracks.sav", "real save")
+        a.push()
+        assertEquals(2, cloud.saves().size)
+
+        b.fs.addDir("Games/NDS")
+        b.index.sources += ua.jenchen.saveshelf.core.model.SaveSource(3, "melonds", nds, ua.jenchen.saveshelf.core.model.AccessMethod.ALL_FILES)
+        val report = b.pull()
+
+        assertEquals("real save", b.read("Games/NDS/Spirit Tracks.sav")) // melonDS's own save, never the empty one
+        assertEquals(1, report.count(Outcome.DOWNLOADED))
+        assertTrue(report.results.any { it.outcome == Outcome.SKIPPED_NO_TARGET && it.message!!.contains("Another save") })
+        b.pull()
+        assertEquals("real save", b.read("Games/NDS/Spirit Tracks.sav"))
+    }
+
+    @Test
     fun `folder saves sync as a whole`() = runTest {
         a.write("PSP/SAVEDATA/ULUS10041DATA00/DATA.BIN", "d1")
         a.write("PSP/SAVEDATA/ULUS10041DATA00/ICON0.PNG", "i1")
