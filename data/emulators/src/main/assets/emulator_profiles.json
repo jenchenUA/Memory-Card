@@ -363,6 +363,42 @@
       }
     },
     {
+      "id": "armsx2",
+      "displayName": "ARMSX2",
+      "packages": [
+        "com.armsx2"
+      ],
+      "consoles": [
+        "ps2"
+      ],
+      "saveCandidates": [
+        {
+          "path": "Android/data/com.armsx2/files/memcards",
+          "root": "appSpecificExternal",
+          "kind": "memoryCard",
+          "extensions": [
+            "ps2"
+          ],
+          "needs": "allFiles",
+          "verification": "verified",
+          "note": "Перевірено: AYN Odin3 і AYN Thor (ARMSX2 2.9.7): mcd001.ps2/mcd002.ps2 — карти PCSX2 (8 650 752 байти з ECC), файли 0660, читаються через All files"
+        },
+        {
+          "path": "Android/data/com.armsx2/files/sstates",
+          "root": "appSpecificExternal",
+          "kind": "state",
+          "extensions": [
+            "p2s"
+          ],
+          "needs": "allFiles"
+        }
+      ],
+      "gameId": {
+        "strategy": "fileNameStem"
+      },
+      "notes": "Форк PCSX2: ті самі карти пам'яті .ps2, що й у NetherSX2/AetherSX2, тож збереження спільні (SaveFamily); на картці показується окрема плитка на кожну гру."
+    },
+    {
       "id": "citra",
       "displayName": "Citra / Lime3DS",
       "packages": [

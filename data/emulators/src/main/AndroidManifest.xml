@@ -16,6 +16,7 @@
         <package android:name="org.dolphinemu.dolphinemu" />
         <package android:name="org.dolphinemu.mmjr" />
         <package android:name="xyz.aethersx2.android" />
+        <package android:name="com.armsx2" />
         <package android:name="org.citra.citra_emu" />
         <package android:name="org.citra.citra_emu.canary" />
         <package android:name="org.citra.emu" />
