@@ -73,6 +73,11 @@ data class CardSave(
     val sizeBytes: Long = 0,
     /** Which console's card this is; PS2 for cards read before PS1 cards were. */
     val console: ConsoleId = ConsoleId.PS2,
+    /**
+     * [title] is a disc image's name (here or, through the cloud, on another device) rather than the
+     * save's own label ("SILENT HILL 3 File"): it is kept when the card is read again.
+     */
+    val titleFromDisc: Boolean = false,
 )
 
 /** What a memory card image holds. An unformatted card (never used by the emulator) holds nothing. */

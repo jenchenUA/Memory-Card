@@ -341,4 +341,26 @@ class SaveScannerTest {
         assertEquals("SLUS-20685", save.gameCode)
         assertEquals("Ape Escape 2", save.title) // not the save label "AE2 File"
     }
+
+    @Test
+    fun `a disc name shared through the cloud stays when the card is read again`() = runTest {
+        val armsx2 = EmulatorProfile("armsx2", "ARMSX2", listOf("com.armsx2"), listOf(ConsoleId.PS2), emptyList())
+        val cards = SaveCandidate("Android/data/com.armsx2/files/memcards", StorageRoot.APP_SPECIFIC_EXTERNAL, SaveKind.MEMORY_CARD, extensions = listOf("ps2"))
+        val path = "Android/data/com.armsx2/files/memcards/Mcd001.ps2"
+        fs.addFile(path, ua.jenchen.saveshelf.data.saves.identify.ps2Card(title = "AE2 File"), lastModified = 1)
+        val index = FakeIndex(mutableListOf(SaveSource(9, "armsx2", cards, AccessMethod.ALL_FILES)))
+        val ps2Catalog = object : EmulatorCatalog { override suspend fun profiles() = listOf(armsx2) }
+        fun scanner() = SaveScanner(index, ps2Catalog, listOf(fs), Clock.fixed(Instant.EPOCH, ZoneOffset.UTC), { "id-${++n}" }, ScanLimits())
+        scanner().scan()
+        assertEquals("AE2 File", index.units.values.single().card!!.saves.single().title) // no disc here
+
+        // Sync took "Ape Escape 2" from another device; then the game saved again (the card changed).
+        val unit = index.units.values.single()
+        index.units[unit.saveId] = unit.copy(card = unit.card!!.copy(saves = unit.card!!.saves.map { it.copy(title = "Ape Escape 2", titleFromDisc = true) }))
+        fs.addFile(path, ua.jenchen.saveshelf.data.saves.identify.ps2Card(ecc = true, title = "AE2 File"), lastModified = 2)
+        scanner().scan()
+
+        assertEquals("Ape Escape 2", index.units.values.single().card!!.saves.single().title)
+        assertEquals("Ape Escape 2", index.games.getValue("ps2:SLUS-20685").title)
+    }
 }

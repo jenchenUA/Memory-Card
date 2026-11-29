@@ -208,9 +208,21 @@ class SaveScanner(
         }?.let { c ->
             // A PS2 save's own label names the save ("SILENT HILL 3 File"); the disc image with the same
             // serial names the game ("Silent Hill 3 (USA)…"). Applied on every scan, also to a cached card.
+            // Without the disc here, a disc name the card had before (shared by another device) stays.
             val titles = if (c.saves.any { it.console == ConsoleId.PS2 && it.gameCode != null }) discTitles() else emptyMap()
-            if (titles.isEmpty()) c
-            else c.copy(saves = c.saves.map { s -> titles[s.gameCode]?.let { s.copy(title = GameIdentifier.cleanTitle(it)) } ?: s })
+            val before = previous?.card?.saves.orEmpty().filter { it.titleFromDisc }.associateBy { it.folder }
+            c.copy(
+                saves = c.saves.map { s ->
+                    val disc = s.gameCode?.let { titles[it] }
+                    val kept = before[s.folder]?.takeIf { it.gameCode == s.gameCode }
+                    when {
+                        disc != null -> s.copy(title = GameIdentifier.cleanTitle(disc), titleFromDisc = true)
+                        s.titleFromDisc -> s
+                        kept != null -> s.copy(title = kept.title, titleFromDisc = true)
+                        else -> s
+                    }
+                },
+            )
         }
         val scanned = build(source, id.game, id.slotLabel, file.relativePath, isFolder = false, file.sizeBytes, file.lastModified, 1, hash, previous, now)
         return scanned.copy(unit = scanned.unit.copy(card = card))
