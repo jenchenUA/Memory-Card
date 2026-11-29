@@ -102,6 +102,7 @@ class DriveCloudProvider(
                 P_DEVICE to version.deviceId,
                 P_CREATED to version.createdAt.toString(),
                 P_SIZE to version.sizeBytes.toString(),
+                P_SAVED to version.savedAt.toString(),
             ),
         )
         // Resumable upload (design §6): one session request, then the bytes. Works for any size.
@@ -200,6 +201,7 @@ class DriveCloudProvider(
             sizeBytes = p[P_SIZE]?.toLongOrNull() ?: 0,
             deviceId = p[P_DEVICE].orEmpty(),
             createdAt = p[P_CREATED]?.toLongOrNull() ?: 0,
+            savedAt = p[P_SAVED]?.toLongOrNull() ?: 0,
         )
     }
 
@@ -292,5 +294,6 @@ class DriveCloudProvider(
         private const val P_DEVICE = "deviceId"
         private const val P_CREATED = "createdAt"
         private const val P_SIZE = "size"
+        private const val P_SAVED = "savedAt"
     }
 }

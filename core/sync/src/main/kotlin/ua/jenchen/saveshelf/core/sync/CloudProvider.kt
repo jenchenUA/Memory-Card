@@ -22,6 +22,12 @@ data class VersionMeta(
     val sizeBytes: Long,
     val deviceId: String,
     val createdAt: Long,
+    /**
+     * When the save itself was last written (file mtime; for a memory card, its newest game save),
+     * by the uploading device's clock. 0 for versions uploaded before this existed. Used only to pick
+     * the newer side of a conflict, never to decide whether there is one.
+     */
+    val savedAt: Long = 0,
 )
 
 /**
