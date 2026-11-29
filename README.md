@@ -26,11 +26,14 @@ _Working name of the project: SaveShelf (repository history, `applicationId` `ua
 | DuckStation | PS1 | memory cards, one tile per game | ⏸ off in releases for now, see below |
 | NetherSX2 / AetherSX2 | PS2 | memory cards | 🧪 in testing |
 | Citra / Lime3DS | 3DS | save folders | 🧪 in testing |
-| melonDS | DS | battery saves | 🧪 in testing |
+| melonDS | DS | battery saves, also from the ROM folder (only `.sav`/`.dsv`, never ROMs) | 🧪 in testing |
+| WatermelonDS | DS | battery saves, shared with melonDS | 🧪 in testing |
 
 DuckStation on Android 11+ creates its files readable by itself only, so no other app can open them, even with "All files access" (checked on the AYN Odin3); So release builds leave DuckStation out for now; debug builds still offer it, list its files and say why they can’t be read.
 
-Sync with RetroArch, DuckStation, NetherSX2 / AetherSX2, Citra / Lime3DS and melonDS is still being tested: it should work, but expect rough edges and keep your own backups for now.
+Sync with RetroArch, DuckStation, NetherSX2 / AetherSX2, Citra / Lime3DS, melonDS and WatermelonDS is still being tested: it should work, but expect rough edges and keep your own backups for now.
+
+WatermelonDS is a melonDS fork with the same save files, so a DS save syncs between the two on different devices. When both read the same ROM folder, it belongs to one of them only, so no save is synced twice.
 
 Tested on AYN Odin3, AYN Thor and the Android emulator (Android 13 and newer). Save states are not synced by default: they depend on the emulator version.
 
